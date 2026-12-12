@@ -3,14 +3,29 @@ name: ARMSX2 iOS 16 (TrollStore)
 on:
   workflow_dispatch:
     inputs:
+      publish_release:
+        description: "Pubblica una release con IPA, TIPA e sorgenti"
+        type: boolean
+        default: false
+      version:
+        description: "Tag della release (es. v1.0-ios16). Vuoto = ios16-build-N"
+        required: false
+        default: ""
       runner:
         description: "Runner macOS"
         required: false
         default: "macos-latest"
       xcode:
-        description: "Percorso Xcode (vuoto = il piu recente installato sul runner)"
+        description: "Percorso Xcode (vuoto = il piu recente)"
         required: false
         default: ""
+  push:
+    tags:
+      - "v*-ios16"
+      - "ios16-*"
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,6 +36,26 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 1
+
+      - name: Release info
+        id: rel
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"; PUBLISH=true
+          else
+            TAG="${{ inputs.version }}"
+            [ -z "$TAG" ] && TAG="ios16-build-${{ github.run_number }}"
+            PUBLISH="${{ inputs.publish_release }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          echo "Tag: $TAG  Publish: $PUBLISH"
+
+      - name: Source archive (before build)
+        run: |
+          tar --exclude=./.git -czf "$RUNNER_TEMP/src.tar.gz" .
+          mkdir -p dist
+          mv "$RUNNER_TEMP/src.tar.gz" "dist/ARMSX2-iOS16-${{ steps.rel.outputs.tag }}-source.tar.gz"
 
       - name: Select Xcode
         run: |
@@ -35,15 +70,6 @@ jobs:
           brew install ldid ninja || true
           rustup target add aarch64-apple-ios || true
 
-      - name: Check iOS 16 port is applied
-        run: |
-          grep -n 'ARMSX2_IOS_DEPLOYMENT_TARGET "16.0"' platforms/ios/CMakeLists.txt
-          grep -n 'apple-a9' platforms/ios/cmake/BuildParameters.cmake
-          grep -n 's_jit_dynamic_codesigning' common/Darwin/DarwinMisc.cpp | head -3
-          test -f platforms/ios/Swift/Compat/iOS16Compat.swift
-          echo "---- build-ios-ipa.sh (head) ----"
-          sed -n '1,80p' platforms/ios/scripts/build-ios-ipa.sh
-
       - name: Build IPA
         run: |
           set -o pipefail
@@ -52,9 +78,7 @@ jobs:
       - name: Collect compiler errors
         if: failure()
         run: |
-          find . -name '*.log' -not -path './.git/*' -newer platforms/ios/CMakeLists.txt -print0 | xargs -0 cat > all-logs.txt 2>/dev/null || true
-          cat build.log >> all-logs.txt 2>/dev/null || true
-          grep -E "error:|fatal error|ld: |Undefined symbol" all-logs.txt | sort -u > errors.txt || true
+          grep -E "error:|fatal error|ld: |Undefined symbol" build.log | sort -u > errors.txt || true
           echo "Errors: $(wc -l < errors.txt)"
           head -100 errors.txt
 
@@ -67,12 +91,13 @@ jobs:
             errors.txt
             build.log
 
-      - name: Package .tipa with TrollStore entitlements
+      - name: Package IPA and TIPA with TrollStore entitlements
         run: |
-          IPA=$(find . -name '*.ipa' -not -path './.git/*' | head -1)
+          TAG="${{ steps.rel.outputs.tag }}"
+          IPA=$(find . -name '*.ipa' -not -path './.git/*' -not -path './dist/*' | head -1)
           test -n "$IPA" || { echo "No .ipa produced"; exit 1; }
           echo "IPA: $IPA"
-          rm -rf tipa && mkdir tipa && cd tipa
+          rm -rf pkg && mkdir pkg && cd pkg
           unzip -q "../$IPA"
           APP=$(ls -d Payload/*.app | head -1)
           EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
@@ -80,12 +105,31 @@ jobs:
             find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -S {} \; || true
           fi
           ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
-          echo "---- entitlements ----"; ldid -e "$APP/$EXE"
-          echo "---- MinimumOSVersion ----"; /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist" || true
-          echo "---- LC_BUILD_VERSION ----"; otool -l "$APP/$EXE" | grep -A4 LC_BUILD_VERSION | head -6
-          zip -qry ../ARMSX2-iOS16-TrollStore.tipa Payload
+          ldid -e "$APP/$EXE"
+          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist" || true
+          zip -qry "../dist/ARMSX2-iOS16-$TAG.ipa" Payload
+          cd ..
+          cp "dist/ARMSX2-iOS16-$TAG.ipa" "dist/ARMSX2-iOS16-$TAG.tipa"
+          ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ARMSX2-iOS16-TrollStore
-          path: ARMSX2-iOS16-TrollStore.tipa
+          name: ARMSX2-iOS16-${{ steps.rel.outputs.tag }}
+          path: dist/*
+
+      - name: Publish release
+        if: steps.rel.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: ARMSX2 for iOS 16 (${{ steps.rel.outputs.tag }})
+          target_commitish: ${{ github.sha }}
+          files: dist/*
+          body: |
+            Unofficial ARMSX2 build for **iOS / iPadOS 16** (A9/A9X and newer), with TrollStore entitlements.
+
+            - `.tipa` - install with TrollStore (JIT via `dynamic-codesigning`, no debugger needed)
+            - `.ipa` - same package; other sideloading tools re-sign it and drop the JIT entitlements
+            - `-source.tar.gz` - full source of this build, including submodules (GPL-3.0)
+
+            Tested on iPad Pro 12.9" (1st gen, A9X) with TrollStore.

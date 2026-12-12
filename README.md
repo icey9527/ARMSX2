@@ -1,3 +1,25 @@
+# ARMSX2 for iOS / iPadOS 16 (unofficial port)
+
+> **This fork targets iOS / iPadOS 16.** It is an unofficial port of ARMSX2; the official app requires a newer iOS.
+
+- **Minimum OS:** iOS / iPadOS 16.0
+- **CPU baseline:** Apple A9 / A9X (`-mcpu=apple-a9`)
+- **Tested on:** iPad Pro 12.9" (1st generation, A9X) with TrollStore
+- **Install:** download the `.tipa` from [Releases](../../releases) and open it with TrollStore.
+  JIT is enabled through the `dynamic-codesigning` entitlement, so no debugger or "Open with JIT" is needed.
+- The `.ipa` is the same package; other sideloading tools re-sign it and drop the JIT entitlements.
+
+### Changes from upstream
+- SwiftUI frontend back-ported from the iOS 17 Observation framework to `ObservableObject`
+  (`platforms/ios/Swift/Compat/iOS16Compat.swift`), plus fallbacks for iOS 16.4 / 17 / 18 APIs.
+- JIT detection accepts a working `MAP_JIT` mapping without `CS_DEBUGGED` (TrollStore).
+- Deployment target 16.0 and TrollStore entitlements (`platforms/ios/Entitlements-TrollStore.plist`).
+
+### Building
+GitHub Actions -> **ARMSX2 iOS 16 (TrollStore)** -> *Run workflow*.
+Tick *publish_release* to create a release with the `.ipa`, `.tipa` and full source archive.
+
+---
 # ARMSX2 — Native ARM64 JIT Fork of PCSX2
 [![All Platforms](https://img.shields.io/github/actions/workflow/status/ARMSX2/ARMSX2/build-all.yml?branch=master&label=All%20Platforms)](https://github.com/ARMSX2/ARMSX2/actions/workflows/build-all.yml)
 
