@@ -4,9 +4,10 @@
 import SwiftUI
 
 struct DynamicAimCrosshairOverlay: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let settings: SettingsStore.DynamicThumbsticks
-    let leftRuntime: DynamicCrosshairRuntimeState
-    let rightRuntime: DynamicCrosshairRuntimeState
+    @ObservedObject var leftRuntime: DynamicCrosshairRuntimeState
+    @ObservedObject var rightRuntime: DynamicCrosshairRuntimeState
 
     private var activeRuntime: DynamicCrosshairRuntimeState? {
         if rightRuntime.isAiming { return rightRuntime }
@@ -41,11 +42,12 @@ struct DynamicAimCrosshairOverlay: View {
 }
 
 private struct DynamicAimCrosshairView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let type: DynamicCrosshairType
     let animation: DynamicCrosshairAnimation
     let configuredSize: CGFloat
     let configuredOpacity: CGFloat
-    let runtime: DynamicCrosshairRuntimeState
+    @ObservedObject var runtime: DynamicCrosshairRuntimeState
 
     var body: some View {
         let isAnimating = runtime.isCameraMoving ||

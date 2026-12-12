@@ -1,0 +1,91 @@
+name: ARMSX2 iOS 16 (TrollStore)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner macOS"
+        required: false
+        default: "macos-latest"
+      xcode:
+        description: "Percorso Xcode (vuoto = il piu recente installato sul runner)"
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Select Xcode
+        run: |
+          if [ -n "${{ inputs.xcode }}" ]; then XC="${{ inputs.xcode }}"; else XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); fi
+          echo "Using $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || xcodebuild -downloadPlatform iOS
+
+      - name: Tools
+        run: |
+          brew install ldid ninja || true
+          rustup target add aarch64-apple-ios || true
+
+      - name: Check iOS 16 port is applied
+        run: |
+          grep -n 'ARMSX2_IOS_DEPLOYMENT_TARGET "16.0"' platforms/ios/CMakeLists.txt
+          grep -n 'apple-a9' platforms/ios/cmake/BuildParameters.cmake
+          grep -n 's_jit_dynamic_codesigning' common/Darwin/DarwinMisc.cpp | head -3
+          test -f platforms/ios/Swift/Compat/iOS16Compat.swift
+          echo "---- build-ios-ipa.sh (head) ----"
+          sed -n '1,80p' platforms/ios/scripts/build-ios-ipa.sh
+
+      - name: Build IPA
+        run: |
+          set -o pipefail
+          bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
+
+      - name: Collect compiler errors
+        if: failure()
+        run: |
+          find . -name '*.log' -not -path './.git/*' -newer platforms/ios/CMakeLists.txt -print0 | xargs -0 cat > all-logs.txt 2>/dev/null || true
+          cat build.log >> all-logs.txt 2>/dev/null || true
+          grep -E "error:|fatal error|ld: |Undefined symbol" all-logs.txt | sort -u > errors.txt || true
+          echo "Errors: $(wc -l < errors.txt)"
+          head -100 errors.txt
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-errors
+          path: |
+            errors.txt
+            build.log
+
+      - name: Package .tipa with TrollStore entitlements
+        run: |
+          IPA=$(find . -name '*.ipa' -not -path './.git/*' | head -1)
+          test -n "$IPA" || { echo "No .ipa produced"; exit 1; }
+          echo "IPA: $IPA"
+          rm -rf tipa && mkdir tipa && cd tipa
+          unzip -q "../$IPA"
+          APP=$(ls -d Payload/*.app | head -1)
+          EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -S {} \; || true
+          fi
+          ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
+          echo "---- entitlements ----"; ldid -e "$APP/$EXE"
+          echo "---- MinimumOSVersion ----"; /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist" || true
+          echo "---- LC_BUILD_VERSION ----"; otool -l "$APP/$EXE" | grep -A4 LC_BUILD_VERSION | head -6
+          zip -qry ../ARMSX2-iOS16-TrollStore.tipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARMSX2-iOS16-TrollStore
+          path: ARMSX2-iOS16-TrollStore.tipa

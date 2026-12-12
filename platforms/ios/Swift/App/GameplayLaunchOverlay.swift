@@ -102,6 +102,7 @@ struct GameplayLaunchOverlay: View {
 }
 
 struct FluidGameplayLaunchCard: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let transition: GameplayLaunchTransition
     var showsUnselectedFavoriteIndicator = false
 

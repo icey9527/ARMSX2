@@ -1,6 +1,7 @@
 // TextureCatalogModel.swift — the catalogue, what is installed, and the one install that runs at a time
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 import UIKit
 
@@ -24,25 +25,26 @@ private final class TaskTap: NSObject, URLSessionTaskDelegate {
 }
 
 @MainActor
-@Observable
-final class TextureCatalogModel: Identifiable {
+final class TextureCatalogModel: Identifiable, ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     // The game whose settings opened this, else the running one, which Android treats the same.
     let context: String?
     let isPerGame: Bool
-    private(set) var packs: [TextureCatalogPack]?
-    private(set) var creatorCount = 0
-    private(set) var failed = false
-    private(set) var stale = false
-    private(set) var marks: [String: String] = [:]
-    private(set) var library: Set<String> = []
-    private(set) var active: String?
+    @Tracked private(set) var packs: [TextureCatalogPack]? = nil
+    @Tracked private(set) var creatorCount = 0
+    @Tracked private(set) var failed = false
+    @Tracked private(set) var stale = false
+    @Tracked private(set) var marks: [String: String] = [:]
+    @Tracked private(set) var library: Set<String> = []
+    @Tracked private(set) var active: String? = nil
     // Nil while the active pack unpacks, which can't be cancelled.
-    private(set) var progress: Progress?
-    private(set) var finished: String?
-    private(set) var removing = false
-    private(set) var finishedLive = false
-    private var loading = false
-    private var job: Task<Void, Never>?
+    @Tracked private(set) var progress: Progress? = nil
+    @Tracked private(set) var finished: String? = nil
+    @Tracked private(set) var removing = false
+    @Tracked private(set) var finishedLive = false
+    @Tracked private var loading = false
+    @Tracked private var job: Task<Void, Never>? = nil
     private var settings: SettingsStore { .shared }
 
     init(serial: String?) {

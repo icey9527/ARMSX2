@@ -29,6 +29,7 @@ struct MetalGameView: UIViewRepresentable {
 }
 
 struct PhoneGameSurface: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var appState = AppState.shared
 
     var body: some View {
@@ -42,6 +43,7 @@ struct PhoneGameSurface: View {
 
 /// The noninteractive AirPlay/external-display scene
 struct ExternalGameDisplayView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var appState = AppState.shared
     @State private var settings = SettingsStore.shared
 

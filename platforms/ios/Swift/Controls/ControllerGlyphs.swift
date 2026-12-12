@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct ControllerAssetImage: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let fileName: String
     let fallback: String
     let fallbackColor: Color
@@ -45,6 +46,7 @@ struct ControllerAssetImage: View {
 }
 
 private struct ControllerVectorGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let fileName: String
     let fallback: String
     let fallbackColor: Color
@@ -81,6 +83,7 @@ private struct ControllerVectorGlyph: View {
 }
 
 private struct FaceGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     enum Kind {
         case cross
         case circle
@@ -153,6 +156,7 @@ private struct FaceGlyph: View {
 }
 
 private struct DPadGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     enum Direction {
         case up
         case down
@@ -209,6 +213,7 @@ private struct DPadGlyph: View {
 }
 
 private struct ShoulderGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let label: String
 
     var body: some View {
@@ -230,6 +235,7 @@ private struct ShoulderGlyph: View {
 }
 
 private struct CapsuleGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     enum Symbol {
         case play
         case minus
@@ -274,6 +280,7 @@ private struct CapsuleGlyph: View {
 }
 
 private struct CircleLabelGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let label: String
 
     var body: some View {

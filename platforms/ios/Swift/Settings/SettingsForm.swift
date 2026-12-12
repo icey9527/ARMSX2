@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct SettingsForm<Content: View>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let order: [String]
     private let content: () -> Content
     private var navigator: SettingsNavigator { .shared }
@@ -71,6 +72,7 @@ struct SettingsGroup<Content: View>: View {
 }
 
 struct SettingsGroupTitle: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let title: String
     @Environment(\.uiContentTextColour) private var colour
 
@@ -85,6 +87,7 @@ struct SettingsGroupTitle: View {
 }
 
 struct SettingsNote: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let text: String
     private let warning: Bool
 
@@ -105,6 +108,7 @@ struct SettingsNote: View {
 
 @available(iOS 26.0, *)
 private struct SettingsRowGlass: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let isClear: Bool
 
     // UIKit glass, because the page's GlassEffectContainer would melt SwiftUI glass rows together.
@@ -127,6 +131,7 @@ private struct SettingsRowGlass: UIViewRepresentable {
 }
 
 struct SettingsCardBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     /// Keeps small text above 4.5:1 on a dark row, even over a white background.
     static let quietText = 0.82
     static let rowSpacing: CGFloat = 10
@@ -210,6 +215,7 @@ extension View {
 }
 
 private struct SettingsCardRows: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.usesPerGamePanelRows) private var usesPanelRows
 

@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct SettingsDestination: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let pane: SettingsPane?
     @Environment(\.openSettingsPane) private var openSettingsPane
 

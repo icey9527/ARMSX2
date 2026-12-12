@@ -1,8 +1,8 @@
 // ARMSX2LogoStore.swift — Persistent user-imported ARMSX2 logo
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
-import Observation
 import UIKit
 
 enum ARMSX2LogoStoreError: LocalizedError {
@@ -23,15 +23,16 @@ enum ARMSX2LogoStoreError: LocalizedError {
 }
 
 @MainActor
-@Observable
-final class ARMSX2LogoStore {
+final class ARMSX2LogoStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = ARMSX2LogoStore()
     static let didChangeNotification = Notification.Name("ARMSX2iOSLogoDidChange")
 
     private static let maximumFileSize = 16 * 1024 * 1024
     private static let maximumPixelDimension: CGFloat = 8_192
 
-    private(set) var image: UIImage?
+    @Tracked private(set) var image: UIImage? = nil
 
     var hasLogo: Bool { image != nil }
 

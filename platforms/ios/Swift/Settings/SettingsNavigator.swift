@@ -1,17 +1,19 @@
 // SettingsNavigator.swift — jumps to a settings row and opens the focused row's info text
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 @MainActor
-@Observable
-final class SettingsNavigator {
+final class SettingsNavigator: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = SettingsNavigator()
 
     /// The row a page scrolls to and lights up.
-    private(set) var target: String?
-    @ObservationIgnored private var clearTask: Task<Void, Never>?
-    @ObservationIgnored private var focusedInfo: (owner: UUID, title: String, text: String)?
+    @Tracked private(set) var target: String? = nil
+    private var clearTask: Task<Void, Never>?
+    private var focusedInfo: (owner: UUID, title: String, text: String)?
 
     func jump(to row: String) {
         target = row

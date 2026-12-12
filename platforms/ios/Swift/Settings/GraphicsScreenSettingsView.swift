@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GraphicsScreenSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
 
     private static let order = [

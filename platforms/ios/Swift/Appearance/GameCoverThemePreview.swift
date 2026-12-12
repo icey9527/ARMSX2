@@ -1,10 +1,10 @@
 // GameCoverThemePreview.swift — transient cover-derived menu appearance
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import CoreGraphics
 import Foundation
 import ImageIO
-import Observation
 import SwiftUI
 
 struct GameCoverThemePreview: Equatable {
@@ -23,15 +23,16 @@ struct GameCoverThemePreview: Equatable {
 /// Cached cover colours apply synchronously; uncached analysis starts as soon
 /// as the card receives focus.
 @MainActor
-@Observable
-final class GameCoverThemePreviewStore {
+final class GameCoverThemePreviewStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = GameCoverThemePreviewStore()
 
-    private(set) var preview: GameCoverThemePreview?
+    @Tracked private(set) var preview: GameCoverThemePreview? = nil
 
-    @ObservationIgnored private var analysisTask: Task<Void, Never>?
-    @ObservationIgnored private var requestToken = UUID()
-    @ObservationIgnored private var cache: [String: CoverThemeAnalysis] = [:]
+    private var analysisTask: Task<Void, Never>?
+    private var requestToken = UUID()
+    private var cache: [String: CoverThemeAnalysis] = [:]
 
     private init() {}
 

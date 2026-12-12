@@ -10,6 +10,7 @@ import UIKit
 /// compact icon/title bounds here; the presentation-wide orb host consumes the
 /// window-space rectangle directly, without reconstructing a second anchor.
 private struct ControllerTabBarOrbOverlay: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let exactFrame: CGRect?
     let segmentIndex: Int?
     let segmentCount: Int
@@ -41,14 +42,14 @@ private struct ControllerTabBarOrbOverlay: View {
                                 selectedIndex: selection
                             )
                         }
-                        .onChange(of: windowFrame) { _, next in
+                        .onChangeCompat(of: windowFrame) { _, next in
                             controllerInput.updateTabBarOrbFocusFrame(
                                 next,
                                 focusedIndex: focusedIndex,
                                 selectedIndex: selection
                             )
                         }
-                        .onChange(of: selection) { _, next in
+                        .onChangeCompat(of: selection) { _, next in
                             controllerInput.updateTabBarOrbFocusFrame(
                                 windowFrame,
                                 focusedIndex: focusedIndex,
@@ -107,6 +108,7 @@ private struct ControllerTabBarOrbOverlay: View {
 /// Moving across the bar therefore updates only this surface instead of the
 /// retained Games/BIOS/Settings hierarchy behind it.
 struct ControllerFocusedMenuTabBar: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var selection: Int
     let focusState: MenuControllerTabFocusState
     let controllerInput: MenuControllerInputRouter
@@ -205,6 +207,7 @@ struct ControllerFocusedMenuTabBar: View {
 /// Keep one compact, orientation-independent glass capsule so landscape uses
 /// the same centered icon-over-label layout and dimensions as portrait.
 private struct LegacyGlassMenuTabBar: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var selection: Int
     let controllerFocusedIndex: Int?
     let layout: MenuBottomTabBarLayout
@@ -285,7 +288,7 @@ private struct LegacyGlassMenuTabBar: View {
                     }
                 }
                 .buttonStyle(LegacyGlassTabButtonStyle())
-                .focusEffectDisabled()
+                .focusEffectDisabledCompat()
                 .accessibilityLabel(
                     titles.indices.contains(index) ? titles[index] : ""
                 )
@@ -310,6 +313,7 @@ private struct LegacyGlassMenuTabBar: View {
 /// type guarantees that disconnecting replaces the enhanced subtree and cannot
 /// leave controller glass, colors, focus effects, or animation state behind.
 private struct OriginalLegacyGlassMenuTabBar: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var selection: Int
     let layout: MenuBottomTabBarLayout
     let titles: [String]
@@ -438,6 +442,7 @@ private struct LegacyGlassTabButtonStyle: ButtonStyle {
 
 #if targetEnvironment(macCatalyst)
 struct CatalystMenuTabBar: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var selectedTab: Int
     @State private var settings = SettingsStore.shared
 

@@ -1,6 +1,7 @@
 // BIOSLibraryState.swift — the BIOS files on disk and the default pick
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 struct BIOSLibraryEntry: Identifiable, Equatable, Sendable {
@@ -24,16 +25,17 @@ struct BIOSLibraryEntry: Identifiable, Equatable, Sendable {
 }
 
 @MainActor
-@Observable
-final class BIOSLibraryState {
+final class BIOSLibraryState: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = BIOSLibraryState()
 
-    private(set) var entries: [BIOSLibraryEntry] = []
-    private(set) var defaultBIOS = ""
-    private(set) var hasLoaded = false
-    @ObservationIgnored private var refreshTask: Task<Void, Never>?
-    @ObservationIgnored private var needsRefresh = true
-    @ObservationIgnored private var refreshCompletions:
+    @Tracked private(set) var entries: [BIOSLibraryEntry] = []
+    @Tracked private(set) var defaultBIOS = ""
+    @Tracked private(set) var hasLoaded = false
+    private var refreshTask: Task<Void, Never>?
+    private var needsRefresh = true
+    private var refreshCompletions:
         [([BIOSLibraryEntry]) -> Void] = []
 
     private init() {}

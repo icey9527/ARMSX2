@@ -6,6 +6,7 @@ import UIKit
 
 // MARK: - D-Pad
 struct DPadView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let size: CGFloat
     @Environment(\.padOpacity) private var padOpacity
 
@@ -40,6 +41,7 @@ struct ActionButtonsView: View {
 }
 
 struct PSBtn: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let sym: String; let clr: Color; let sz: CGFloat; let btn: ARMSX2PadButton
     var visibleScaleX: CGFloat = 1.0
     var visibleScaleY: CGFloat = 1.0
@@ -164,6 +166,7 @@ struct PSBtn: View {
 // Reusable render-only visual for a pad button. PadBtn drives its own press
 // state; the composite D-pad drives this view directly for diagonal highlighting.
 struct PadButtonFace: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let button: ARMSX2PadButton
     let label: String
     let baseW: CGFloat
@@ -239,6 +242,7 @@ struct PadButtonFace: View {
 }
 
 struct PadBtn: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let label: String; let w: CGFloat; let h: CGFloat; let btn: ARMSX2PadButton
     var visibleScaleX: CGFloat = 1.0
     var visibleScaleY: CGFloat = 1.0
@@ -329,6 +333,7 @@ struct PadBtn: View {
 
 // MARK: - Analog Stick with L3/R3 tap
 struct StickView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let isLeft: Bool
     let sizeScale: CGFloat
     var layoutScale: CGFloat = 1.0
@@ -463,7 +468,7 @@ struct StickView: View {
                     }
                 } else {
                     // Drag ended → reset stick
-                    withAnimation(.spring(duration: 0.12)) { off = .zero }
+                    withAnimation(.springCompat(duration: 0.12)) { off = .zero }
                     isLeft ? EmulatorBridge.shared.setLeftStick(x: 0, y: 0)
                            : EmulatorBridge.shared.setRightStick(x: 0, y: 0)
                 }

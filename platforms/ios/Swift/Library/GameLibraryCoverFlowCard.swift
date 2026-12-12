@@ -7,6 +7,7 @@ import SwiftUI
 /// presentation. The complete card zooms from its center while its layout
 /// footprint remains stable inside the Cover Flow rail.
 struct GameLibraryCoverFlowCard: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let game: ISOEntry
     let running: Bool
     let stopping: Bool
@@ -210,7 +211,7 @@ struct GameLibraryCoverFlowCard: View {
             y: controllerFocused ? -style.resolvedFocusedGameCardLift : 0
         )
         .animation(
-            .smooth(duration: 0.075, extraBounce: 0),
+            .smoothCompat(duration: 0.075, extraBounce: 0),
             value: controllerFocused
         )
         .observeGameLibraryCardLongPress(

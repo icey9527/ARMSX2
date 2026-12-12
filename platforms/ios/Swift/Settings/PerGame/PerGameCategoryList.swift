@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct PerGameCategoryList: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controller: PerGameSettingsControllerCoordinator
     let controllerInput: MenuControllerInputRouter?
     let showsRail: Bool
@@ -41,7 +42,7 @@ struct PerGameCategoryList: View {
                     ) {
                         controller.enterControllerDetail(category)
                     }
-                    .focusEffectDisabled()
+                    .focusEffectDisabledCompat()
                 }
             }
             .padding(.vertical, 8)
@@ -91,7 +92,7 @@ struct PerGameCategoryList: View {
                     ) {
                         controller.enterControllerDetail(category)
                     }
-                    .focusEffectDisabled()
+                    .focusEffectDisabledCompat()
                 }
             }
         }
@@ -111,6 +112,7 @@ struct PerGameCategoryList: View {
 }
 
 private struct CategoryRailLabel: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let systemImage: String
     let count: Int

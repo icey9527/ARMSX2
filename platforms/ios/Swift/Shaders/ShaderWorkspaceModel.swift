@@ -1,6 +1,7 @@
 // ShaderWorkspaceModel.swift — the shader workspace's layers and the edits that rewrite its preset
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 struct ShaderLayerScrollRequest: Equatable {
@@ -19,16 +20,17 @@ struct ShaderWorkspaceHost {
 }
 
 @MainActor
-@Observable
-final class ShaderWorkspaceModel {
-    var workspaceLayers: [ShaderWorkspaceLayerConfiguration] = []
-    var hiddenLayerIDs = Set<String>()
-    var expandedLayerIDs = Set<String>()
-    var expandedPassIDs = Set<String>()
-    var layerScrollRequest: ShaderLayerScrollRequest?
-    var layerScrollSequence = 0
-    @ObservationIgnored private let settings = SettingsStore.shared
-    @ObservationIgnored private var host: ShaderWorkspaceHost?
+final class ShaderWorkspaceModel: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
+    @Tracked var workspaceLayers: [ShaderWorkspaceLayerConfiguration] = []
+    @Tracked var hiddenLayerIDs = Set<String>()
+    @Tracked var expandedLayerIDs = Set<String>()
+    @Tracked var expandedPassIDs = Set<String>()
+    @Tracked var layerScrollRequest: ShaderLayerScrollRequest? = nil
+    @Tracked var layerScrollSequence = 0
+    private let settings = SettingsStore.shared
+    private var host: ShaderWorkspaceHost?
 
     private var enabled: Bool {
         get { host?.enabled ?? false }

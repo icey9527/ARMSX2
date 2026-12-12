@@ -467,7 +467,7 @@ extension GameLibraryControllerCoordinator {
         nowRunningCardScale = 1
         nowRunningStatusOpacity = 1
         departingRunningGameName = runningGameName
-        withAnimation(.smooth(duration: 0.42, extraBounce: 0.02)) {
+        withAnimation(.smoothCompat(duration: 0.42, extraBounce: 0.02)) {
             // Enter a visible stopping state immediately after confirmation:
             // play becomes stop, actions dissolve, and both labels morph into
             // one prominent status before the whole glass card leaves.
@@ -503,7 +503,7 @@ extension GameLibraryControllerCoordinator {
                 guard !Task.isCancelled else { return }
             }
 
-            withAnimation(.smooth(duration: 0.52, extraBounce: 0.02)) {
+            withAnimation(.smoothCompat(duration: 0.52, extraBounce: 0.02)) {
                 departingRunningGameName = nil
             }
             try? await Task.sleep(for: .milliseconds(540))

@@ -1,6 +1,7 @@
 // InitialContentBootstrap.swift — Security-scoped ARMSX2 folder import
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
 
 /// What a scan imported, plus the presets it found. Those wait for the player's yes.
@@ -10,8 +11,9 @@ struct FolderScanResult {
 }
 
 @MainActor
-@Observable
-final class InitialContentBootstrap {
+final class InitialContentBootstrap: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = InitialContentBootstrap()
     nonisolated static let didChangeNotification = Notification.Name("ARMSX2iOSInitialContentDidChange")
 
@@ -20,8 +22,8 @@ final class InitialContentBootstrap {
     private static let logoImportDateKey = "ARMSX2iOSFolderLogoImportDate"
     private static let audioPackImportDateKey = "ARMSX2iOSFolderAudioPackImportDate"
 
-    private(set) var selectedFolderName: String?
-    private(set) var isRunning = false
+    @Tracked private(set) var selectedFolderName: String? = nil
+    @Tracked private(set) var isRunning = false
 
     var hasSelectedFolder: Bool {
         UserDefaults.standard.data(forKey: Self.bookmarkKey) != nil

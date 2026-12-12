@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct HardwareFixesSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
 
     var body: some View {

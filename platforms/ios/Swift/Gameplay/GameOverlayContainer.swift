@@ -118,6 +118,7 @@ enum OverlayFrameMode {
 }
 
 struct GameOverlayContainer<Content: View>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     var onTapOutside: (() -> Void)? = nil
     var frameMode: OverlayFrameMode = .bounded
     var dimsBackground = true
@@ -270,6 +271,7 @@ struct GameOverlayContainer<Content: View>: View {
 
 /// A leaf panel's shadow stops at the fold's edge.
 struct LeafShadowMask: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let foldEdge: Edge?
 
     func body(content: Content) -> some View {

@@ -1,6 +1,7 @@
 // GameplayOverlayModel.swift — The game screen's pause card route and child panel state
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 /// `.hidden` is gameplay, `.paused` the pause card, `.pausedPresenting` a child screen over it.
@@ -13,32 +14,33 @@ enum OverlayRoute: Equatable {
 /// The pause card route, its child panels and the VM pause they hold. GameScreenView owns it as
 /// @State, so none of it outlives the screen.
 @MainActor
-@Observable
-final class GameplayOverlayModel {
-    var overlayRoute: OverlayRoute = .hidden {
+final class GameplayOverlayModel: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
+    @Tracked var overlayRoute: OverlayRoute = .hidden {
         // The sheet binding's setter never runs for a teardown, so the request goes with the route.
         didSet { if overlayRoute != .pausedPresenting(.reportProblem) { reportRequest = nil } }
     }
     // The pause menu child last opened. Its row takes focus when the card returns.
-    var pauseMenuChild: QuickMenuDestination?
-    var pauseCardFoldMemory: QuickMenuFoldMemory?
-    var reportRequest: ReportSheetRequest?
-    private var reportCapture: Task<Void, Never>?
-    var cheatsSession = CheatsPatchesSession()
-    var runtimePerGameSettingsEntry: ISOEntry?
-    var runtimePerGameSettings: [ARMSX2PerGameKey: Any]?
-    var runtimePerGameStartsInGameController = false
-    var runtimePerGameStartsInShaders = false
-    var runtimePerGameLivePreviewPresentation:
+    @Tracked var pauseMenuChild: QuickMenuDestination? = nil
+    @Tracked var pauseCardFoldMemory: QuickMenuFoldMemory? = nil
+    @Tracked var reportRequest: ReportSheetRequest? = nil
+    @Tracked private var reportCapture: Task<Void, Never>? = nil
+    @Tracked var cheatsSession = CheatsPatchesSession()
+    @Tracked var runtimePerGameSettingsEntry: ISOEntry? = nil
+    @Tracked var runtimePerGameSettings: [ARMSX2PerGameKey: Any]? = nil
+    @Tracked var runtimePerGameStartsInGameController = false
+    @Tracked var runtimePerGameStartsInShaders = false
+    @Tracked var runtimePerGameLivePreviewPresentation:
         PerGameLivePreviewPresentation = .editing
-    var runtimePerGameLivePreviewDismissRequest: UInt64 = 0
+    @Tracked var runtimePerGameLivePreviewDismissRequest: UInt64 = 0
     // Optional, so the per-game panel's observable state goes when the panel closes.
-    var runtimePerGameLivePreviewToast:
-        PerGameLivePreviewToastState?
-    var resumeGameplayTask: Task<Void, Never>?
-    private var quickMenuResourceReleaseTask: Task<Void, Never>?
-    var runtimePadLayoutIdentity: PadLayoutGameIdentity?
-    private(set) var runtimeOverlayPauseActive = false
+    @Tracked var runtimePerGameLivePreviewToast:
+        PerGameLivePreviewToastState? = nil
+    @Tracked var resumeGameplayTask: Task<Void, Never>? = nil
+    @Tracked private var quickMenuResourceReleaseTask: Task<Void, Never>? = nil
+    @Tracked var runtimePadLayoutIdentity: PadLayoutGameIdentity? = nil
+    @Tracked private(set) var runtimeOverlayPauseActive = false
 
     private let feedback: GameplayFeedback
     private let shortcuts: GameplayShortcutCoordinator

@@ -1,6 +1,7 @@
 // ExternalGameLibrary.swift — Security-scoped external game folders for iOS
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
 
 struct ExternalGameDirectory: Identifiable, Hashable {
@@ -11,12 +12,13 @@ struct ExternalGameDirectory: Identifiable, Hashable {
 }
 
 @MainActor
-@Observable
-final class ExternalGameLibrary {
+final class ExternalGameLibrary: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = ExternalGameLibrary()
     static let didChangeNotification = Notification.Name("ARMSX2iOSExternalGameLibraryDidChange")
 
-    private(set) var directories: [ExternalGameDirectory] = []
+    @Tracked private(set) var directories: [ExternalGameDirectory] = []
     private static let gameExtensions = Set(["iso", "chd", "img", "bin", "cue", "mdf", "cso", "zso", "gz", "elf"])
 
     private init() {

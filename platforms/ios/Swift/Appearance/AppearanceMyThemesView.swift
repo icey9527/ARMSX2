@@ -5,6 +5,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct AppearanceMyThemesView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var themeGallery = ThemeGalleryStore.shared
     @State private var showsThemeNameKeyboard = false

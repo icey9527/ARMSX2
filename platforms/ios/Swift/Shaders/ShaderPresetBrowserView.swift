@@ -14,6 +14,7 @@ private struct ShaderDeletionFailure: Identifiable {
     let message: String
 }
 struct ShaderPresetBrowserView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let folder: ShaderPresetFolder?
     let selectedToken: String
@@ -111,7 +112,7 @@ struct ShaderPresetBrowserView: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $selectedFolder) { child in
+        .navigationDestinationCompat(item: $selectedFolder) { child in
             ShaderPresetBrowserView(
                 title: child.name,
                 folder: child,
@@ -297,6 +298,7 @@ struct ShaderPresetBrowserView: View {
 /// Selective removal is kept in a separate presentation so normal preset browsing remains a
 /// one-action list. Bundled presets and locally authored My Presets never enter this model.
 private struct ShaderDownloadManagerView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let selectedToken: String
     let localized: @MainActor (String) -> String
     var controllerInput: MenuControllerInputRouter? = nil
@@ -316,7 +318,7 @@ private struct ShaderDownloadManagerView: View {
             if isLoading {
                 HStack { Spacer(); ProgressView(); Spacer() }
             } else if downloads.isEmpty {
-                ContentUnavailableView(
+                ContentUnavailableViewCompat(
                     localized("No Downloaded Shaders"),
                     systemImage: "square.stack.3d.up.slash",
                     description: Text(localized(

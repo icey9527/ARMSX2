@@ -6,7 +6,7 @@ import SwiftUI
 struct GameLibraryToolbar: ToolbarContent {
     let coordinator: GameLibraryControllerCoordinator
     let library: GameLibraryModel
-    @Bindable var appearance: GameLibraryAppearance
+    @ObservedObject var appearance: GameLibraryAppearance
     let coverStore: CoverStore
     let settings: SettingsStore
     let logoStore: ARMSX2LogoStore
@@ -17,7 +17,7 @@ struct GameLibraryToolbar: ToolbarContent {
     let menuTabIsActive: Bool
 
     var body: some ToolbarContent {
-        ToolbarItem(id: "menu.gamesBrand", placement: .topBarLeading) {
+        ToolbarItem(id: "menu.gamesBrand", placement: .navigationBarLeading) {
             if useGamesLogo, let image = logoStore.image {
                 Button(action: coordinator.performBootBIOSAction) {
                     Image(uiImage: image)
@@ -57,7 +57,7 @@ struct GameLibraryToolbar: ToolbarContent {
                 .fixedSize()
             }
         }
-        ToolbarItem(id: "menu.import", placement: .topBarTrailing) {
+        ToolbarItem(id: "menu.import", placement: .navigationBarTrailing) {
             Button {
                 coordinator.openGameImporter()
             } label: {
@@ -72,7 +72,7 @@ struct GameLibraryToolbar: ToolbarContent {
             .accessibilityLabel(settings.localized("Import Games"))
         }
         .prefersVerticalBar()
-        ToolbarItem(id: "menu.layout", placement: .topBarTrailing) {
+        ToolbarItem(id: "menu.layout", placement: .navigationBarTrailing) {
             Menu {
                 Button {
                     coordinator.selectAlternateLibraryLayout()
@@ -113,7 +113,7 @@ struct GameLibraryToolbar: ToolbarContent {
             .buttonStyle(.plain)
             .accessibilityLabel(settings.localized("Library Layout"))
         }
-        ToolbarItem(id: "menu.more", placement: .topBarTrailing) {
+        ToolbarItem(id: "menu.more", placement: .navigationBarTrailing) {
             Menu {
                 Button {
                     coordinator.presentMenuPanel {

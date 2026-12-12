@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct EmulatorSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     // Cached rather than asked per redraw: the lookup takes the achievements lock, and
     // this sits in a Form that rebuilds on every other row.

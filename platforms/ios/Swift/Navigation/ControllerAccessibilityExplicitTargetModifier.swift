@@ -141,6 +141,7 @@ final class ControllerAccessibilityActionProbeView: UIControl {
 }
 
 private struct ControllerAccessibilityActionProbe: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let registrationID: UUID
     let session: ControllerAccessibilityNavigationSession
     let scopeRevision: UInt64
@@ -196,6 +197,7 @@ private struct ControllerAccessibilityActionProbe: UIViewRepresentable {
 }
 
 private struct ControllerAccessibilityExplicitTargetModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let navigationID: String?
     let label: String
     let value: String?
@@ -239,7 +241,7 @@ private struct ControllerAccessibilityExplicitTargetModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         ControllerAccessibilityFocusedTextTint(
-            content: content.focusable(false),
+            content: content.focusableCompat(false),
             focusedColor: focusedColor
         )
         // An explicit row owns the logical target. Prevent a nested SwiftUI
@@ -296,6 +298,7 @@ private struct ControllerAccessibilityScrollIdentityModifier: ViewModifier {
 }
 
 private struct ControllerAccessibilityFocusedTextTint<Content: View>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let content: Content
     let focusedColor: Color?
     @Environment(\.controllerAccessibilityTargetFocused) private var isFocused

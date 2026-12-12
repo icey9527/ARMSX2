@@ -37,6 +37,7 @@ struct VideoBackgroundView: View {
 }
 
 private struct VideoBackgroundPlayer: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let url: URL
     let muted: Bool
     let fitMode: BackgroundFitMode

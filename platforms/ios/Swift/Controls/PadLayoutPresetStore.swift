@@ -1,6 +1,7 @@
 // PadLayoutPresetStore.swift - JSON-backed virtual pad layout presets
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
 import SwiftUI
 
@@ -199,25 +200,26 @@ private struct PadLayoutPresetLibrary: Codable {
 }
 
 @MainActor
-@Observable
-final class PadLayoutPresetStore {
+final class PadLayoutPresetStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = PadLayoutPresetStore()
     static let schemaVersion = 3
 
     private let libraryURL: URL
-    private(set) var presets: [PadLayoutPreset] = []
-    var globalPresetID: String? {
+    @Tracked private(set) var presets: [PadLayoutPreset] = []
+    @Tracked var globalPresetID: String? = nil {
         didSet {
             if globalPresetID != oldValue {
                 persist()
             }
         }
     }
-    private var gameAssignments: [String: VPadGameAssignment] = [:]
-    private(set) var setAsideName: String?
+    @Tracked private var gameAssignments: [String: VPadGameAssignment] = [:]
+    @Tracked private(set) var setAsideName: String? = nil
     // Set when an unreadable file could not be moved aside, so nothing writes over it.
-    private(set) var readOnly = false
-    @ObservationIgnored private var writeError: Error?
+    @Tracked private(set) var readOnly = false
+    private var writeError: Error?
 
     init(
         libraryURL: URL? = nil,
@@ -230,7 +232,7 @@ final class PadLayoutPresetStore {
         case .loaded(let library):
             presets = library.presets
             // @Observable runs didSet in init, so the setter would rewrite the file before the assignments load.
-            _globalPresetID = validPresetID(library.globalPresetID)
+            _globalPresetID = Tracked(wrappedValue: validPresetID(library.globalPresetID))
             gameAssignments = sanitizedAssignments(library.gameAssignments)
         case .missing:
             if migrateFromCurrentLayout {

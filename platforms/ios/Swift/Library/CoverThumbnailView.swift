@@ -6,6 +6,7 @@ import UIKit
 import ImageIO
 
 struct CoverThumbnailView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let gameName: String
     let coverURL: URL?
     let coverSignature: String?

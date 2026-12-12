@@ -1,6 +1,7 @@
 // CoverStore.swift - Local game cover lookup/import for the iOS game library
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
 import ImageIO
 import PhotosUI
@@ -27,8 +28,9 @@ struct CoverDownloadSummary: Sendable {
 }
 
 @MainActor
-@Observable
-final class CoverStore {
+final class CoverStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = CoverStore()
 
     static let defaultCoverURLTemplate = "https://raw.githubusercontent.com/xlenore/ps2-covers/main/covers/default/${serial}.jpg"
@@ -46,8 +48,8 @@ final class CoverStore {
 
     private let fileManager = FileManager.default
 
-    var lastCoverMessage: String?
-    var showCoverAlert = false
+    @Tracked var lastCoverMessage: String? = nil
+    @Tracked var showCoverAlert = false
     var coverURLTemplate: String {
         get {
             let stored = UserDefaults.standard.string(forKey: "ARMSX2iOSCoverURLTemplate")
@@ -57,7 +59,7 @@ final class CoverStore {
             UserDefaults.standard.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "ARMSX2iOSCoverURLTemplate")
         }
     }
-    var isDownloadingCovers = false
+    @Tracked var isDownloadingCovers = false
 
     private init() {}
 

@@ -10,6 +10,7 @@ import UIKit
 /// right-stick velocity without frame-by-frame Observation publications.
 @MainActor
 struct ControllerRightStickScrollTarget: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controllerInput: MenuControllerInputRouter?
     let axes: MenuControllerScrollAxes
     var manualCaptureOwner: String? = nil

@@ -36,6 +36,7 @@ func controllerFocusCornerRadius(
 }
 
 struct ControllerFocusBox: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     var cornerRadius: CGFloat = 12
     var performanceOptimized = false
     var animatesArtwork = true
@@ -84,6 +85,7 @@ struct ControllerFocusBox: View {
 /// palette-aware neon outline and its glow. Other focus surfaces continue to
 /// use `ControllerFocusBox` and therefore retain the selected artwork style.
 struct ControllerBottomNavigationFocusGlow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     var cornerRadius: CGFloat = 18
 
     @State private var settings = SettingsStore.shared
@@ -190,6 +192,7 @@ private struct ControllerFocusDepthAnchorModifier: ViewModifier {
 }
 
 private struct ControllerFocusDepthBehindGlassModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let isEnabled: Bool
     let force: Bool
     let cornerRadius: CGFloat
@@ -280,6 +283,7 @@ private struct ControllerFocusDepthBehindGlassModifier: ViewModifier {
 }
 
 private struct ControllerFocusBoxPresentationModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let isVisible: Bool
     let cornerRadius: CGFloat
     let performanceOptimized: Bool

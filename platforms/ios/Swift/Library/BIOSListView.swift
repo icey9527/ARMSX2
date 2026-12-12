@@ -22,7 +22,7 @@ private struct BIOSToolbarFocusReporter: ViewModifier {
     @Environment(\.controllerAccessibilityTargetFocused) private var isFocused
 
     func body(content: Content) -> some View {
-        content.onChange(of: isFocused, initial: true) { _, focused in
+        content.onChangeCompat(of: isFocused, initial: true) { _, focused in
             if focused {
                 focusedID = id
             } else if focusedID == id {
@@ -33,6 +33,7 @@ private struct BIOSToolbarFocusReporter: ViewModifier {
 }
 
 private struct BIOSPromptCommandListener: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controllerInput: MenuControllerInputRouter
     let onCommand: (MenuControllerCommand) -> Void
 
@@ -41,7 +42,7 @@ private struct BIOSPromptCommandListener: View {
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(of: controllerInput.latestEvent) { _, event in
+            .onChangeCompat(of: controllerInput.latestEvent) { _, event in
                 guard let event,
                       event.captureOwner
                         == MenuControllerNavigationCaptureOwner.biosPrompt else {
@@ -66,6 +67,7 @@ private enum BIOSPromptKind: Equatable {
 }
 
 struct BIOSListView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let embeddedInMenuNavigation: Bool
     let ownsEmbeddedMenuToolbar: Bool
     let controllerInput: MenuControllerInputRouter?
@@ -182,12 +184,12 @@ struct BIOSListView: View {
                                     )
                             }
                         }
-                        .contentMargins(.top, 0, for: .scrollContent)
+                        .contentMarginsCompat(.top, 0, for: .scrollContent)
                         // The persistent tab bar already shortens this
                         // viewport through safeAreaInset. Do not inherit the
                         // menu-wide bottom scroll margin as an additional
                         // controller-navigable blank region.
-                        .contentMargins(.bottom, 0, for: .scrollContent)
+                        .contentMarginsCompat(.bottom, 0, for: .scrollContent)
                         .scrollBounceBehavior(.always)
                     }
                 } else {
@@ -218,8 +220,8 @@ struct BIOSListView: View {
                     }
                     // Otherwise the empty scroll target row above the title gets a full row's height.
                     .environment(\.defaultMinListRowHeight, 0)
-                    .contentMargins(.top, 0, for: .scrollContent)
-                    .contentMargins(.bottom, 0, for: .scrollContent)
+                    .contentMarginsCompat(.top, 0, for: .scrollContent)
+                    .contentMarginsCompat(.bottom, 0, for: .scrollContent)
                     .scrollContentBackground(backgroundActive ? .hidden : .automatic)
                     .scrollBounceBehavior(.always)
 #if targetEnvironment(macCatalyst)
@@ -260,7 +262,7 @@ struct BIOSListView: View {
             )
             .toolbar {
                 if !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar {
-                ToolbarItem(id: "menu.bootBIOS", placement: .topBarLeading) {
+                ToolbarItem(id: "menu.bootBIOS", placement: .navigationBarLeading) {
                     Button(action: performBootBIOSAction) {
                         Text(settings.localized("Boot BIOS"))
                             .font(.callout.weight(.semibold))
@@ -285,7 +287,7 @@ struct BIOSListView: View {
                     )
                     .fixedSize()
                 }
-                ToolbarItem(id: "menu.import", placement: .topBarTrailing) {
+                ToolbarItem(id: "menu.import", placement: .navigationBarTrailing) {
                     Menu {
                         Button {
                             presentMenuPanel {
@@ -325,7 +327,7 @@ struct BIOSListView: View {
                         action: openBIOSImporter
                     )
                 }
-                ToolbarItem(id: "menu.refresh", placement: .topBarTrailing) {
+                ToolbarItem(id: "menu.refresh", placement: .navigationBarTrailing) {
                     Button { loadBIOSes() } label: {
                         Image(systemName: "arrow.clockwise")
                             .menuToolbarMorphElement("refresh")
@@ -404,12 +406,12 @@ struct BIOSListView: View {
                 scheduleBIOSRefresh(after: .milliseconds(0))
             }
         }
-        .onChange(of: menuTabIsActive) { _, isActive in
+        .onChangeCompat(of: menuTabIsActive) { _, isActive in
             if isActive {
                 scheduleBIOSRefresh(after: .milliseconds(0))
             }
         }
-        .onChange(of: activePrompt) { previous, prompt in
+        .onChangeCompat(of: activePrompt) { previous, prompt in
             promptSelectedIndex = 0
             updatePromptCapture()
             guard let prompt, prompt != previous else { return }
@@ -649,8 +651,8 @@ struct BIOSListView: View {
                 )
             }
             .buttonStyle(.plain)
-            .focusable(false)
-            .focusEffectDisabled()
+            .focusableCompat(false)
+            .focusEffectDisabledCompat()
             .accessibilityElement(children: .combine)
             .accessibilityLabel(settings.localized("Import BIOS"))
             .controllerAccessibilityActionTarget(

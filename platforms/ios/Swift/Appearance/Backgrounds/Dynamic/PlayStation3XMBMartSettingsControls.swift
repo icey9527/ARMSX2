@@ -7,6 +7,7 @@ import SwiftUI
 // MARK: - PlayStation3XMBMartSettingsControls
 
 struct PlayStation3XMBMartSettingsControls: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var settings: PlayStation3XMBSettings
     @Binding var isPresetExplicit: Bool
     @AppStorage("ARMSX2iOSDynamicExpandedNestedGroups")

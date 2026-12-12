@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct BackgroundAssetRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let asset: BackgroundAsset?
     let glyph: String

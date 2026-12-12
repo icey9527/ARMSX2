@@ -7,6 +7,7 @@ import SwiftUI
 // MARK: - PlayStation4ParticlesBackground
 
 struct PlayStation4ParticlesBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let theme: DynamicBackgroundTheme
     @Environment(\.uiFrameRateConfiguration) private var frameRates
 

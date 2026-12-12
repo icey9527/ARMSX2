@@ -1,6 +1,7 @@
 // SaveStateSlots.swift — The save-state rows and what the app keeps beside their files.
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 import UIKit
 
@@ -235,8 +236,9 @@ enum SaveStateFormat {
 
 /// The one action that can still be undone, and its 8 second window.
 @MainActor
-@Observable
-final class SaveStateUndoModel {
+final class SaveStateUndoModel: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     enum Action {
         case load(path: String)
         case delete(slot: Int, fileName: String)
@@ -255,13 +257,13 @@ final class SaveStateUndoModel {
     static let shared = SaveStateUndoModel()
 
     /// The window of the toast on screen, from Settings, so the bar drains over the same span.
-    private(set) var duration: Double = 5
+    @Tracked private(set) var duration: Double = 5
 
-    private(set) var item: Item?
-    private(set) var remaining: Double = 0
+    @Tracked private(set) var item: Item? = nil
+    @Tracked private(set) var remaining: Double = 0
     /// Set while the toast holds VoiceOver focus.
-    var focusHeld = false
-    private var timer: Task<Void, Never>?
+    @Tracked var focusHeld = false
+    @Tracked private var timer: Task<Void, Never>? = nil
 
     var slot: Int? {
         switch item?.action {

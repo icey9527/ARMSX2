@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct VirtualPadLayoutSection: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let exportLayout: @MainActor (PadLayoutPreset) -> Void
     @Binding var showLayoutImporter: Bool
     @Binding var layoutPendingRename: PadLayoutPreset?
@@ -71,6 +72,7 @@ struct VirtualPadLayoutSection: View {
 }
 
 struct PadLayoutFileNotice: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var layoutPresets = PadLayoutPresetStore.shared
 

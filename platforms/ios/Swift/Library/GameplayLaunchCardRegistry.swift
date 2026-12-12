@@ -60,6 +60,7 @@ final class GameplayLaunchCardRegistry {
 
 @MainActor
 struct GameplayLaunchCardRegistrationView: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let gameID: String
     let registry: GameplayLaunchCardRegistry
 

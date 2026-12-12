@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct ShaderLayerCard: View, ShaderWorkspaceTargetIDs {
+    @ObservedObject var observationHub = ObservationHub.shared
     let layer: ShaderPresetLayerDescriptor
     let model: ShaderWorkspaceModel
     let host: ShaderWorkspaceHost

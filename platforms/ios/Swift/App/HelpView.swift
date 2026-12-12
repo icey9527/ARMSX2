@@ -100,6 +100,7 @@ private let helpData: [HelpSection] = [
 ]
 
 struct HelpView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var copyStatusMessage: String?
     @State private var expandedItemIDs: Set<UUID> = []
@@ -155,7 +156,7 @@ struct HelpView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .navigationSplitViewStyle(.balanced)
-        .containerBackground(backgroundActive ? Color.clear : Color(uiColor: .systemGroupedBackground), for: .navigation)
+        .containerBackgroundNavigationCompat(backgroundActive ? Color.clear : Color(uiColor: .systemGroupedBackground))
 #else
         SettingsForm(order: Self.controllerTargetOrder) {
             ForEach(helpData) { section in

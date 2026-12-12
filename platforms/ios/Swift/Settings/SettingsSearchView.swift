@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct SettingsSearchField: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     static let controllerID = "settings.root.search"
 
     @Binding var query: String
@@ -73,6 +74,7 @@ struct SettingsSearchField: View {
 }
 
 struct SettingsSearchResults: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let results: [SettingsSearchEntry]
 
     static func controllerID(_ index: Int) -> String { "settings.search.\(index)" }

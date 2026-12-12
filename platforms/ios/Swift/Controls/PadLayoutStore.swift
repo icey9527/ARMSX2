@@ -1,6 +1,7 @@
 // PadLayoutStore.swift — INI-backed virtual pad layout positions
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 struct PadGroupPosition: Codable, Equatable {
@@ -163,8 +164,9 @@ enum VirtualPadButtonOffset {
 }
 
 @MainActor
-@Observable
-final class PadLayoutStore {
+final class PadLayoutStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = PadLayoutStore()
 
     nonisolated static let perButtonIDs = ["triangle", "circle", "square", "cross", "up", "down", "left", "right"]
@@ -174,18 +176,18 @@ final class PadLayoutStore {
     nonisolated static let hiddenByDefault: Set<String> = ["l3", "r3", "pressure"]
 
     // An orientation with no rows plays `PadDefaultLayout`.
-    var portrait: [String: PadGroupPosition] = [:]
-    var landscape: [String: PadGroupPosition] = [:]
+    @Tracked var portrait: [String: PadGroupPosition] = [:]
+    @Tracked var landscape: [String: PadGroupPosition] = [:]
 
     // Per-button overrides — only populated when the user moves an individual button.
-    var perButtonPortrait: [String: PadGroupPosition] = [:]
-    var perButtonLandscape: [String: PadGroupPosition] = [:]
-    var book: [String: PadGroupPosition]?
-    var perButtonBook: [String: PadGroupPosition]?
+    @Tracked var perButtonPortrait: [String: PadGroupPosition] = [:]
+    @Tracked var perButtonLandscape: [String: PadGroupPosition] = [:]
+    @Tracked var book: [String: PadGroupPosition]? = nil
+    @Tracked var perButtonBook: [String: PadGroupPosition]? = nil
 
     // Group-level control visibility. Keys are group IDs; value `false` means hidden.
     // Absent key means visible (default). Stored globally, not per-orientation.
-    var controlVisibility: [String: Bool] = [:]
+    @Tracked var controlVisibility: [String: Bool] = [:]
 
     // MARK: - The default before `PadDefaultLayout`
     // Saved layouts fill their missing rows from it, and skins that place the buttons themselves were drawn for it.

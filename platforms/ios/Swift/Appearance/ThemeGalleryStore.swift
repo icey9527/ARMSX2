@@ -1,7 +1,7 @@
 // ThemeGalleryStore.swift — Persistent, versioned appearance snapshots.
 // SPDX-License-Identifier: GPL-3.0+
+import Combine
 import SwiftUI
-import Observation
 import Foundation
 
 /// Game Library View Options are stored outside SettingsStore so the large
@@ -351,20 +351,22 @@ enum AppearanceThemeSelection: Hashable, Identifiable {
     }
 }
 
-@MainActor @Observable
-final class ThemeGalleryStore {
+@MainActor 
+final class ThemeGalleryStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = ThemeGalleryStore()
-    private(set) var themes: [SavedAppearanceTheme]
-    private(set) var customDraft: AppearanceThemeSnapshot?
-    private(set) var activeSavedThemeID: UUID?
+    @Tracked private(set) var themes: [SavedAppearanceTheme]
+    @Tracked private(set) var customDraft: AppearanceThemeSnapshot? = nil
+    @Tracked private(set) var activeSavedThemeID: UUID? = nil
     // Hide the presenting menu without destroying its navigation
     // stack, so previews reveal the one existing background renderer.
-    var isPreviewing = false
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var customDraftPersistenceTask:
+    @Tracked var isPreviewing = false
+    private let defaults: UserDefaults
+    private var customDraftPersistenceTask:
         Task<Void, Never>?
     // Entries this build cannot decode, kept as stored so a build that can still has them.
-    @ObservationIgnored private var undecodableThemes: [Any]
+    private var undecodableThemes: [Any]
     private static let themesKey = "ARMSX2iOSSavedAppearanceThemesV1"
     private static let draftKey = "ARMSX2iOSCustomAppearanceDraftV1"
     private static let activeSavedThemeKey =

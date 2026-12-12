@@ -6,6 +6,7 @@ import SwiftUI
 // MARK: - PlayStationPortableBlurSettingsControls
 
 struct PlayStationPortableBlurSettingsControls: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var settings: PlayStationPortableBlurSettings
     private let defaults = PlayStationPortableBlurSettings()
 

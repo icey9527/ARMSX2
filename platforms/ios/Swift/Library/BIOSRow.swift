@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct BIOSRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let bios: BIOSLibraryEntry
     let isDefault: Bool
     let backgroundActive: Bool

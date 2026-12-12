@@ -11,6 +11,7 @@ private struct ShaderPackPickerSource: Identifiable {
 }
 
 private struct ShaderPackInstallOptionsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let localized: @MainActor (String) -> String
     let controllerInput: MenuControllerInputRouter?
     let onZip: () -> Void
@@ -51,7 +52,7 @@ private struct ShaderPackInstallOptionsView: View {
             .navigationTitle(localized("Install Shader Pack"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button(localized("Cancel")) { dismiss() }
                         .controllerAccessibilityActionTarget(
                             id: "shader-install.cancel",
@@ -111,6 +112,7 @@ private struct ShaderCatalogBrowserRequest: Identifiable {
 
 /// Persistence comes from the caller, so Settings and the pause card share these rows.
 struct ShaderChainSection: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var enabled: Bool
     @Binding var presetRef: String
     let localized: @MainActor (String) -> String

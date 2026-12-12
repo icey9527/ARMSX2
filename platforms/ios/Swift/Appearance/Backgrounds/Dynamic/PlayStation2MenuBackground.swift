@@ -7,6 +7,7 @@ import SwiftUI
 // MARK: - PlayStation2MenuBackground
 
 struct PlayStation2MenuBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let theme: DynamicBackgroundTheme
     @Environment(\.menuBackgroundSessionStart) private var cameraStartDate
     @Environment(\.uiFrameRateConfiguration) private var frameRates

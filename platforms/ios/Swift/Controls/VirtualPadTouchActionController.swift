@@ -1,6 +1,7 @@
 // VirtualPadTouchActionController.swift — virtual pad touch action controller
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import QuartzCore
 
 @MainActor
@@ -68,26 +69,28 @@ func pulseVirtualPadActionButton(
 }
 
 @MainActor
-@Observable
-final class DynamicCrosshairRuntimeState {
-    private(set) var isAiming = false
-    private(set) var isSwipeCrosshairVisible = false
-    private(set) var isCameraMoving = false
-    private(set) var isCameraSettling = false
-    private(set) var isShooting = false
-    private(set) var isRapidFiring = false
-    private(set) var cameraMotion = DynamicThumbstickVector.zero
-    private(set) var cameraAcceleration = DynamicThumbstickVector.zero
-    private(set) var movementStartedAt = 0.0
-    private(set) var movementEndedAt = 0.0
-    private(set) var shotStartedAt = 0.0
-    private(set) var shotTiltRadians: CGFloat = 0
-    private(set) var rapidFireStartedAt = 0.0
+final class DynamicCrosshairRuntimeState: ObservableObject {
+    private nonisolated(unsafe) let _ownObjectWillChange = ObservableObjectPublisher()
+    nonisolated var objectWillChange: ObservableObjectPublisher { _ownObjectWillChange }
 
-    @ObservationIgnored private var sourceMotion: [DynamicCrosshairMotionSource: DynamicThumbstickVector] = [:]
-    @ObservationIgnored private var settlingTask: Task<Void, Never>?
-    @ObservationIgnored private var shotTask: Task<Void, Never>?
-    @ObservationIgnored private var swipeHideTask: Task<Void, Never>?
+    @Tracked private(set) var isAiming = false
+    @Tracked private(set) var isSwipeCrosshairVisible = false
+    @Tracked private(set) var isCameraMoving = false
+    @Tracked private(set) var isCameraSettling = false
+    @Tracked private(set) var isShooting = false
+    @Tracked private(set) var isRapidFiring = false
+    @Tracked private(set) var cameraMotion = DynamicThumbstickVector.zero
+    @Tracked private(set) var cameraAcceleration = DynamicThumbstickVector.zero
+    @Tracked private(set) var movementStartedAt = 0.0
+    @Tracked private(set) var movementEndedAt = 0.0
+    @Tracked private(set) var shotStartedAt = 0.0
+    @Tracked private(set) var shotTiltRadians: CGFloat = 0
+    @Tracked private(set) var rapidFireStartedAt = 0.0
+
+    private var sourceMotion: [DynamicCrosshairMotionSource: DynamicThumbstickVector] = [:]
+    private var settlingTask: Task<Void, Never>?
+    private var shotTask: Task<Void, Never>?
+    private var swipeHideTask: Task<Void, Never>?
 
     func setAiming(_ aiming: Bool) {
         isAiming = aiming

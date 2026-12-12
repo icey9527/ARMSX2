@@ -1,6 +1,7 @@
 // VPadSkinLibraryStore.swift - JSON-backed virtual pad skin library
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
 import SwiftUI
 import UIKit
@@ -35,18 +36,19 @@ private enum ManifestRead {
 }
 
 @MainActor
-@Observable
-final class VPadSkinLibraryStore {
+final class VPadSkinLibraryStore: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = VPadSkinLibraryStore()
     static let schemaVersion = 1
 
     private let libraryURL: URL
     private let assetsRootURL: URL
     private let legacyCustomSkinURL: URL?
-    private(set) var importedDescriptors: [VPadSkinDescriptor] = []
-    private var didMigrateLegacyCustomSkin = false
+    @Tracked private(set) var importedDescriptors: [VPadSkinDescriptor] = []
+    @Tracked private var didMigrateLegacyCustomSkin = false
 
-    var selectedSkinID: String {
+    @Tracked var selectedSkinID: String {
         didSet {
             if selectedSkinID != oldValue {
                 persist()

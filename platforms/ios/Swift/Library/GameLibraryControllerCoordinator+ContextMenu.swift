@@ -186,7 +186,7 @@ extension GameLibraryControllerCoordinator {
             priority: 300
         )
         updateControllerScrollAvailability()
-        withAnimation(.smooth(duration: 0.24, extraBounce: 0.03)) {
+        withAnimation(.smoothCompat(duration: 0.24, extraBounce: 0.03)) {
             controllerContextMenuState.gameID = game.id
         }
         if let controllerInput {

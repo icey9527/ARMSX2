@@ -11,6 +11,7 @@ struct ShaderPresetSaveRequest: Identifiable {
 }
 
 struct ShaderPresetSaveSheet: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let localized: @MainActor (String) -> String
     let onSave: @MainActor (String) -> Void
 

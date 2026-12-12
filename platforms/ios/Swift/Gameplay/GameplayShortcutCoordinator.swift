@@ -1,12 +1,14 @@
 // GameplayShortcutCoordinator.swift — the controller's quick save, load, undo and speed shortcuts
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 @MainActor
-@Observable
-final class GameplayShortcutCoordinator {
-    private var saveStateShortcutOperationActive = false
+final class GameplayShortcutCoordinator: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
+    @Tracked private var saveStateShortcutOperationActive = false
     private let saveStateUndo = SaveStateUndoModel.shared
     private let session = GameSession.shared
     private let settings = SettingsStore.shared

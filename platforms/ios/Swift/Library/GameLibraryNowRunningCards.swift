@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GameLibraryNowRunningSection: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controller: GameLibraryControllerCoordinator
     let title: String
     let coverGame: ISOEntry?
@@ -35,7 +36,7 @@ struct GameLibraryNowRunningSection: View {
                                 isStopping ? criticalTextColour : accentColour
                             )
                             .font(.title)
-                            .contentTransition(.symbolEffect(.replace))
+                            .symbolReplaceTransitionCompat()
 
                         RunningStatusText(
                             isStopping: isStopping,
@@ -78,7 +79,7 @@ struct GameLibraryNowRunningSection: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                 )
                 .animation(
-                    .smooth(duration: 0.42, extraBounce: 0.02),
+                    .smoothCompat(duration: 0.42, extraBounce: 0.02),
                     value: isStopping
                 )
             }
@@ -91,7 +92,7 @@ struct GameLibraryNowRunningSection: View {
             .opacity(opacity)
             .animation(.linear(duration: 0.65), value: opacity)
             .animation(
-                .smooth(duration: 0.65, extraBounce: 0.04),
+                .smoothCompat(duration: 0.65, extraBounce: 0.04),
                 value: scale
             )
 
@@ -113,7 +114,7 @@ struct GameLibraryNowRunningSection: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 .animation(.linear(duration: 0.65), value: opacity)
                 .animation(
-                    .smooth(duration: 0.65, extraBounce: 0.04),
+                    .smoothCompat(duration: 0.65, extraBounce: 0.04),
                     value: scale
                 )
                 .modifier(controller.nowRunningControllerFocus(.stop, controllerInput: controllerInput, menuTabIsActive: menuTabIsActive))
@@ -123,6 +124,7 @@ struct GameLibraryNowRunningSection: View {
 }
 
 struct GameLibraryNowRunningCard: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controller: GameLibraryControllerCoordinator
     let title: String
     let coverGame: ISOEntry?
@@ -147,7 +149,7 @@ struct GameLibraryNowRunningCard: View {
                     .foregroundStyle(
                         isStopping ? criticalTextColour : accentColour
                     )
-                    .contentTransition(.symbolEffect(.replace))
+                    .symbolReplaceTransitionCompat()
 
                 RunningStatusText(
                     isStopping: isStopping,
@@ -197,7 +199,7 @@ struct GameLibraryNowRunningCard: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
         .animation(
-            .smooth(duration: 0.42, extraBounce: 0.02),
+            .smoothCompat(duration: 0.42, extraBounce: 0.02),
             value: isStopping
         )
         .glassSurface(
@@ -209,6 +211,7 @@ struct GameLibraryNowRunningCard: View {
 }
 
 struct GameLibraryNowRunningCoverCard: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controller: GameLibraryControllerCoordinator
     let title: String
     let coverGame: ISOEntry?
@@ -235,7 +238,7 @@ struct GameLibraryNowRunningCoverCard: View {
                     .foregroundStyle(
                         isStopping ? criticalTextColour : accentColour
                     )
-                    .contentTransition(.symbolEffect(.replace))
+                    .symbolReplaceTransitionCompat()
 
                 RunningStatusText(
                     isStopping: isStopping,
@@ -287,7 +290,7 @@ struct GameLibraryNowRunningCoverCard: View {
             )
         )
         .animation(
-            .smooth(duration: 0.42, extraBounce: 0.02),
+            .smoothCompat(duration: 0.42, extraBounce: 0.02),
             value: isStopping
         )
         .glassSurface(
@@ -301,6 +304,7 @@ struct GameLibraryNowRunningCoverCard: View {
 }
 
 struct GameLibraryNowRunningCoverBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let coverGame: ISOEntry?
     let cornerRadius: CGFloat
 

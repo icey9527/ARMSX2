@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GraphicsSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
 
     var body: some View {

@@ -38,6 +38,7 @@ private struct RetroAchievementEntry: Identifiable, Equatable {
 }
 
 struct RetroAchievementsGamePanel: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.menuControllerInputRouter) private var controllerInput
     let settings: SettingsStore
@@ -74,7 +75,7 @@ struct RetroAchievementsGamePanel: View {
             .scrollContentBackground(onClose == nil ? .automatic : .hidden)
             .navigationTitle(settings.localized("RetroAchievements"))
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button(settings.localized("Done")) {
                         close()
                     }
@@ -244,6 +245,7 @@ struct RetroAchievementsGamePanel: View {
 }
 
 private struct RetroAchievementRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let entry: RetroAchievementEntry
     let settings: SettingsStore
 

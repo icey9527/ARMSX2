@@ -5,6 +5,7 @@ import SwiftUI
 import UIKit
 
 struct JITStatusSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var jitAvailable = ARMSX2Bridge.isJITAvailable()
     @State private var noJITFallbackActive = ARMSX2Bridge.isNoJITFallbackActive()

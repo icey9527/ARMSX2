@@ -1,6 +1,7 @@
 // GameLibraryModel.swift — The game list, its scan and the library's file actions
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 /// Keeps transient library bookkeeping outside SwiftUI observation so scrolling
@@ -73,13 +74,14 @@ final class GameLibraryActivityState {
 }
 
 @MainActor
-@Observable
-final class GameLibraryModel {
+final class GameLibraryModel: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let shared = GameLibraryModel()
 
-    var games: [ISOEntry] = []
-    @ObservationIgnored var externalCoverAutoDownloadAttemptedIDs = Set<String>()
-    @ObservationIgnored var coverWorkTask: Task<Void, Never>?
+    @Tracked var games: [ISOEntry] = []
+    var externalCoverAutoDownloadAttemptedIDs = Set<String>()
+    var coverWorkTask: Task<Void, Never>?
     let gameLibraryActivity = GameLibraryActivityState()
     private var session: GameSession { .shared }
     private var settings: SettingsStore { .shared }

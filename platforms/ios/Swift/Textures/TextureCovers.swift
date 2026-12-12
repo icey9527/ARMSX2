@@ -33,6 +33,7 @@ final class TextureCoverCache {
 
 /// A pack's game cover; while a game runs, or with no cover, its title and serial.
 struct TexturePackCover: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let serial: String
     let width: CGFloat

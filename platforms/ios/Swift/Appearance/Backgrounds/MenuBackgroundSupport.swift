@@ -158,6 +158,7 @@ struct EmbeddedMenuCompactTitle: View {
 /// focus value is used by the Games library engine; BIOS inherits focus from
 /// the shared accessibility-navigation target wrapped around the button.
 struct MenuImportActionLabel: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     var explicitlyFocused: Bool? = nil
 
@@ -329,6 +330,7 @@ private struct IsolatedMenuGlassContainerModifier: ViewModifier {
 }
 
 struct MenuBackgroundListRowModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let isEnabled: Bool
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -491,7 +493,7 @@ struct SettingsValueStepButtons: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.bordered)
-        .buttonBorderShape(.circle)
+        .buttonBorderShapeCircleCompat()
         .disabled(!isEnabled)
         .accessibilityLabel(accessibilityLabel)
     }

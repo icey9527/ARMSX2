@@ -6,6 +6,7 @@ import SwiftUI
 // MARK: - PlayStation4WavesSettingsControls
 
 struct PlayStation4WavesSettingsControls: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var settings: PlayStation4WavesSettings
     private let defaults = PlayStation4WavesSettings()
 

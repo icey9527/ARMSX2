@@ -98,7 +98,7 @@ final class GameLibraryFocusScrollCoordinator: NSObject {
             return
         }
 
-        withAnimation(.smooth(duration: duration, extraBounce: 0)) {
+        withAnimation(.smoothCompat(duration: duration, extraBounce: 0)) {
             proxy.scrollTo(gameID, anchor: .center)
         }
     }
@@ -320,6 +320,7 @@ final class GameLibraryFocusScrollCoordinator: NSObject {
 
 @MainActor
 struct GameLibraryFocusScrollRegistrationView: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let gameID: String
     let coordinator: GameLibraryFocusScrollCoordinator
 

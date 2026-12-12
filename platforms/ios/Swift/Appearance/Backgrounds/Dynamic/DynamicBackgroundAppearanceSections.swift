@@ -5,6 +5,7 @@ import SwiftUI
 import UIKit
 
 struct DynamicBackgroundAppearanceSections: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @Binding var preferences: DynamicAppearancePreferences
 
@@ -137,6 +138,7 @@ struct DynamicBackgroundAppearanceSections: View {
 }
 
 struct DynamicBackgroundQualitySections: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var frameRates = UIFrameRateSettings.shared
     let preferences: DynamicAppearancePreferences

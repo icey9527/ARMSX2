@@ -626,6 +626,7 @@ struct DynamicSettingsResetButton: View {
 }
 
 struct BackgroundControlSection<Content: View>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let content: Content
 
@@ -655,6 +656,7 @@ struct BackgroundControlSection<Content: View>: View {
 }
 
 struct BackgroundControlToggle: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     @Binding var value: Bool
     let defaultValue: Bool

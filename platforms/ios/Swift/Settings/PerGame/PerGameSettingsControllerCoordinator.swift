@@ -1,6 +1,7 @@
 // PerGameSettingsControllerCoordinator.swift — the per-game panel's controller focus graph
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 enum PerGameControllerAlertKind: Equatable {
@@ -64,8 +65,9 @@ enum PerGameControllerColumn: String {
 }
 
 @MainActor
-@Observable
-final class PerGameSettingsControllerCoordinator {
+final class PerGameSettingsControllerCoordinator: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     static let closeControllerTargetID = "per-game.footer.close"
     static let saveControllerTargetID = "per-game.footer.save"
     static let detailBackControllerTargetID = "per-game.detail.back"
@@ -75,13 +77,13 @@ final class PerGameSettingsControllerCoordinator {
     let settings = SettingsStore.shared
     let layoutPresets = PadLayoutPresetStore.shared
     let skinLibrary = VPadSkinLibraryStore.shared
-    var textureControllerTargets: [String] = []
-    var showResetAllConfirmation = false
-    var showDiscardConfirmation = false
-    var showFramePacingResetConfirmation = false
-    var openCategory: PerGameSettingsCategory = .general
-    var selectedControllerDetail: PerGameSettingsCategory?
-    var shaderWorkspaceControllerTargetOrder: [String] = []
+    @Tracked var textureControllerTargets: [String] = []
+    @Tracked var showResetAllConfirmation = false
+    @Tracked var showDiscardConfirmation = false
+    @Tracked var showFramePacingResetConfirmation = false
+    @Tracked var openCategory: PerGameSettingsCategory = .general
+    @Tracked var selectedControllerDetail: PerGameSettingsCategory? = nil
+    @Tracked var shaderWorkspaceControllerTargetOrder: [String] = []
 
     init(
         draft: PerGameSettingsDraft,

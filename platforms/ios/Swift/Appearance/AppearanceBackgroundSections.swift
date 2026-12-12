@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct AppearanceOwnPictureRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var showPrimaryPicker = false
 
@@ -33,6 +34,7 @@ struct AppearanceOwnPictureRow: View {
 }
 
 struct AppearanceBackgroundSections: View, AppearanceSettingsEditing {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var showLandscapePicker = false
 

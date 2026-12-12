@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct SkinBrowserView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     /// Ready means the skin ships a layout for iOS. The rest still install, they
     /// just leave you to place the buttons. The raw values are the catalog keys.
     private enum Filter: String, Hashable, CaseIterable {
@@ -416,6 +417,7 @@ struct SkinBrowserView: View {
 }
 
 private struct SkinPreviewSheet: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let skin: CatalogSkin
     let controllerInput: MenuControllerInputRouter?
     @Environment(\.dismiss) private var dismiss
@@ -431,7 +433,7 @@ private struct SkinPreviewSheet: View {
             .navigationTitle(skin.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button(SettingsStore.shared.localized("Done")) { dismiss() }
                 }
             }

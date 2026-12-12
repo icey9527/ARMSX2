@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GameLibraryCoverFlowLayout: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let library: GameLibraryModel
     let controller: GameLibraryControllerCoordinator
     let style: GameLibraryCardStyle
@@ -81,7 +82,7 @@ struct GameLibraryCoverFlowLayout: View {
                             .scaleEffect(controller.displayedNowRunningCardScale)
                             .opacity(controller.displayedNowRunningCardOpacity)
                             .animation(
-                                .smooth(duration: 0.65, extraBounce: 0.04),
+                                .smoothCompat(duration: 0.65, extraBounce: 0.04),
                                 value: controller.displayedNowRunningCardScale
                             )
                             .animation(.linear(duration: 0.65), value: controller.displayedNowRunningCardOpacity)
@@ -110,7 +111,7 @@ struct GameLibraryCoverFlowLayout: View {
                             )
                     }
                     }
-                    .scrollTargetLayout()
+                    .scrollTargetLayoutCompat()
                     .frame(
                         minWidth: max(0, containerSize.width - (horizontalPadding * 2)),
                         minHeight: max(0, availableHeight - (metrics.verticalPadding * 2)),
@@ -305,6 +306,7 @@ final class GameLibraryCoverFlowPreheater {
 }
 
 struct GameLibraryScrollObserver: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     static let topAnchor = "game-library-top"
 
     let focusState: GameLibraryControllerFocusState
@@ -366,7 +368,7 @@ struct GameLibraryScrollObserver: View {
                             }
                         } else {
                             withAnimation(
-                                .smooth(duration: 0.32, extraBounce: 0.015)
+                                .smoothCompat(duration: 0.32, extraBounce: 0.015)
                             ) {
                                 proxy.scrollTo(request.gameID, anchor: .center)
                             }
@@ -380,7 +382,7 @@ struct GameLibraryScrollObserver: View {
                             }
                         } else {
                             withAnimation(
-                                .smooth(duration: 0.20, extraBounce: 0)
+                                .smoothCompat(duration: 0.20, extraBounce: 0)
                             ) {
                                 proxy.scrollTo(request.gameID, anchor: .center)
                             }
@@ -388,7 +390,7 @@ struct GameLibraryScrollObserver: View {
                     }
                 }
             }
-            .onChange(of: favoriteScrollRequest) { _, request in
+            .onChangeCompat(of: favoriteScrollRequest) { _, request in
                 guard let request else { return }
                 DispatchQueue.main.async {
                     // Resolve the destination after the favorite-first sort
@@ -412,7 +414,7 @@ struct GameLibraryScrollObserver: View {
                             }
                             return
                         }
-                        withAnimation(.smooth(duration: 0.42, extraBounce: 0.02)) {
+                        withAnimation(.smoothCompat(duration: 0.42, extraBounce: 0.02)) {
                             switch request.destination {
                             case .firstGame(let gameID):
                                 proxy.scrollTo(gameID, anchor: topAlignment)

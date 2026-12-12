@@ -219,6 +219,7 @@ struct PersistentMenuBackgroundLayer: View {
 /// view therefore records only the background—not Games/BIOS/Settings chrome—
 /// before iOS suspends Metal, video, and display-link rendering.
 private struct SnapshottingBackgroundRenderer: UIViewControllerRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let size: CGSize
     let sessionStart: Date
     let snapshotHost: PersistentMenuBackgroundHost

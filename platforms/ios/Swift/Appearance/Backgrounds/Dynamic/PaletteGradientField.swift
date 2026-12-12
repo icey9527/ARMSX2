@@ -193,6 +193,7 @@ private struct PaletteGradientColor {
 }
 
 struct PaletteGradientEditor: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     @Binding var colors: [Color]
     var isEnabled: Binding<Bool>?

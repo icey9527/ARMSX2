@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GameFixesSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
 
     private var order: [String] {

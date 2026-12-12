@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct AppearanceInterfaceSections: View, AppearanceSettingsEditing {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
 
     var body: some View {
@@ -20,7 +21,7 @@ struct AppearanceInterfaceSections: View, AppearanceSettingsEditing {
                            info: "Favourite games glow in the library.",
                            default: false)
             SettingsToggle("Cover Colours in Game Menus", id: "settings.appearance.game-menu-cover-colours",
-                           isOn: Bindable(settings.appearance).gameMenuCoverColoursEnabled,
+                           isOn: BindableCompat(settings.appearance).gameMenuCoverColoursEnabled,
                            line: "Game menus take the cover's colours.",
                            info: "The pause menu and a game's own settings use colours from its cover instead of the theme.",
                            default: true)
@@ -43,6 +44,7 @@ struct AppearanceInterfaceSections: View, AppearanceSettingsEditing {
 }
 
 struct AppearanceNavigationModeSections: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var frameRates = UIFrameRateSettings.shared
 
     var body: some View {

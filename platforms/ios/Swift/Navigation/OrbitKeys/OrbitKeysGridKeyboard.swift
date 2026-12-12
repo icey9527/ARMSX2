@@ -5,6 +5,7 @@ import SwiftUI
 // MARK: - OrbitKeys Grid
 
 struct OrbitKeysGridView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @ObservedObject var model: OrbitKeysModel
     @Namespace private var glassNamespace
     @Namespace private var dotNamespace
@@ -154,12 +155,13 @@ struct OrbitKeysGridView: View {
                 }
             }
         }
-        .animation(.smooth(duration: 0.3), value: model.mode)
-        .animation(.smooth(duration: 0.3), value: model.keyboardArrangement)
+        .animation(.smoothCompat(duration: 0.3), value: model.mode)
+        .animation(.smoothCompat(duration: 0.3), value: model.keyboardArrangement)
     }
 }
 
 private struct OrbitKeysCellView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let position: OrbitKeysGridPosition
     let mode: OrbitKeysKeyboardMode
     let arrangement: OrbitKeysArrangement
@@ -277,7 +279,7 @@ private struct OrbitKeysCellView: View {
                             onSwipe(face)
                         }
 
-                        withAnimation(.spring(duration: 0.22, bounce: 0.28)) {
+                        withAnimation(.springCompat(duration: 0.22, bounce: 0.28)) {
                             isSwiping = false
                             swipeOffset = .zero
                         }
@@ -333,10 +335,10 @@ private struct OrbitKeysCellView: View {
                     .scaleEffect(showsGlyph ? 0.62 : 0.18)
                     .offset(x: 3, y: -3)
                     .opacity(showsGlyph ? 0.9 : 0)
-                    .animation(.spring(duration: 0.28, bounce: 0.34), value: isSelected)
-                    .animation(.spring(duration: 0.28, bounce: 0.34), value: showsFaceIcons)
+                    .animation(.springCompat(duration: 0.28, bounce: 0.34), value: isSelected)
+                    .animation(.springCompat(duration: 0.28, bounce: 0.34), value: showsFaceIcons)
                     .animation(
-                        .spring(duration: 0.28, bounce: 0.34),
+                        .springCompat(duration: 0.28, bounce: 0.34),
                         value: showsFaceIconsOnAllButtons
                     )
                     .animation(
@@ -348,7 +350,7 @@ private struct OrbitKeysCellView: View {
             .shadow(color: isPressed ? face.color.opacity(0.9) : .clear, radius: 10)
             .scaleEffect(isPressed ? 1.17 : 1)
             .zIndex(isPressed ? 1 : 0)
-            .animation(.spring(duration: 0.24, bounce: 0.62), value: isPressed)
+            .animation(.springCompat(duration: 0.24, bounce: 0.62), value: isPressed)
             .contentTransition(.numericText())
         }
         .buttonStyle(.plain)
@@ -462,7 +464,7 @@ private struct OrbitKeysSelectionDot: View {
             .onAppear {
                 pulse(for: trigger)
             }
-            .onChange(of: trigger) { _, newValue in
+            .onChangeCompat(of: trigger) { _, newValue in
                 pulse(for: newValue)
             }
             .onDisappear {
@@ -479,13 +481,13 @@ private struct OrbitKeysSelectionDot: View {
         pulseTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(16))
             guard !Task.isCancelled else { return }
-            withAnimation(.spring(duration: 0.16, bounce: 0.28)) {
+            withAnimation(.springCompat(duration: 0.16, bounce: 0.28)) {
                 isExpanded = true
             }
 
             try? await Task.sleep(for: .milliseconds(150))
             guard !Task.isCancelled else { return }
-            withAnimation(.spring(duration: 0.22, bounce: 0.2)) {
+            withAnimation(.springCompat(duration: 0.22, bounce: 0.2)) {
                 isExpanded = false
             }
         }

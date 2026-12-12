@@ -10,6 +10,7 @@ private struct ShaderLayerBrowserRequest: Identifiable {
 /// Shared by Settings, the Game Library and the in-game Quick Menu. The host
 /// owns persistence; this view owns only shader browsing and presentation.
 struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Binding var enabled: Bool
     @Binding var presetRef: String
     var perGameChain: Binding<Int>?
@@ -37,7 +38,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
     private static let managementID = "shaders"
     /// Expansion/collapse changes the Form row immediately; only the following
     /// viewport movement animates, so UIKit cannot slide the whole section.
-    private static let layerScrollAnimation = Animation.smooth(
+    private static let layerScrollAnimation = Animation.smoothCompat(
         duration: 0.46,
         extraBounce: 0
     )
@@ -66,32 +67,32 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .transition(.opacity)
-        .animation(.smooth(duration: 0.28), value: detailPresented)
+        .animation(.smoothCompat(duration: 0.28), value: detailPresented)
         .task(id: activePresetToken) {
             await model.loadChain(token: activePresetToken, host: host)
             normalizeSelection()
             publishControllerOrder()
         }
-        .onChange(of: passLibrary.passes) { _, _ in
+        .onChangeCompat(of: passLibrary.passes) { _, _ in
             normalizeSelection()
             publishControllerOrder()
         }
-        .onChange(of: selectedCategoryID) { _, _ in
+        .onChangeCompat(of: selectedCategoryID) { _, _ in
             publishControllerOrder()
         }
-        .onChange(of: detailPresented) { _, _ in
+        .onChangeCompat(of: detailPresented) { _, _ in
             publishControllerOrder()
         }
-        .onChange(of: showsExtra) { _, _ in
+        .onChangeCompat(of: showsExtra) { _, _ in
             publishControllerOrder()
         }
-        .onChange(of: model.expandedPassIDs) { _, _ in
+        .onChangeCompat(of: model.expandedPassIDs) { _, _ in
             publishControllerOrder()
         }
-        .onChange(of: model.expandedLayerIDs) { _, _ in
+        .onChangeCompat(of: model.expandedLayerIDs) { _, _ in
             publishControllerOrder()
         }
-        .onChange(of: params.params) { _, _ in
+        .onChangeCompat(of: params.params) { _, _ in
             publishControllerOrder()
         }
         .onAppear { publishControllerOrder() }
@@ -205,7 +206,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
                 )
                 .allowsHitTesting(false)
             }
-            .onChange(of: model.layerScrollRequest) { _, request in
+            .onChangeCompat(of: model.layerScrollRequest) { _, request in
                 guard let request else { return }
                 Task { @MainActor in
                     // First let Form adopt the expanded row height. The
@@ -228,7 +229,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
             HStack(spacing: 12) {
                 Button {
                     performTouchAction(.activate) {
-                        withAnimation(.smooth(duration: 0.22)) {
+                        withAnimation(.smoothCompat(duration: 0.22)) {
                             showsExtra.toggle()
                         }
                     }
@@ -243,7 +244,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
                     id: "shader-workspace.extra",
                     label: settings.localized("Extra")
                 ) {
-                    withAnimation(.smooth(duration: 0.22)) {
+                    withAnimation(.smoothCompat(duration: 0.22)) {
                         showsExtra.toggle()
                     }
                 }
@@ -337,7 +338,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
             }
             .textCase(nil)
         }
-        .animation(.smooth(duration: 0.3), value: model.workspaceLayers)
+        .animation(.smoothCompat(duration: 0.3), value: model.workspaceLayers)
     }
 
     private func passContent(_ pass: ShaderPassDescriptor) -> some View {

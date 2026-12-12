@@ -8,6 +8,7 @@ import SwiftUI
 /// panels, child screens and confirmations stay its own. Two columns when the card is wide
 /// enough, one otherwise, with Resume pinned in the panel footer so it never hides rows.
 struct QuickMenuView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var showStopConfirmation = false
     @State private var stopConfirmationAnchor: StopConfirmationAnchor?
     @Environment(\.menuControllerInputRouter) private var controllerInput
@@ -188,7 +189,7 @@ struct QuickMenuView: View {
                     initial: true
                 ) { _, now in rememberFoldScope(now) }
         }
-        .onChange(of: showStopConfirmation) { _, isPresented in
+        .onChangeCompat(of: showStopConfirmation) { _, isPresented in
             guard isPresented else { return }
             MenuAudioPackManager.shared.playEvent(.uiToast)
         }
@@ -756,6 +757,7 @@ struct QuickMenuView: View {
 
 /// The right stick scrolls the leaf of the book-pose spread that holds controller focus.
 private struct QuickMenuLeafStickTarget: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controllerInput: MenuControllerInputRouter?
     let leadingRows: [String]
     let leading: Bool

@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct ShaderSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @Environment(\.menuControllerInputRouter) private var controllerInput
     @Environment(\.menuBackgroundHost) private var backgroundHost
@@ -30,7 +31,7 @@ struct ShaderSettingsView: View {
         .navigationBarBackButtonHidden(detailPresented)
         .toolbar {
             if detailPresented {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
                     Button {
                         detailPresented = false
                     } label: {
@@ -48,7 +49,7 @@ struct ShaderSettingsView: View {
                 }
             }
         }
-        .animation(.smooth(duration: 0.28), value: controllerTargetOrder)
+        .animation(.smoothCompat(duration: 0.28), value: controllerTargetOrder)
         .onAppear {
             guard !ownsFrozenBackground else { return }
             ownsFrozenBackground = true

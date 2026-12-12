@@ -16,7 +16,8 @@ import SwiftUI
 }
 
 struct PadPiecePanel: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let id: String
     var controllerInput: MenuControllerInputRouter?
     /// Cross on a selected piece focuses the panel; Circle goes back to moving the piece.

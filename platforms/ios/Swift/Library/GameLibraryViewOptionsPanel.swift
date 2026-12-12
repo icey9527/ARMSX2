@@ -9,6 +9,7 @@ struct GameLibraryViewOptionsPreview: Equatable {
 }
 
 struct GameLibraryViewOptionsPanel: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controllerInput: MenuControllerInputRouter?
     let orientationTitle: String
     @Binding var cardScale: Double
@@ -554,6 +555,7 @@ struct GameLibraryViewOptionsPanel: View {
 }
 
 struct ExperimentalLibrarySliderRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let id: String
     let title: String
     @Binding var value: Double

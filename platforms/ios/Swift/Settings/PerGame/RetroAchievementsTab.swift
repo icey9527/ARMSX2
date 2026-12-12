@@ -4,7 +4,8 @@
 import SwiftUI
 
 struct RetroAchievementsTab: View {
-    @Bindable var draft: PerGameSettingsDraft
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var draft: PerGameSettingsDraft
 
     var body: some View {
         PerGameTab(page: .retroAchievements, draft: draft) {

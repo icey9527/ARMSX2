@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct CheatsControllerFocusModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let targetID: String
     let isFocused: Bool
     let cornerRadius: CGFloat
@@ -13,7 +14,7 @@ struct CheatsControllerFocusModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .focusEffectDisabled()
+            .focusEffectDisabledCompat()
             .padding(.horizontal, 7)
             .foregroundStyle(isFocused ? accentColour : Color.primary)
             .background {
@@ -41,7 +42,7 @@ struct CheatsControllerFocusModifier: ViewModifier {
                 y: isFocused ? 2 : 0
             )
             .animation(
-                reduceMotion ? .linear(duration: 0.1) : .smooth(duration: 0.2),
+                reduceMotion ? .linear(duration: 0.1) : .smoothCompat(duration: 0.2),
                 value: isFocused
             )
     }

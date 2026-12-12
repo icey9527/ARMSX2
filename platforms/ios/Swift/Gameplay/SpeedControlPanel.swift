@@ -4,7 +4,8 @@
 import SwiftUI
 
 struct SpeedControlPanel: View {
-    @Bindable var settings: SettingsStore
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var settings: SettingsStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.menuControllerInputRouter) private var controllerInput
     @State private var hardcoreActive = false

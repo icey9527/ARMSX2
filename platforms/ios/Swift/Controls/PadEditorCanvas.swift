@@ -5,9 +5,10 @@ import SwiftUI
 
 /// Grab areas for every piece, over a pad drawn with hit testing off.
 struct PadEditorPieces: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     static let space = "ARMSX2iOSPadEditorPad"
 
-    let editor: PadEditor
+    @ObservedObject var editor: PadEditor
     @GestureState private var pinching = false
 
     var body: some View {
@@ -41,16 +42,16 @@ struct PadEditorPieces: View {
         .contentShape(Rectangle())
         // On a piece or on empty canvas, a pinch resizes the selected piece.
         .simultaneousGesture(
-            MagnifyGesture()
+            MagnificationGesture()
                 .updating($pinching) { _, pinching, _ in pinching = true }
                 .onChanged { value in
-                    if let id = editor.selection { editor.resize(id, by: value.magnification) }
+                    if let id = editor.selection { editor.resize(id, by: value) }
                 }
         )
-        .onChange(of: pinching) { _, pinching in
+        .onChangeCompat(of: pinching) { _, pinching in
             if !pinching { editor.endResize() }
         }
-        .coordinateSpace(.named(Self.space))
+        .coordinateSpace(name: Self.space)
     }
 
     private func readout(_ geometry: PadEditorControlGeometry) -> some View {
@@ -70,7 +71,8 @@ struct PadEditorPieces: View {
 
 /// One VoiceOver element per piece, whose actions stand in for dragging and pinching.
 struct PadPieceEditOverlay: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let geometry: PadEditorControlGeometry
     let isSelected: Bool
     let isPartner: Bool
@@ -144,7 +146,8 @@ struct PadPieceEditOverlay: View {
 
 /// Scales the selected piece by one factor on both axes.
 private struct PadResizeHandle: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let geometry: PadEditorControlGeometry
     // The corner's offset from the centre when the drag began, which the factor is measured along.
     @State private var reach: CGVector?
@@ -186,7 +189,8 @@ private struct PadResizeHandle: View {
 
 /// Resizes the selected stick's zone from its inner top corner.
 private struct PadZoneHandle: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let id: String
     @Environment(\.uiAccentColour) private var accent
 
@@ -209,7 +213,8 @@ private struct PadZoneHandle: View {
 
 /// The grid, zones, touch areas, overlaps and snap guides; none takes a touch.
 struct PadEditorMarks: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let showGrid: Bool
     let showTouchAreas: Bool
     @Environment(\.uiAccentColour) private var accent
@@ -303,6 +308,7 @@ struct PadEditorMarks: View {
 
 /// An orientation the device is not in, drawn full size and scaled into the screen inside a margin.
 struct PadEditorPreview<Content: View>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let slot: PadEditorSlot
     let pad: CGSize
     let scale: CGFloat
@@ -334,6 +340,7 @@ struct PadEditorPreview<Content: View>: View {
 
 /// The game area behind the pad: empty in game so the paused frame shows, else the cover dimmed over the outline.
 struct PadEditorGameArea: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let backdrop: PadEditorBackdrop
     var outlined = true
     /// Where the bar ends, so the caption sits under it.

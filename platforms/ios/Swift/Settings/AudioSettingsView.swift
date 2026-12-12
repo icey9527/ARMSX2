@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct AudioSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var audioPack = MenuAudioPackManager.shared
 

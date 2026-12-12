@@ -7,6 +7,7 @@ import UIKit
 
 @MainActor
 struct OrbitKeysKeyboardView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let game: ISOEntry?
     let onCommit: (String) -> Void
@@ -134,7 +135,7 @@ struct OrbitKeysKeyboardView: View {
                 }
             }
             .animation(
-                .spring(duration: 0.42, bounce: 0.2),
+                .springCompat(duration: 0.42, bounce: 0.2),
                 value: model.usesFullQwerty
             )
             .animation(
@@ -142,14 +143,14 @@ struct OrbitKeysKeyboardView: View {
                 value: model.isKeyboardSettingsVisible
             )
             .animation(
-                .spring(duration: 0.38, bounce: 0.26),
+                .springCompat(duration: 0.38, bounce: 0.26),
                 value: model.toastMessage
             )
         }
         .preferredColorScheme(.dark)
         .tint(accentColour)
         .onAppear(perform: openKeyboard)
-        .onChange(of: model.isKeyboardVisible, handleVisibilityChange)
+        .onChangeCompat(of: model.isKeyboardVisible, handleVisibilityChange)
         .onDisappear(perform: releaseResources)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)

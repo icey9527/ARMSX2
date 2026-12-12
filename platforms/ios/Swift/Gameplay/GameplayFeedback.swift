@@ -1,11 +1,13 @@
 // GameplayFeedback.swift — the game screen's status and achievement banners
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 @MainActor
-@Observable
-final class GameplayFeedback {
+final class GameplayFeedback: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     // A status banner replaces the one showing. Achievement banners queue, so a burst of
     // unlocks plays one at a time.
     let statusBanner = TransientBannerController<String>(defaultDisplayDuration: GameplayFeedback.briefStatusDisplayDuration)

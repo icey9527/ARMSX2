@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct TextureBrowserView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private enum Item: Identifiable {
         case pack(TextureCatalogPack)
         case creator(TextureCreatorGroup)
@@ -111,17 +112,17 @@ struct TextureBrowserView: View {
             .presentationBackground(.clear)
             .appStatusBarHidden()
         }
-        .onChange(of: query) { listChanged() }
-        .onChange(of: filter) { listChanged() }
-        .onChange(of: sort) {
+        .onChangeCompat(of: query) { listChanged() }
+        .onChangeCompat(of: filter) { listChanged() }
+        .onChangeCompat(of: sort) {
             creator = nil
             listChanged()
         }
-        .onChange(of: shuffles) { if shuffles { seed = .random(in: 0...UInt64.max) } }
+        .onChangeCompat(of: shuffles) { if shuffles { seed = .random(in: 0...UInt64.max) } }
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: .navigationBarLeading) {
             Button(settings.localized("Done")) {
                 if model.active == nil { dismiss() }
             }
@@ -130,7 +131,7 @@ struct TextureBrowserView: View {
                 if model.active == nil { dismiss() }
             }
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
             Picker(settings.localized("Sort"), selection: $sort) {
                 ForEach(TextureSort.allCases, id: \.self) { Text(title($0)).tag($0) }
             }

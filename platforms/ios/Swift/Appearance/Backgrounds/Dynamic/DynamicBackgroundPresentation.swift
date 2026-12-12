@@ -35,6 +35,7 @@ extension View {
 }
 
 private struct LightweightLiveWallpaperPresentationModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var acquiredOverride = false
 
     func body(content: Content) -> some View {
@@ -55,6 +56,7 @@ private struct LightweightLiveWallpaperPresentationModifier: ViewModifier {
 }
 
 struct DynamicBackgroundRendererView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let preferences: DynamicAppearancePreferences
     var allowsMainMenuThermalFallback = false
     @State private var isRenderingEnabled = true
@@ -160,6 +162,7 @@ private struct DynamicBackgroundStyleLayer: Identifiable {
 /// Crossfades every live-wallpaper engine without blending their geometry, so unrelated scenes
 /// never slide between coordinate systems while a Theme Preset changes.
 private struct DynamicBackgroundStyleCrossfadeView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let style: DynamicBackgroundStyle
     let theme: DynamicBackgroundTheme
     let allowsMainMenuThermalFallback: Bool
@@ -223,7 +226,7 @@ private struct DynamicBackgroundStyleCrossfadeView: View {
             .clipped()
         }
         .ignoresSafeArea()
-        .onChange(of: requestedPresentation) { _, next in
+        .onChangeCompat(of: requestedPresentation) { _, next in
             updatePresentation(to: next)
         }
     }
@@ -327,6 +330,7 @@ private struct DynamicBackgroundStyleCrossfadeView: View {
 /// Every dynamic background, editor preview included, goes through here so none of them falls
 /// back to the environment's frame rate and resolution instead of the user's.
 struct ResolutionAwareDynamicBackgroundContentView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let style: DynamicBackgroundStyle
     let theme: DynamicBackgroundTheme
     var allowsMainMenuThermalFallback = false
@@ -381,6 +385,7 @@ struct ResolutionAwareDynamicBackgroundContentView: View {
 /// Unlike `displayScale`, this establishes concrete reduced bounds for the
 /// offscreen texture. Metal content uses its own explicit drawable size.
 struct DynamicWallpaperSwiftUIRenderSurfaceModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     var opaque = false
     var usesFaceButtonResolution = false
     @Environment(\.uiFrameRateConfiguration) private var frameRates
@@ -452,6 +457,7 @@ extension View {
 /// independent full-resolution Canvas allocation that can otherwise survive
 /// inside an outer drawing group.
 struct DynamicWallpaperCanvas: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     var opaque = false
     var colorMode: ColorRenderingMode = .nonLinear
     var rendersAsynchronously = true
@@ -512,6 +518,7 @@ struct DynamicWallpaperCanvas: View {
 }
 
 struct DynamicBackgroundContentView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let style: DynamicBackgroundStyle
     let theme: DynamicBackgroundTheme
 
@@ -601,6 +608,7 @@ extension View {
 }
 
 private struct DynamicBackgroundGlassSurfaceModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Environment(\.clearLiquidGlassUIEnabled) private var clearLiquidGlassUIEnabled
     let tint: Color?
     let interactive: Bool

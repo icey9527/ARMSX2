@@ -1,0 +1,322 @@
+// iOS16Compat.swift — back-port layer so the SwiftUI frontend runs on iOS 16
+// SPDX-License-Identifier: GPL-3.0+
+//
+// The frontend was written for iOS 17+ (Observation framework and a few
+// iOS 17/18 SwiftUI modifiers). This file provides the replacements used by
+// the iOS 16 port:
+//
+//  * @Observable classes are now ObservableObject classes whose observable
+//    stored properties use @Tracked. Every converted class (except the few
+//    high-frequency ones that keep their own publisher) shares the publisher of
+//    ObservationHub, and every view that reads them observes the hub. This keeps
+//    the original "read anything, get updated" behaviour of Observation,
+//    including nested objects like settings.appearance.x.
+//  * The *Compat modifiers call the real API on iOS 17/18 and fall back on 16.
+
+import Combine
+import SwiftUI
+
+// MARK: - Observation back-port
+
+/// One publisher shared by every converted @Observable class.
+final class ObservationHub: ObservableObject, @unchecked Sendable {
+    static let shared = ObservationHub()
+    let objectWillChange = ObservableObjectPublisher()
+    private init() {}
+}
+
+/// Stored-property wrapper for converted @Observable classes. Sends the owner's
+/// objectWillChange before a real change, then stores the value. Property
+/// observers (didSet/willSet) keep working as before.
+@propertyWrapper
+struct Tracked<Value> {
+    var storage: Value
+
+    init(wrappedValue: Value) {
+        storage = wrappedValue
+    }
+
+    @available(*, unavailable, message: "@Tracked can only be used inside a class")
+    var wrappedValue: Value {
+        get { fatalError() }
+        set { fatalError() }
+    }
+
+    static subscript<Owner: ObservableObject>(
+        _enclosingInstance owner: Owner,
+        wrapped wrappedKeyPath: ReferenceWritableKeyPath<Owner, Value>,
+        storage storageKeyPath: ReferenceWritableKeyPath<Owner, Tracked<Value>>
+    ) -> Value where Owner.ObjectWillChangePublisher == ObservableObjectPublisher {
+        get { owner[keyPath: storageKeyPath].storage }
+        set {
+            if !trackedValuesEqual(owner[keyPath: storageKeyPath].storage, newValue) {
+                owner.objectWillChange.send()
+            }
+            owner[keyPath: storageKeyPath].storage = newValue
+        }
+    }
+}
+
+/// Skips the notification when an Equatable value is re-assigned unchanged, so
+/// a view that writes the same value while rendering cannot loop.
+private func trackedValuesEqual<V>(_ lhs: V, _ rhs: V) -> Bool {
+    guard let equatable = lhs as? any Equatable else { return false }
+    return equatable.trackedIsEqual(to: rhs)
+}
+
+private extension Equatable {
+    func trackedIsEqual(to other: Any) -> Bool {
+        guard let other = other as? Self else { return false }
+        return self == other
+    }
+}
+
+/// Replacement for `Bindable(object).property` (iOS 17).
+@MainActor
+func BindableCompat<Object: ObservableObject>(_ object: Object) -> ObservedObject<Object>.Wrapper {
+    ObservedObject(wrappedValue: object).projectedValue
+}
+
+// MARK: - onChange(of:initial:_:) (iOS 17)
+
+extension View {
+    @ViewBuilder
+    func onChangeCompat<V: Equatable>(
+        of value: V,
+        initial: Bool = false,
+        _ action: @escaping (_ oldValue: V, _ newValue: V) -> Void
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            onChange(of: value, initial: initial, action)
+        } else {
+            modifier(LegacyOnChangeModifier(value: value, initial: initial, action: action))
+        }
+    }
+
+    func onChangeCompat<V: Equatable>(
+        of value: V,
+        initial: Bool = false,
+        _ action: @escaping () -> Void
+    ) -> some View {
+        onChangeCompat(of: value, initial: initial) { _, _ in action() }
+    }
+}
+
+private struct LegacyOnChangeModifier<V: Equatable>: ViewModifier {
+    let value: V
+    let initial: Bool
+    let action: (V, V) -> Void
+    @State private var previous: V?
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                guard previous == nil else { return }
+                previous = value
+                if initial { action(value, value) }
+            }
+            .onChange(of: value) { newValue in
+                let oldValue = previous ?? newValue
+                previous = newValue
+                action(oldValue, newValue)
+            }
+    }
+}
+
+// MARK: - Layout / scroll / focus modifiers
+
+enum ContentMarginPlacementCompat {
+    case automatic, scrollContent, scrollIndicators
+
+    @available(iOS 17.0, *)
+    var native: ContentMarginPlacement {
+        switch self {
+        case .automatic: return .automatic
+        case .scrollContent: return .scrollContent
+        case .scrollIndicators: return .scrollIndicators
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func contentMarginsCompat(
+        _ edges: Edge.Set = .all,
+        _ length: CGFloat?,
+        for placement: ContentMarginPlacementCompat = .automatic
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            contentMargins(edges, length, for: placement.native)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func scrollTargetLayoutCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            scrollTargetLayout()
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func focusEffectDisabledCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            focusEffectDisabled()
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func focusableCompat(_ isFocusable: Bool) -> some View {
+        if #available(iOS 17.0, *) {
+            focusable(isFocusable)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func buttonBorderShapeCircleCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            buttonBorderShape(.circle)
+        } else {
+            buttonBorderShape(.capsule)
+        }
+    }
+
+    @ViewBuilder
+    func listSectionSpacingCompat(_ spacing: CGFloat) -> some View {
+        if #available(iOS 17.0, *) {
+            listSectionSpacing(spacing)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func containerBackgroundNavigationCompat<S: ShapeStyle>(_ style: S) -> some View {
+        if #available(iOS 18.0, *) {
+            containerBackground(style, for: .navigation)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func navigationDestinationCompat<D: Hashable, C: View>(
+        item: Binding<D?>,
+        @ViewBuilder destination: @escaping (D) -> C
+    ) -> some View {
+        if #available(iOS 17.0, *) {
+            navigationDestination(item: item, destination: destination)
+        } else {
+            navigationDestination(
+                isPresented: Binding(
+                    get: { item.wrappedValue != nil },
+                    set: { if !$0 { item.wrappedValue = nil } }
+                )
+            ) {
+                if let value = item.wrappedValue {
+                    destination(value)
+                }
+            }
+        }
+    }
+
+    // MARK: SF Symbol effects (iOS 17)
+
+    @ViewBuilder
+    func symbolReplaceTransitionCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            contentTransition(.symbolEffect(.replace))
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func symbolBounceCompat<V: Equatable>(value: V) -> some View {
+        if #available(iOS 17.0, *) {
+            contentTransition(.symbolEffect)
+                .symbolEffect(.bounce, value: value)
+        } else {
+            self
+        }
+    }
+}
+
+// MARK: - Animations (iOS 17)
+
+extension Animation {
+    static func smoothCompat(duration: TimeInterval = 0.5, extraBounce: Double = 0) -> Animation {
+        if #available(iOS 17.0, *) {
+            return .smooth(duration: duration, extraBounce: extraBounce)
+        }
+        return .spring(response: duration, dampingFraction: max(0.4, 1 - extraBounce))
+    }
+
+    static func snappyCompat(duration: TimeInterval = 0.5, extraBounce: Double = 0) -> Animation {
+        if #available(iOS 17.0, *) {
+            return .snappy(duration: duration, extraBounce: extraBounce)
+        }
+        return .spring(response: duration, dampingFraction: max(0.4, 0.85 - extraBounce))
+    }
+
+    static func springCompat(duration: TimeInterval = 0.5, bounce: Double = 0, blendDuration: Double = 0) -> Animation {
+        if #available(iOS 17.0, *) {
+            return .spring(duration: duration, bounce: bounce, blendDuration: blendDuration)
+        }
+        return .spring(response: duration, dampingFraction: max(0.1, 1 - bounce), blendDuration: blendDuration)
+    }
+}
+
+// MARK: - ContentUnavailableView (iOS 17)
+
+struct ContentUnavailableViewCompat: View {
+    private let title: Text
+    private let systemImage: String
+    private let description: Text?
+
+    init(_ titleKey: LocalizedStringKey, systemImage: String, description: Text? = nil) {
+        self.title = Text(titleKey)
+        self.systemImage = systemImage
+        self.description = description
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, systemImage: String, description: Text? = nil) {
+        self.title = Text(title)
+        self.systemImage = systemImage
+        self.description = description
+    }
+
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            ContentUnavailableView {
+                Label { title } icon: { Image(systemName: systemImage) }
+            } description: {
+                if let description { description }
+            }
+        } else {
+            VStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 44))
+                    .foregroundStyle(.secondary)
+                title
+                    .font(.title2.bold())
+                if let description {
+                    description
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}

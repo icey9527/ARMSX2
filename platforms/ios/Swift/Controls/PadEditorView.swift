@@ -22,13 +22,14 @@ enum PadEditorBackdrop: Equatable {
 }
 
 struct PadEditorView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let backdrop: PadEditorBackdrop
     let onDismiss: () -> Void
     // What Update saves to; picking another layout in the Layouts card moves it.
     @State private var context: PadLayoutEditorContext
     @State private var switched = false
     @State private var pickedSlot: PadEditorSlot?
-    @State private var editor: PadEditor
+    @StateObject private var editor: PadEditor
     @State private var settings = SettingsStore.shared
     @State private var store = PadLayoutPresetStore.shared
     @State private var drop: Drop?
@@ -61,7 +62,7 @@ struct PadEditorView: View {
         self.backdrop = backdrop
         self.onDismiss = onDismiss
         let window = UIApplication.shared.appWindowScene?.coordinateSpace.bounds.size ?? .zero
-        _editor = State(initialValue: PadEditor(
+        _editor = StateObject(wrappedValue: PadEditor(
             snapshot: context.initialSnapshot ?? PadLayoutStore.shared.snapshot(),
             slot: .forWindow(window),
             deviceClass: .current
@@ -132,15 +133,15 @@ struct PadEditorView: View {
                         .allowsHitTesting(false)
                 }
             }
-            .coordinateSpace(.named(Self.rootSpace))
+            .coordinateSpace(name: Self.rootSpace)
             // Off under a card, where it keeps touches from the orientation picker. It can't follow the hint instead: a mask
             // that changes mid-touch cancels the drag that first touch starts.
             .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in dismissHint() }, including: drop == nil ? .all : .subviews)
-            .onChange(of: editor.selection) { _, selection in
+            .onChangeCompat(of: editor.selection) { _, selection in
                 if selection != nil { dismissHint() }
                 panelFocused = false
             }
-            .onChange(of: editing, initial: true) { _, slot in
+            .onChangeCompat(of: editing, initial: true) { _, slot in
                 editor.switchSlot(to: slot)
             }
         }
@@ -155,16 +156,16 @@ struct PadEditorView: View {
             controllerInput?.unregisterNavigationSession(id: controllerSession)
             endTrying()
         }
-        .onChange(of: drop) { _, drop in
+        .onChangeCompat(of: drop) { _, drop in
             if drop != nil { _ = controllerInput?.requestNavigationSessionEntry(preferLast: false, matchingScopePrefix: "pad.editor.drop") }
         }
-        .onChange(of: panelFocused) { _, focused in
+        .onChangeCompat(of: panelFocused) { _, focused in
             if focused { _ = controllerInput?.requestNavigationSessionEntry(preferLast: false, matchingScopePrefix: "pad.editor.panel") }
         }
         // A sheet's swipe-down would skip the question Cancel asks.
         .interactiveDismissDisabled(editor.isDirty)
-        .onChange(of: preferences.snap, initial: true) { editor.snapEnabled = preferences.snap }
-        .onChange(of: preferences.mirror, initial: true) { editor.mirrorEnabled = preferences.mirror }
+        .onChangeCompat(of: preferences.snap, initial: true) { editor.snapEnabled = preferences.snap }
+        .onChangeCompat(of: preferences.mirror, initial: true) { editor.mirrorEnabled = preferences.mirror }
         .preferredColorScheme(.dark)
         // Otherwise a keyboard shortens the editor and portrait gets the landscape layout.
         .ignoresSafeArea(.keyboard)
@@ -273,7 +274,7 @@ struct PadEditorView: View {
             }
         }
         .ignoresSafeArea([.container, .keyboard], edges: .bottom)
-        .onChange(of: key, initial: true) {
+        .onChangeCompat(of: key, initial: true) {
             heldSplit = (key, live.gameHeight, live.fit)
         }
     }
@@ -319,7 +320,7 @@ struct PadEditorView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(scrim)
         .ignoresSafeArea()
-        .onChange(of: key, initial: true) {
+        .onChangeCompat(of: key, initial: true) {
             heldSplit = (key, live.gameHeight, live.fit)
         }
     }
@@ -732,6 +733,7 @@ struct PadEditorView: View {
 }
 
 private struct PadEditorSkinBanner: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let name: String
     let onUseDefault: () -> Void
     private let settings = SettingsStore.shared

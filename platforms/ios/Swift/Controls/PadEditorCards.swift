@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Opaque, like the overlay's Reduce Transparency look: glass would blur the pieces under it into smudges.
 struct PadEditorSurface: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Environment(\.uiAccentColour) private var accent
 
     func body(content: Content) -> some View {
@@ -73,6 +74,7 @@ extension View {
 
 /// What the controller does right now, on one line or, when that does not fit, two.
 struct PadEditorControllerHint: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let parts: [ControllerHintLine.Part]
 
     var body: some View {
@@ -108,7 +110,8 @@ extension PadEditorSlot {
 }
 
 struct PadEditorMoreCard: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let maxHeight: CGFloat
     @Binding var snap: Bool
     @Binding var grid: Bool
@@ -156,6 +159,7 @@ struct PadEditorMoreCard: View {
 
 /// Switching only loads a layout into the draft; Duplicate and Rename write the layouts file at once.
 struct PadEditorLayoutsCard: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let presets: [PadLayoutPreset]
     /// Nil is the Current Layout.
     let openID: String?
@@ -226,7 +230,8 @@ struct PadEditorLayoutsCard: View {
 
 /// Resets ask first, except for one piece, which Undo covers.
 struct PadEditorResetCard: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let maxHeight: CGFloat
     let onClose: () -> Void
     private let settings = SettingsStore.shared
@@ -292,6 +297,7 @@ struct PadEditorResetCard: View {
 }
 
 struct PadEditorSaveCard: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     /// "Update “<name>”" or "Update Current Layout"; nil hides the row.
     let updateLabel: String?
     let hasGame: Bool
@@ -372,7 +378,8 @@ struct PadEditorSaveCard: View {
 }
 
 struct PadEditorBar: View {
-    let editor: PadEditor
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var editor: PadEditor
     let title: String
     let subtitle: String
     let onCancel: () -> Void

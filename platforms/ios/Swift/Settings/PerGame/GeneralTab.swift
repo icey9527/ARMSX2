@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GeneralTab: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let draft: PerGameSettingsDraft
     @Binding var showResetAllConfirmation: Bool
     @State private var settings = SettingsStore.shared
@@ -45,17 +46,18 @@ struct GeneralTab: View {
 }
 
 struct PerGameLivePreviewSection: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let savesToRunningGame: Bool
     let settings: SettingsStore
 
     var body: some View {
         PerGameGroup("Live Preview") {
             PerGameToggle("Preview Changes In-Game", id: "per-game.general.live-preview",
-                           isOn: Bindable(settings.appearance).temporalSaveStateToLivePreviewChanges)
+                           isOn: BindableCompat(settings.appearance).temporalSaveStateToLivePreviewChanges)
 
             if settings.appearance.temporalSaveStateToLivePreviewChanges {
                 PerGameToggle("Press Circle to Stop Live Preview", id: "per-game.general.live-preview-circle-exit",
-                               isOn: Bindable(settings.appearance).perGameLivePreviewStopsWithCircle)
+                               isOn: BindableCompat(settings.appearance).perGameLivePreviewStopsWithCircle)
                 durationRow
             }
 
@@ -68,7 +70,7 @@ struct PerGameLivePreviewSection: View {
     private var durationRow: some View {
         let title = settings.localized("Original View Duration")
         let range = SettingsStore.Appearance.perGameBeforeChangesPreviewDurationRange
-        let value = Bindable(settings.appearance).perGameBeforeChangesPreviewDuration
+        let value = BindableCompat(settings.appearance).perGameBeforeChangesPreviewDuration
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(title)

@@ -58,6 +58,7 @@ private enum AppInstallEnvironment {
 }
 
 struct AppIconSettingsView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var logoStore = ARMSX2LogoStore.shared
     @State private var currentIcon: String? = UIApplication.shared.alternateIconName

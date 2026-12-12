@@ -75,6 +75,7 @@ struct BootSplashView: View {
 }
 
 private struct BootSplashPlayerView: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let shouldPlay: Bool
     let onPlaybackStarted: () -> Void
     let onFinished: () -> Void

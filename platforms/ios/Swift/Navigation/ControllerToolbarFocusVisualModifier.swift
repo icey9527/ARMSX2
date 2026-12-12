@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct ControllerToolbarFocusVisualModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let isFocused: Bool
     let focusID: String?
     var baseHorizontalPadding: CGFloat = 0
@@ -21,7 +22,7 @@ struct ControllerToolbarFocusVisualModifier: ViewModifier {
             ? textAppearance.focusedShadowStrength
             : textAppearance.normalShadowStrength
         let focusedLabel = content
-            .focusEffectDisabled()
+            .focusEffectDisabledCompat()
             // Toolbar buttons are actions, not body copy. Match master by
             // keeping Boot BIOS and every toolbar symbol in the semantic
             // accent in both focused and unfocused states.
@@ -65,6 +66,7 @@ struct ControllerToolbarFocusVisualModifier: ViewModifier {
 }
 
 private struct ControllerAccessibilityToolbarFocusVisualModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let baseHorizontalPadding: CGFloat
     let minimumWidth: CGFloat
     let fallbackHorizontalPadding: CGFloat
@@ -86,7 +88,7 @@ private struct ControllerAccessibilityToolbarFocusVisualModifier: ViewModifier {
             : textAppearance.normalShadowStrength
         if navigationActive, usesWindowFocusVisual {
             let focusedLabel = content
-                .focusEffectDisabled()
+                .focusEffectDisabledCompat()
                 .foregroundStyle(accentColour)
                 .shadow(
                     color: (visuallyFocused

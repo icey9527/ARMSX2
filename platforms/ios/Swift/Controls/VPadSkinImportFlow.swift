@@ -1,8 +1,8 @@
 // VPadSkinImportFlow.swift — custom skin import and its replace prompt
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import Foundation
-import Observation
 
 struct SkinReplacePrompt: Identifiable {
     let id = UUID()
@@ -38,12 +38,13 @@ private final class SkinReplaceGate {
 }
 
 @MainActor
-@Observable
-final class VPadSkinImportFlow {
-    var skinReplacePrompt: SkinReplacePrompt?
-    @ObservationIgnored private var skinReplaceGate = SkinReplaceGate()
-    @ObservationIgnored private let skinLibrary = VPadSkinLibraryStore.shared
-    @ObservationIgnored private let layoutPresets = PadLayoutPresetStore.shared
+final class VPadSkinImportFlow: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
+    @Tracked var skinReplacePrompt: SkinReplacePrompt? = nil
+    private var skinReplaceGate = SkinReplaceGate()
+    private let skinLibrary = VPadSkinLibraryStore.shared
+    private let layoutPresets = PadLayoutPresetStore.shared
 
     func importCustomSkins(_ urls: [URL]) async -> (message: String, importResult: VPadSkinImportResult?) {
         let stagingDirectory = FileManager.default.temporaryDirectory

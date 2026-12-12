@@ -6,6 +6,7 @@ import UIKit
 
 // MARK: - Visual-only alpha-mask press feedback
 struct ARMSX2SkinMaskPressEffect: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let button: ARMSX2PadButton
     let skin: VirtualPadSkin
     let descriptor: VPadSkinDescriptor
@@ -109,6 +110,7 @@ func ARMSX2UsesUIKitPadPressSurface() -> Bool {
 
 @MainActor
 struct UIKitPadPressSurface<Content: View>: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let content: Content
     let onPress: (Bool) -> Void
 

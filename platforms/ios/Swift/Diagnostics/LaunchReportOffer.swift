@@ -5,6 +5,7 @@ import SwiftUI
 import os
 
 struct LaunchReportOffer: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let menuScreenActive: Bool
     let showBootSplash: Bool
     let menuControllerInput: MenuControllerInputRouter

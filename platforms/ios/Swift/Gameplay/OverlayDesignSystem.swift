@@ -72,6 +72,7 @@ enum OverlayTheme {
 /// tint, so the panel reads as premium frosted glass that holds a stable graphite hue instead of
 /// picking up muddy game colors. Falls back to a fully opaque shell under Reduce Transparency.
 struct OverlayFrostBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
@@ -168,6 +169,7 @@ struct OverlayPanelScaffold<Content: View>: View {
 /// A lighter-graphite grouping card with an optional small caption header. Gives a consistent depth
 /// step on the shell and replaces the ad-hoc `secondarySystemBackground` menu-card pattern.
 struct OverlaySectionCard<Content: View>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @Environment(\.overlayCompact) private var compact
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
@@ -279,6 +281,7 @@ struct OverlayHeader: View {
 /// `keepsTrailingValue` reverses that for a short status such as "In drive".
 /// The label is never blue (`textPrimary`); red is used only when `isDestructive`.
 struct OverlayActionRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let controllerNavigationID: String?
     private let label: String
     private let systemImage: String?
@@ -359,6 +362,7 @@ struct OverlayActionRow: View {
 /// A toggle row on the graphite card: graphite label + accent switch (accent comes from the
 /// scaffold's local `.tint`). Matches `OverlayActionRow` height so toggles and actions align.
 struct OverlayToggleRow: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let controllerNavigationID: String?
     private let label: String
     private let systemImage: String

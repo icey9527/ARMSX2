@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct SettingsToggle: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let title: String
     private let id: String
     @Binding private var isOn: Bool
@@ -51,6 +52,7 @@ struct SettingsToggle: View {
 }
 
 struct SettingsPicker<Value: Hashable>: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let title: String
     private let id: String
     @Binding private var selection: Value
@@ -114,6 +116,7 @@ struct SettingsPicker<Value: Hashable>: View {
 
 /// Opens another page of the Settings tab, at `row` if given.
 struct SettingsLink: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let pane: SettingsPane
     private let id: String
     private let title: String
@@ -172,6 +175,7 @@ struct SettingsLink: View {
 }
 
 struct SettingsButton: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let title: String
     private let id: String
     private let icon: String?
@@ -247,6 +251,7 @@ struct SettingsLabel: View {
 }
 
 private struct SettingsRowText: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     /// A plain button only takes taps on its label, this reaches the edge of the row.
     static let tapMargin: CGFloat = -12
 
@@ -285,6 +290,7 @@ private struct SettingsRowText: View {
 }
 
 struct SettingsRowLine: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let text: String
 
     init(_ text: String) { self.text = text }
@@ -298,6 +304,7 @@ struct SettingsRowLine: View {
 }
 
 private struct SettingsRowValue: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     private let text: String
 
     init(_ text: String) { self.text = text }
@@ -312,6 +319,7 @@ private struct SettingsRowValue: View {
 /// Not a controller stop of its own: the focused row shows the pad's Square button here, and
 /// Square opens the text through `SettingsNavigator.showFocusedInfo`.
 struct SettingsInfoButton: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let title: String
     let text: String?
     @State private var owner = UUID()
@@ -341,7 +349,7 @@ struct SettingsInfoButton: View {
                 format: SettingsStore.shared.localized("About %@"),
                 SettingsStore.shared.localized(title)
             ))
-            .onChange(of: isFocused, initial: true) { _, focused in
+            .onChangeCompat(of: isFocused, initial: true) { _, focused in
                 SettingsNavigator.shared.setInfoFocus(focused, owner: owner, title: title, text: text)
             }
             .onDisappear {

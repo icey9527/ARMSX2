@@ -806,6 +806,8 @@ void DarwinMisc::TryJailbreakJITCheckin()
 #endif
 }
 
+[[maybe_unused]] static bool s_jit_dynamic_codesigning = false;
+
 bool DarwinMisc::IsJITAvailable()
 {
 #if TARGET_OS_SIMULATOR
@@ -817,6 +819,24 @@ bool DarwinMisc::IsJITAvailable()
 	std::fprintf(stderr, "@@JIT_DETECT@@ csops=%d cs_flags=0x%08x CS_DEBUGGED=%d\n",
 		rv, cs_flags, cs_debugged ? 1 : 0);
 	std::fflush(stderr);
+
+	if (!cs_debugged)
+	{
+		// iOS 16 / TrollStore port: with the dynamic-codesigning entitlement a
+		// MAP_JIT RWX mapping works without a debugger, so CS_DEBUGGED is not needed.
+		constexpr size_t ts_probe_size = 16 * 1024;
+		void* ts_probe = mmap(nullptr, ts_probe_size, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANON | MAP_JIT, -1, 0);
+		if (ts_probe != MAP_FAILED)
+		{
+			munmap(ts_probe, ts_probe_size);
+			s_jit_mode = JitMode::Simulator;
+			s_jit_mode_detected = true;
+			s_jit_dynamic_codesigning = true;
+			std::fprintf(stderr, "@@JIT_DETECT@@ map_jit_probe=1 cs_debugged=0 result=AVAILABLE reason=dynamic_codesigning mode=%s\n", JitModeName(s_jit_mode));
+			std::fflush(stderr);
+			return true;
+		}
+	}
 
 	if (!cs_debugged)
 	{
@@ -871,7 +891,7 @@ bool DarwinMisc::ValidateJITAlive()
 	// Check 1: CS_DEBUGGED still set?
 	u32 cs_flags = 0;
 	const bool cs_debugged = ReadCsFlags(&cs_flags) && ((cs_flags & CS_DEBUGGED_FLAG) != 0);
-	if (!cs_debugged)
+	if (!cs_debugged && !s_jit_dynamic_codesigning)
 	{
 		std::fprintf(stderr, "@@JIT_KEEPALIVE@@ alive=0 reason=cs_debugged_revoked\n");
 		std::fflush(stderr);

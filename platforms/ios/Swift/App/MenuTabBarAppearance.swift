@@ -1,43 +1,44 @@
 // MenuTabBarAppearance.swift — The bottom tab bar's prefs, one property per UserDefaults key
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
-import Observation
 
 @MainActor
-@Observable
-final class MenuTabBarAppearance {
-    static let shared = MenuTabBarAppearance()
-    @ObservationIgnored private let defaults = UserDefaults.standard
+final class MenuTabBarAppearance: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
 
-    var portraitBottomNavigationTabBarHeight: Double {
+    static let shared = MenuTabBarAppearance()
+    private let defaults = UserDefaults.standard
+
+    @Tracked var portraitBottomNavigationTabBarHeight: Double {
         didSet { defaults.set(portraitBottomNavigationTabBarHeight, forKey: "ARMSX2iOSPortraitBottomNavigationTabBarHeight") }
     }
-    var landscapeBottomNavigationTabBarHeight: Double {
+    @Tracked var landscapeBottomNavigationTabBarHeight: Double {
         didSet { defaults.set(landscapeBottomNavigationTabBarHeight, forKey: "ARMSX2iOSLandscapeBottomNavigationTabBarHeight") }
     }
-    var portraitBottomNavigationTabBarIconScale: Double {
+    @Tracked var portraitBottomNavigationTabBarIconScale: Double {
         didSet { defaults.set(portraitBottomNavigationTabBarIconScale, forKey: "ARMSX2iOSPortraitBottomNavigationTabBarIconScale") }
     }
-    var landscapeBottomNavigationTabBarIconScale: Double {
+    @Tracked var landscapeBottomNavigationTabBarIconScale: Double {
         didSet { defaults.set(landscapeBottomNavigationTabBarIconScale, forKey: "ARMSX2iOSLandscapeBottomNavigationTabBarIconScale") }
     }
-    var portraitBottomNavigationTabBarLabelScale: Double {
+    @Tracked var portraitBottomNavigationTabBarLabelScale: Double {
         didSet { defaults.set(portraitBottomNavigationTabBarLabelScale, forKey: "ARMSX2iOSPortraitBottomNavigationTabBarLabelScale") }
     }
-    var landscapeBottomNavigationTabBarLabelScale: Double {
+    @Tracked var landscapeBottomNavigationTabBarLabelScale: Double {
         didSet { defaults.set(landscapeBottomNavigationTabBarLabelScale, forKey: "ARMSX2iOSLandscapeBottomNavigationTabBarLabelScale") }
     }
-    var portraitBottomNavigationTabBarClearance: Double {
+    @Tracked var portraitBottomNavigationTabBarClearance: Double {
         didSet { defaults.set(portraitBottomNavigationTabBarClearance, forKey: "ARMSX2iOSPortraitBottomNavigationTabBarClearance") }
     }
-    var landscapeBottomNavigationTabBarClearance: Double {
+    @Tracked var landscapeBottomNavigationTabBarClearance: Double {
         didSet { defaults.set(landscapeBottomNavigationTabBarClearance, forKey: "ARMSX2iOSLandscapeBottomNavigationTabBarClearance") }
     }
-    var portraitBottomNavigationTabBarShowsLabels: Int {
+    @Tracked var portraitBottomNavigationTabBarShowsLabels: Int {
         didSet { defaults.set(portraitBottomNavigationTabBarShowsLabels, forKey: "ARMSX2iOSPortraitBottomNavigationTabBarShowsLabels") }
     }
-    var landscapeBottomNavigationTabBarShowsLabels: Int {
+    @Tracked var landscapeBottomNavigationTabBarShowsLabels: Int {
         didSet { defaults.set(landscapeBottomNavigationTabBarShowsLabels, forKey: "ARMSX2iOSLandscapeBottomNavigationTabBarShowsLabels") }
     }
 
@@ -57,40 +58,40 @@ final class MenuTabBarAppearance {
 
     func activeBottomNavigationTabBarHeightBinding(isLandscape: Bool) -> Binding<Double> {
         GameLibraryAppearance.orientationDoubleBinding(
-            portrait: Bindable(self).portraitBottomNavigationTabBarHeight,
-            landscape: Bindable(self).landscapeBottomNavigationTabBarHeight,
+            portrait: BindableCompat(self).portraitBottomNavigationTabBarHeight,
+            landscape: BindableCompat(self).landscapeBottomNavigationTabBarHeight,
             isLandscape: isLandscape
         )
     }
 
     func activeBottomNavigationTabBarIconScaleBinding(isLandscape: Bool) -> Binding<Double> {
         GameLibraryAppearance.orientationDoubleBinding(
-            portrait: Bindable(self).portraitBottomNavigationTabBarIconScale,
-            landscape: Bindable(self).landscapeBottomNavigationTabBarIconScale,
+            portrait: BindableCompat(self).portraitBottomNavigationTabBarIconScale,
+            landscape: BindableCompat(self).landscapeBottomNavigationTabBarIconScale,
             isLandscape: isLandscape
         )
     }
 
     func activeBottomNavigationTabBarLabelScaleBinding(isLandscape: Bool) -> Binding<Double> {
         GameLibraryAppearance.orientationDoubleBinding(
-            portrait: Bindable(self).portraitBottomNavigationTabBarLabelScale,
-            landscape: Bindable(self).landscapeBottomNavigationTabBarLabelScale,
+            portrait: BindableCompat(self).portraitBottomNavigationTabBarLabelScale,
+            landscape: BindableCompat(self).landscapeBottomNavigationTabBarLabelScale,
             isLandscape: isLandscape
         )
     }
 
     func activeBottomNavigationTabBarClearanceBinding(isLandscape: Bool) -> Binding<Double> {
         GameLibraryAppearance.orientationDoubleBinding(
-            portrait: Bindable(self).portraitBottomNavigationTabBarClearance,
-            landscape: Bindable(self).landscapeBottomNavigationTabBarClearance,
+            portrait: BindableCompat(self).portraitBottomNavigationTabBarClearance,
+            landscape: BindableCompat(self).landscapeBottomNavigationTabBarClearance,
             isLandscape: isLandscape
         )
     }
 
     func activeBottomNavigationTabBarShowsLabelsBinding(isLandscape: Bool) -> Binding<Bool> {
         GameLibraryAppearance.orientationBoolBinding(
-            portrait: Bindable(self).portraitBottomNavigationTabBarShowsLabels,
-            landscape: Bindable(self).landscapeBottomNavigationTabBarShowsLabels,
+            portrait: BindableCompat(self).portraitBottomNavigationTabBarShowsLabels,
+            landscape: BindableCompat(self).landscapeBottomNavigationTabBarShowsLabels,
             fallback: true,
             isLandscape: isLandscape
         )

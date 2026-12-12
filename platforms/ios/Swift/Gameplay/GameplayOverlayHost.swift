@@ -6,6 +6,7 @@ import SwiftUI
 /// The pause card, its child panels and their sheets. It takes the overlay model whole, since its
 /// builders read more of it than eight inputs would carry.
 struct GameplayOverlayHost: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let overlay: GameplayOverlayModel
     let feedback: GameplayFeedback
     @Binding var userVirtualPadVisible: Bool
@@ -101,7 +102,7 @@ struct GameplayOverlayHost: View {
                     gameTitle: session.currentRuntimeGameName(gameMenuAvailable: gameMenuAvailable),
                     variant: metrics.variant,
                     returningFrom: overlay.pauseMenuChild,
-                    foldMemory: Bindable(overlay).pauseCardFoldMemory,
+                    foldMemory: BindableCompat(overlay).pauseCardFoldMemory,
                     activePadLayoutName: activePadLayoutDisplayName,
                     activeControllerSkinName:
                         effectivePadSkinDescriptor.displayName,
@@ -390,7 +391,7 @@ struct GameplayOverlayHost: View {
             }
         } else {
             NavigationStack {
-                ContentUnavailableView(
+                ContentUnavailableViewCompat(
                     settings.localized("No Game Active"),
                     systemImage: "gamecontroller",
                     description: Text(settings.localized("Start a game before changing per-game settings."))

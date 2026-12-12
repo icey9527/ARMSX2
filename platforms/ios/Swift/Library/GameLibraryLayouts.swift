@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct GameLibraryListLayout: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let library: GameLibraryModel
     let controller: GameLibraryControllerCoordinator
     let style: GameLibraryCardStyle
@@ -108,7 +109,7 @@ struct GameLibraryListLayout: View {
                 }
             }
             .environment(\.defaultMinListRowHeight, 0)
-            .contentMargins(.top, 0, for: .scrollContent)
+            .contentMarginsCompat(.top, 0, for: .scrollContent)
             .scrollIndicators(.hidden)
             .modifier(GameLibraryListTopEdgeEffectModifier())
             .scrollContentBackground(.hidden)
@@ -184,6 +185,7 @@ struct GameLibraryListLayout: View {
 }
 
 struct GameLibraryGridLayout: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let library: GameLibraryModel
     let controller: GameLibraryControllerCoordinator
     let style: GameLibraryCardStyle
@@ -225,7 +227,7 @@ struct GameLibraryGridLayout: View {
                             .scaleEffect(controller.displayedNowRunningCardScale)
                             .opacity(controller.displayedNowRunningCardOpacity)
                             .animation(
-                                .smooth(duration: 0.65, extraBounce: 0.04),
+                                .smoothCompat(duration: 0.65, extraBounce: 0.04),
                                 value: controller.displayedNowRunningCardScale
                             )
                             .animation(.linear(duration: 0.65), value: controller.displayedNowRunningCardOpacity)
@@ -282,7 +284,7 @@ struct GameLibraryGridLayout: View {
                 }
                 .padding(.top, showsPageOwnedLargeTitle ? 0 : 12)
             }
-            .contentMargins(.top, 0, for: .scrollContent)
+            .contentMarginsCompat(.top, 0, for: .scrollContent)
             .scrollIndicators(.hidden)
             .scrollDisabled(false)
             .scrollBounceBehavior(.always)
@@ -391,6 +393,7 @@ struct GameLibraryGridLayout: View {
 }
 
 struct GameLibraryEmptyLayout: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controller: GameLibraryControllerCoordinator
     let containerSize: CGSize
     let controllerInput: MenuControllerInputRouter?
@@ -430,7 +433,7 @@ struct GameLibraryEmptyLayout: View {
                     )
             }
         }
-        .contentMargins(.top, 0, for: .scrollContent)
+        .contentMarginsCompat(.top, 0, for: .scrollContent)
         .scrollIndicators(.hidden)
         .scrollDisabled(false)
         .scrollBounceBehavior(.always)
@@ -454,6 +457,7 @@ struct GameLibraryEmptyLayout: View {
 }
 
 struct GameLibraryEmptyState: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let controller: GameLibraryControllerCoordinator
     let controllerInput: MenuControllerInputRouter?
 
@@ -486,7 +490,7 @@ struct GameLibraryEmptyState: View {
                 )
             }
             .buttonStyle(.plain)
-            .focusEffectDisabled()
+            .focusEffectDisabledCompat()
             .accessibilityAddTraits(controllerFocused ? .isSelected : [])
             .modifier(
                 GameLibraryControllerFocusModifier(
@@ -520,6 +524,7 @@ struct GameLibraryEmptyState: View {
 }
 
 struct GameLibraryTouchLongPressLayer: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let library: GameLibraryModel
     let controller: GameLibraryControllerCoordinator
 

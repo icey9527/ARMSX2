@@ -6,6 +6,7 @@ import UIKit
 // MARK: - Editor Panel
 
 struct OrbitKeysEditorPanel: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @ObservedObject var model: OrbitKeysModel
     let compact: Bool
     let usesExpandedMetrics: Bool
@@ -281,6 +282,7 @@ private extension View {
 }
 
 private struct OrbitKeysEditorToolbarFocusModifier: ViewModifier {
+    @ObservedObject var observationHub = ObservationHub.shared
     let color: Color
     let isSelected: Bool
     @Environment(\.uiAccentColour) private var themeAccent
@@ -307,6 +309,7 @@ private struct OrbitKeysEditorToolbarFocusModifier: ViewModifier {
 // MARK: - Keyboard Text Field
 
 struct OrbitKeysTextField: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @ObservedObject var model: OrbitKeysModel
     let compact: Bool
     let usesExpandedMetrics: Bool
@@ -346,6 +349,7 @@ struct OrbitKeysTextField: View {
 // MARK: - Thin Caret Text View
 
 struct OrbitKeysThinCaretTextView: UIViewRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let text: String
     let cursorOffset: Int
     let fontSize: CGFloat

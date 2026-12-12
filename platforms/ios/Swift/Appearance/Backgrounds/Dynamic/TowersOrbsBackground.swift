@@ -7,6 +7,7 @@ import SwiftUI
 // MARK: - TowersOrbsBackground
 
 struct TowersOrbsBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let theme: DynamicBackgroundTheme
     @Environment(\.uiFrameRateConfiguration) private var frameRates
 

@@ -1,15 +1,16 @@
 // ControllerPrompt.swift — prompt any screen can ask, pad glyphs and hint line
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
-import Observation
 import GameController
 
 /// A question any screen can ask through RootView's prompt window. SwiftUI's own
 /// `.confirmationDialog` is a UIAlertController, which a controller cannot reach.
 @MainActor
-@Observable
-final class ControllerPrompt {
+final class ControllerPrompt: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     struct Action {
         let title: String
         var isDestructive = false
@@ -25,7 +26,7 @@ final class ControllerPrompt {
     }
 
     static let shared = ControllerPrompt()
-    private(set) var request: Request?
+    @Tracked private(set) var request: Request? = nil
 
     func ask(_ title: String, message: String, actions: [Action]) {
         request = Request(title: title, message: message, actions: actions)
@@ -72,6 +73,7 @@ extension View {
 /// A pad button the way the connected controller draws it: □ on a DualSense, X on an Xbox pad.
 /// Start and Select stay words in a chip, which read better than their icons.
 struct ControllerButtonGlyph: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let button: ControllerMacroButton
     let tint: Color
     var symbolFont: Font = .caption.weight(.semibold)
@@ -154,6 +156,7 @@ struct ControllerButtonGlyph: View {
 
 /// Controls and what they do, in one line: "□ Rename, lock, delete", "Start + R2 Save · Start + L2 Load".
 struct ControllerHintLine: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     struct Part {
         let buttons: [ControllerMacroButton]
         let label: String

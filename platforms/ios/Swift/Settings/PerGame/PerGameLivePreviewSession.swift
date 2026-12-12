@@ -1,6 +1,7 @@
 // PerGameLivePreviewSession.swift — the in-game live preview of per-game edits
 // SPDX-License-Identifier: GPL-3.0+
 
+import Combine
 import SwiftUI
 
 enum PerGameLivePreviewPresentation: Equatable {
@@ -26,19 +27,20 @@ struct PerGameLivePreviewStatus: Equatable {
 }
 
 @MainActor
-@Observable
-final class PerGameLivePreviewSession {
+final class PerGameLivePreviewSession: ObservableObject {
+    nonisolated var objectWillChange: ObservableObjectPublisher { ObservationHub.shared.objectWillChange }
+
     let draft: PerGameSettingsDraft
     let settings = SettingsStore.shared
-    var livePreviewToken: String?
-    var livePreviewTask: Task<Void, Never>?
-    var livePreviewPendingFingerprint: Int?
-    var livePreviewChangeSequence: UInt64 = 0
-    var livePreviewInitialization: Task<String?, Never>?
-    var livePreviewSessionIsFinishing = false
-    var lastPreviewedFingerprint = 0
-    var suppressNextLivePreviewChange = false
-    var livePreviewPresentation:
+    @Tracked var livePreviewToken: String? = nil
+    @Tracked var livePreviewTask: Task<Void, Never>? = nil
+    @Tracked var livePreviewPendingFingerprint: Int? = nil
+    @Tracked var livePreviewChangeSequence: UInt64 = 0
+    @Tracked var livePreviewInitialization: Task<String?, Never>? = nil
+    @Tracked var livePreviewSessionIsFinishing = false
+    @Tracked var lastPreviewedFingerprint = 0
+    @Tracked var suppressNextLivePreviewChange = false
+    @Tracked var livePreviewPresentation:
         PerGameLivePreviewPresentation = .editing
 
     private let onLivePreviewPresentationChange:

@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct ShaderPassReorderButton: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let canMoveUp: Bool
     let canMoveDown: Bool
     let label: String

@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct AppearanceColoursView: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     @State private var settings = SettingsStore.shared
     @State private var presentedControllerColour: AppearanceSettingsView.PresentedControllerColour?
 

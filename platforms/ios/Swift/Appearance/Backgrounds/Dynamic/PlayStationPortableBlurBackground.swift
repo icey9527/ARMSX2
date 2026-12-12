@@ -7,6 +7,7 @@ import SwiftUI
 // MARK: - PlayStationPortableBlurBackground
 
 struct PlayStationPortableBlurBackground: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     let theme: DynamicBackgroundTheme
     @Environment(\.uiFrameRateConfiguration) private var frameRates
 

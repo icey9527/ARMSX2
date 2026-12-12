@@ -40,6 +40,7 @@ struct ChipFlow: Layout {
 }
 
 struct ReportChips: View {
+    @ObservedObject var observationHub = ObservationHub.shared
     struct Option {
         let raw: String
         let label: String

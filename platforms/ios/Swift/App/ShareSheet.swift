@@ -9,6 +9,7 @@ struct ShareSheetItem: Identifiable {
 }
 
 struct ActivityShareSheet: UIViewControllerRepresentable {
+    @ObservedObject var observationHub = ObservationHub.shared
     let activityItems: [Any]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {

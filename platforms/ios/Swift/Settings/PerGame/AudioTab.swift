@@ -4,7 +4,8 @@
 import SwiftUI
 
 struct AudioTab: View {
-    @Bindable var draft: PerGameSettingsDraft
+    @ObservedObject var observationHub = ObservationHub.shared
+    @ObservedObject var draft: PerGameSettingsDraft
     @State private var settings = SettingsStore.shared
 
     var body: some View {
