@@ -193,12 +193,21 @@ struct PersistentMenuBackgroundLayer: View {
         if host.shouldMountRenderer {
             GeometryReader { geometry in
                 ZStack {
+                    
                     SnapshottingBackgroundRenderer(
                         size: geometry.size,
                         sessionStart: host.sessionStart,
                         snapshotHost: host,
                         isPresentationActive: host.shouldShowRenderer
                     )
+
+                                        // iOS 16 diagnostic: persistent red overlay
+                    Color.red.opacity(0.65)
+                        .frame(
+                            width: geometry.size.width,
+                            height: geometry.size.height
+                        )
+                        .allowsHitTesting(false)
 
                     if let snapshot = host.inactiveSnapshot {
                         Image(uiImage: snapshot)
