@@ -82,11 +82,7 @@ struct DynamicBackgroundRendererView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIScene.didActivateNotification)) { _ in
             isRenderingEnabled = true
         }
-        .onChange(of: isRenderingEnabled) { value in
-            BackgroundTrace.log("dynamic enabled=\(value)")
-        }
         .onReceive(NotificationCenter.default.publisher(for: AppState.releaseMenuBackgroundResourcesNotification)) { _ in
-            BackgroundTrace.log("dynamic RELEASE notification")
             isRenderingEnabled = false
         }
     }

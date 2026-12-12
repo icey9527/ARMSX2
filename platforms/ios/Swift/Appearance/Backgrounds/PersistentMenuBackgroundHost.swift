@@ -49,7 +49,6 @@ final class PersistentMenuBackgroundHost: ObservableObject {
     /// Shows or hides configured background content without changing the
     /// renderer's identity. The renderer is released only with the menu itself.
     func setMenuBackgroundAvailable(_ isAvailable: Bool) {
-        BackgroundTrace.log("host availability request=\(isAvailable) old=\(menuBackgroundAvailable) mounted=\(rendererMounted) visible=\(presentationVisible)")
         guard menuBackgroundAvailable != isAvailable else { return }
         menuBackgroundAvailable = isAvailable
         if !isAvailable {
@@ -61,7 +60,6 @@ final class PersistentMenuBackgroundHost: ObservableObject {
     /// Starts a fresh renderer session only after gameplay released the previous
     /// one. Normal tab changes retain the same session and renderer identity.
     func reactivateForMenu(isAvailable: Bool) {
-        BackgroundTrace.log("host reactivate available=\(isAvailable) releasedForGameplay=\(releasedForGameplay)")
         if releasedForGameplay {
             releasedForGameplay = false
             sessionStart = Date()
@@ -73,7 +71,6 @@ final class PersistentMenuBackgroundHost: ObservableObject {
     /// Keeps the persistent hosting boundary stable while suspending its live
     /// animated/video/Metal content on background-disabled tabs.
     func setPresentationVisible(_ isVisible: Bool) {
-        BackgroundTrace.log("host presentation request=\(isVisible) old=\(presentationVisible) frozen=\(frozenPresentationCount)")
         requestedPresentationVisible = isVisible
         reconcilePresentationVisibility()
     }
@@ -83,7 +80,6 @@ final class PersistentMenuBackgroundHost: ObservableObject {
     /// both a second glass sheet and live full-screen rendering behind a long
     /// expanded editor.
     func beginFrozenPresentation() {
-        BackgroundTrace.log("host beginFreeze count=\(frozenPresentationCount)")
         frozenPresentationCount += 1
         guard frozenPresentationCount == 1 else { return }
         NotificationCenter.default.post(
@@ -94,7 +90,6 @@ final class PersistentMenuBackgroundHost: ObservableObject {
     }
 
     func endFrozenPresentation() {
-        BackgroundTrace.log("host endFreeze count=\(frozenPresentationCount)")
         frozenPresentationCount = max(0, frozenPresentationCount - 1)
         guard frozenPresentationCount == 0 else { return }
         reconcilePresentationVisibility()
@@ -107,14 +102,12 @@ final class PersistentMenuBackgroundHost: ObservableObject {
         let visible = requestedPresentationVisible
             && frozenPresentationCount == 0
         guard presentationVisible != visible else { return }
-        BackgroundTrace.log("host presentation transition \(presentationVisible)->\(visible) requested=\(requestedPresentationVisible) frozen=\(frozenPresentationCount)")
         presentationVisible = visible
     }
 
     /// Stops the renderer when the complete menu hierarchy is being released.
     /// Normal tab changes and per-tab visibility toggles do not call this.
     func suspend() {
-        BackgroundTrace.log("host suspend mounted=\(rendererMounted)")
         guard rendererMounted else { return }
         rendererMounted = false
     }
@@ -165,7 +158,6 @@ final class PersistentMenuBackgroundHost: ObservableObject {
     /// The surrounding MenuTabView is also removed at gameplay start, ensuring
     /// SwiftUI dismantles video, animated-image, display-link, and Metal views.
     func release() {
-        BackgroundTrace.log("host RELEASE mounted=\(rendererMounted) available=\(menuBackgroundAvailable) visible=\(presentationVisible)")
         releasedForGameplay = true
         menuBackgroundAvailable = false
         releaseInactiveSnapshot()
@@ -193,21 +185,12 @@ struct PersistentMenuBackgroundLayer: View {
         if host.shouldMountRenderer {
             GeometryReader { geometry in
                 ZStack {
-                    
                     SnapshottingBackgroundRenderer(
                         size: geometry.size,
                         sessionStart: host.sessionStart,
                         snapshotHost: host,
                         isPresentationActive: host.shouldShowRenderer
                     )
-
-                                        // iOS 16 diagnostic: persistent red overlay
-                    Color.red.opacity(0.65)
-                        .frame(
-                            width: geometry.size.width,
-                            height: geometry.size.height
-                        )
-                        .allowsHitTesting(false)
 
                     if let snapshot = host.inactiveSnapshot {
                         Image(uiImage: snapshot)
@@ -226,18 +209,6 @@ struct PersistentMenuBackgroundLayer: View {
                 host.shouldShowRenderer || host.inactiveSnapshot != nil ? 1 : 0
             )
             .ignoresSafeArea()
-            .onAppear {
-                BackgroundTrace.log("layer appear mounted=\(host.rendererMounted) available=\(host.menuBackgroundAvailable) visible=\(host.presentationVisible) show=\(host.shouldShowRenderer)")
-            }
-            .onChange(of: host.rendererMounted) { value in
-                BackgroundTrace.log("layer mounted=\(value)")
-            }
-            .onChange(of: host.menuBackgroundAvailable) { value in
-                BackgroundTrace.log("layer available=\(value)")
-            }
-            .onChange(of: host.presentationVisible) { value in
-                BackgroundTrace.log("layer visible=\(value)")
-            }
             .accessibilityHidden(true)
             .allowsHitTesting(false)
         }
@@ -465,53 +436,5 @@ private final class BackgroundSnapshotHostingController: UIViewController {
     @objc private func sceneDidActivate(_ notification: Notification) {
         guard notification.object as? UIScene === view.window?.windowScene else { return }
         snapshotHost?.releaseInactiveSnapshotWhenRendererIsReady()
-    }
-}
-
-
-// MARK: - iOS 16 background diagnostics
-
-@MainActor
-enum BackgroundTrace {
-
-    private static var sequence = 0
-    private static let start = ProcessInfo.processInfo.systemUptime
-
-    private static var fileURL: URL? {
-        FileManager.default.urls(
-            for: .documentDirectory,
-            in: .userDomainMask
-        ).first?.appendingPathComponent("background-state.log")
-    }
-
-    static func log(_ message: String) {
-
-        sequence += 1
-
-        let elapsed =
-            ProcessInfo.processInfo.systemUptime - start
-
-        let line = String(
-            format: "[BG %05d +%.3fs] %@\n",
-            sequence,
-            elapsed,
-            message
-        )
-
-        NSLog("%@", line)
-
-        guard let url = fileURL,
-              let data = line.data(using: .utf8)
-        else {
-            return
-        }
-
-        if let handle = try? FileHandle(forWritingTo: url) {
-            handle.seekToEndOfFile()
-            handle.write(data)
-            try? handle.close()
-        } else {
-            try? data.write(to: url)
-        }
     }
 }

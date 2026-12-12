@@ -87,7 +87,6 @@ struct BackgroundContainerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
         .onAppear {
-            BackgroundTrace.log("container appear enabled=\(isRenderingEnabled) active=\(isPresentationActive) dynamic=\(settings.appearance.dynamicBackgroundsEnabled) dim=\(effectiveDim)")
             inactiveReleaseTask?.cancel()
             isRenderingEnabled = true
         }
@@ -112,20 +111,7 @@ struct BackgroundContainerView: View {
             inactiveReleaseTask = nil
             isRenderingEnabled = true
         }
-        .onChange(of: isPresentationActive) { value in
-            BackgroundTrace.log("container active=\(value) enabled=\(isRenderingEnabled)")
-        }
-        .onChange(of: isRenderingEnabled) { value in
-            BackgroundTrace.log("container enabled=\(value) active=\(isPresentationActive)")
-        }
-        .onChange(of: settings.appearance.dynamicBackgroundsEnabled) { value in
-            BackgroundTrace.log("container dynamic=\(value)")
-        }
-        .onChange(of: effectiveDim) { value in
-            BackgroundTrace.log("container dim=\(value)")
-        }
         .onReceive(NotificationCenter.default.publisher(for: AppState.releaseMenuBackgroundResourcesNotification)) { _ in
-            BackgroundTrace.log("container RELEASE notification")
             inactiveReleaseTask?.cancel()
             inactiveReleaseTask = nil
             isRenderingEnabled = false
