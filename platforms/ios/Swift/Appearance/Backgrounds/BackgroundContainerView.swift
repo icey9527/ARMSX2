@@ -90,7 +90,11 @@ struct BackgroundContainerView: View {
             inactiveReleaseTask?.cancel()
             isRenderingEnabled = true
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIScene.willDeactivateNotification)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: UIScene.willDeactivateNotification)) { notification in
+              guard let scene = notification.object as? UIScene,
+                    scene === UIApplication.shared.connectedScenes.first(where: {
+                        $0.activationState == .foregroundActive
+                    }) else { return }
             inactiveReleaseTask?.cancel()
             inactiveReleaseTask = Task { @MainActor in
                 // Allow the immediate captured frame to enter the hierarchy
