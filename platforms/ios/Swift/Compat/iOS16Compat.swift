@@ -42,7 +42,8 @@ struct Tracked<Value> {
     ) -> Value where Owner.ObjectWillChangePublisher == ObservableObjectPublisher {
         get { owner[keyPath: storageKeyPath].storage }
         set {
-            if !trackedValuesEqual(owner[keyPath: storageKeyPath].storage, newValue) {
+            if !trackedValuesEqual(owner[keyPath: storageKeyPath].storage, newValue),
+               TrackedLoopDetector.shouldSend(wrappedKeyPath) {
                 owner.objectWillChange.send()
             }
             owner[keyPath: storageKeyPath].storage = newValue
@@ -338,6 +339,46 @@ struct ContentUnavailableViewCompat: View {
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+// MARK: - Diagnostics: notification loop detector (temporary)
+
+enum TrackedLoopDetector {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var windowStart = Date()
+    nonisolated(unsafe) private static var counts: [String: Int] = [:]
+    nonisolated(unsafe) private static var reported: Set<String> = []
+    static let threshold = 300
+
+    /// false = this property is notifying in a tight loop; the send is skipped for the rest of the second.
+    static func shouldSend(_ key: AnyKeyPath) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        let now = Date()
+        if now.timeIntervalSince(windowStart) > 1 { windowStart = now; counts.removeAll() }
+        let name = "\(key)"
+        let n = (counts[name] ?? 0) + 1
+        counts[name] = n
+        guard n > threshold else { return true }
+        if !reported.contains(name) {
+            reported.insert(name)
+            let stack = Thread.callStackSymbols.prefix(30).joined(separator: "\n")
+            let msg = "@@TRACKED_LOOP@@ \(name) > \(threshold)/s\n\(stack)\n\n"
+            NSLog("%@", msg)
+            append(msg)
+        }
+        return false
+    }
+
+    private static func append(_ s: String) {
+        guard let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let url = dir.appendingPathComponent("tracked-loop.log")
+        let data = Data(s.utf8)
+        if let h = try? FileHandle(forWritingTo: url) {
+            h.seekToEndOfFile(); h.write(data); try? h.close()
+        } else {
+            try? data.write(to: url)
         }
     }
 }
