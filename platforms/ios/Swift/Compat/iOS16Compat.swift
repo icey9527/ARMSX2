@@ -447,7 +447,7 @@ enum HubSendRecorder {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var total = 0
     nonisolated(unsafe) private static var byType: [String: Int] = [:]
-    nonisolated(unsafe) private static var bySite: [Int] = [:]
+    nonisolated(unsafe) private static var bySite: [[UInt]: Int] = [:]
     nonisolated(unsafe) private static var since = Date()
 
     static func record<O, V>(_ owner: O.Type, _ value: V.Type) -> Bool {
