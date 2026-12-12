@@ -120,7 +120,7 @@ final class GameSession: ObservableObject {
     private init() {
         // Read only persisted boot policy here, never SettingsStore.shared:
         // singleton initialization can itself reach AppState.
-        automaticGameStartupPending = SettingsStore._automaticLoadLastGameConfig.load()
+        _automaticGameStartupPending = Tracked(wrappedValue: SettingsStore._automaticLoadLastGameConfig.load())
         shutdownObserver = NotificationCenter.default.addObserver(
             forName: .ARMSX2iOSVMDidShutdown,
             object: nil, queue: .main

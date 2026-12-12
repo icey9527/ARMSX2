@@ -29,7 +29,7 @@ final class MenuControllerTabFocusState: ObservableObject {
     @Tracked var focusedIndex = 0
 
     init(focusedIndex: Int = 0) {
-        self.focusedIndex = focusedIndex
+        _focusedIndex = Tracked(wrappedValue: focusedIndex)
     }
 }
 

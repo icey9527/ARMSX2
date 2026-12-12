@@ -92,7 +92,7 @@ final class PerGameSettingsControllerCoordinator: ObservableObject {
     ) {
         self.draft = draft
         self.initiallySelectsShaders = initiallySelectsShaders
-        openCategory = initiallySelectsGameController
+        _openCategory = Tracked(wrappedValue: initiallySelectsGameController)
                 ? .gameController
                 : (initiallySelectsShaders ? .graphics : .general)
     }

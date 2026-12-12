@@ -11,7 +11,7 @@ final class GameLibraryControllerCardFocusState: ObservableObject {
     @Tracked var isFocused: Bool
 
     init(isFocused: Bool) {
-        self.isFocused = isFocused
+        _isFocused = Tracked(wrappedValue: isFocused)
     }
 }
 

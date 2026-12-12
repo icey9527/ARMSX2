@@ -30,7 +30,7 @@ final class InitialContentBootstrap: ObservableObject {
     }
 
     private init() {
-        selectedFolderName = UserDefaults.standard.string(forKey: Self.displayNameKey)
+        _selectedFolderName = Tracked(wrappedValue: UserDefaults.standard.string(forKey: Self.displayNameKey))
     }
 
     /// Saves the access granted by UIDocumentPickerViewController and immediately

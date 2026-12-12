@@ -63,7 +63,7 @@ extension SettingsStore {
             dev9DNS1 = Self._dev9DNS1Config.load()
             dev9DNS2Mode = Self._dev9DNS2ModeConfig.load()
             dev9DNS2 = Self._dev9DNS2Config.load()
-            dev9Hosts = Self.loadDEV9Hosts()
+            _dev9Hosts = Tracked(wrappedValue: Self.loadDEV9Hosts())
             dev9EthDevice = ARMSX2Bridge.getINIString("DEV9/Eth", key: "EthDevice", defaultValue: "Auto")
         }
 

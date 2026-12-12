@@ -388,7 +388,7 @@ final class ThemeGalleryStore: ObservableObject {
                 undecodable.append(entry)
             }
         }
-        themes = decodedThemes
+        _themes = Tracked(wrappedValue: decodedThemes)
         undecodableThemes = undecodable
         customDraft = defaults.data(forKey: Self.draftKey).flatMap {
             try? JSONDecoder().decode(AppearanceThemeSnapshot.self, from: $0)

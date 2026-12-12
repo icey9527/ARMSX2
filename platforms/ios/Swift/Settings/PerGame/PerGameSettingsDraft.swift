@@ -151,36 +151,36 @@ final class PerGameSettingsDraft: ObservableObject {
         // In game the caller passes settings loaded through a VM-safe path, so this never re-scans the disc.
         let info = preloadedSettings ?? ARMSX2Bridge.gameSettings(forISO: game.bootName)
         let iniSnapshot = PerGameINISnapshot(info)
-        volumePercent = Self.boolValue(info[.hasVolumeOverride], defaultValue: false) ? SettingsStore.clampedEmulatorVolumePercent(Self.intValue(info[.volumePercent], defaultValue: SettingsStore.defaultEmulatorVolumePercent)) : Self.useGlobalSentinel
+        _volumePercent = Tracked(wrappedValue: Self.boolValue(info[.hasVolumeOverride], defaultValue: false) ? SettingsStore.clampedEmulatorVolumePercent(Self.intValue(info[.volumePercent], defaultValue: SettingsStore.defaultEmulatorVolumePercent)) : Self.useGlobalSentinel)
         padLayoutIdentity = PadLayoutGameIdentity(
             serial: (info[.serial] as? String) ?? game.metadata[.serial],
             crc: (info[.crc] as? String) ?? game.metadata[.crc]
         )
-        hasGameSettingsIdentity = !PadLayoutGameIdentity.normalizedCRC((info[.crc] as? String) ?? game.metadata[.crc]).isEmpty
+        _hasGameSettingsIdentity = Tracked(wrappedValue: !PadLayoutGameIdentity.normalizedCRC((info[.crc] as? String) ?? game.metadata[.crc]).isEmpty)
         // Sentinel unless the file actually carries the key, so opening and saving the panel
         // cannot invent an override.
-        upscaleMultiplier = Self.boolValue(info[.hasUpscaleMultiplierOverride], defaultValue: false) ? Self.floatValue(info[.upscaleMultiplier], defaultValue: 1.0) : Self.upscaleUseGlobalSentinel
-        aspectRatio = Self.boolValue(info[.hasAspectRatioOverride], defaultValue: false) ? Self.normalizedAspect(info[.aspectRatio] as? String) : Self.aspectUseGlobalSentinel
-        textureFiltering = Self.boolValue(info[.hasTextureFilteringOverride], defaultValue: false) ? Self.intValue(info[.textureFiltering], defaultValue: 2) : Self.useGlobalSentinel
-        hardwareMipmapping = Self.boolValue(info[.hasHardwareMipmappingOverride], defaultValue: false) ? (Self.boolValue(info[.hardwareMipmapping], defaultValue: true) ? 1 : 0) : Self.useGlobalSentinel
-        blendingAccuracy = Self.boolValue(info[.hasBlendingAccuracyOverride], defaultValue: false) ? Self.intValue(info[.blendingAccuracy], defaultValue: 1) : Self.useGlobalSentinel
-        interlaceMode = Self.boolValue(info[.hasInterlaceModeOverride], defaultValue: false) ? Self.intValue(info[.interlaceMode], defaultValue: 0) : Self.useGlobalSentinel
-        trilinearFiltering = Self.boolValue(info[.hasTrilinearFilteringOverride], defaultValue: false) ? Self.intValue(info[.trilinearFiltering], defaultValue: -1) : Self.signedUseGlobalSentinel
-        halfPixelOffset = Self.boolValue(info[.hasHalfPixelOffsetOverride], defaultValue: false) ? Self.intValue(info[.halfPixelOffset], defaultValue: 0) : Self.useGlobalSentinel
-        roundSprite = Self.boolValue(info[.hasRoundSpriteOverride], defaultValue: false) ? Self.intValue(info[.roundSprite], defaultValue: 0) : Self.useGlobalSentinel
-        alignSprite = Self.boolValue(info[.hasAlignSpriteOverride], defaultValue: false) ? (Self.boolValue(info[.alignSprite], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel
-        mergeSprite = Self.boolValue(info[.hasMergeSpriteOverride], defaultValue: false) ? (Self.boolValue(info[.mergeSprite], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel
-        wildArmsOffset = Self.boolValue(info[.hasWildArmsOffsetOverride], defaultValue: false) ? (Self.boolValue(info[.wildArmsOffset], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel
-        textureOffsetX = Self.boolValue(info[.hasTextureOffsetXOverride], defaultValue: false) ? SettingsStore.clampedTextureOffset(Self.intValue(info[.textureOffsetX], defaultValue: 0)) : Self.signedUseGlobalSentinel
-        textureOffsetY = Self.boolValue(info[.hasTextureOffsetYOverride], defaultValue: false) ? SettingsStore.clampedTextureOffset(Self.intValue(info[.textureOffsetY], defaultValue: 0)) : Self.signedUseGlobalSentinel
-        skipDrawStart = Self.boolValue(info[.hasSkipDrawStartOverride], defaultValue: false) ? SettingsStore.clampedSkipDraw(Self.intValue(info[.skipDrawStart], defaultValue: 0)) : Self.useGlobalSentinel
-        skipDrawEnd = Self.boolValue(info[.hasSkipDrawEndOverride], defaultValue: false) ? SettingsStore.clampedSkipDraw(Self.intValue(info[.skipDrawEnd], defaultValue: 0)) : Self.useGlobalSentinel
+        _upscaleMultiplier = Tracked(wrappedValue: Self.boolValue(info[.hasUpscaleMultiplierOverride], defaultValue: false) ? Self.floatValue(info[.upscaleMultiplier], defaultValue: 1.0) : Self.upscaleUseGlobalSentinel)
+        _aspectRatio = Tracked(wrappedValue: Self.boolValue(info[.hasAspectRatioOverride], defaultValue: false) ? Self.normalizedAspect(info[.aspectRatio] as? String) : Self.aspectUseGlobalSentinel)
+        _textureFiltering = Tracked(wrappedValue: Self.boolValue(info[.hasTextureFilteringOverride], defaultValue: false) ? Self.intValue(info[.textureFiltering], defaultValue: 2) : Self.useGlobalSentinel)
+        _hardwareMipmapping = Tracked(wrappedValue: Self.boolValue(info[.hasHardwareMipmappingOverride], defaultValue: false) ? (Self.boolValue(info[.hardwareMipmapping], defaultValue: true) ? 1 : 0) : Self.useGlobalSentinel)
+        _blendingAccuracy = Tracked(wrappedValue: Self.boolValue(info[.hasBlendingAccuracyOverride], defaultValue: false) ? Self.intValue(info[.blendingAccuracy], defaultValue: 1) : Self.useGlobalSentinel)
+        _interlaceMode = Tracked(wrappedValue: Self.boolValue(info[.hasInterlaceModeOverride], defaultValue: false) ? Self.intValue(info[.interlaceMode], defaultValue: 0) : Self.useGlobalSentinel)
+        _trilinearFiltering = Tracked(wrappedValue: Self.boolValue(info[.hasTrilinearFilteringOverride], defaultValue: false) ? Self.intValue(info[.trilinearFiltering], defaultValue: -1) : Self.signedUseGlobalSentinel)
+        _halfPixelOffset = Tracked(wrappedValue: Self.boolValue(info[.hasHalfPixelOffsetOverride], defaultValue: false) ? Self.intValue(info[.halfPixelOffset], defaultValue: 0) : Self.useGlobalSentinel)
+        _roundSprite = Tracked(wrappedValue: Self.boolValue(info[.hasRoundSpriteOverride], defaultValue: false) ? Self.intValue(info[.roundSprite], defaultValue: 0) : Self.useGlobalSentinel)
+        _alignSprite = Tracked(wrappedValue: Self.boolValue(info[.hasAlignSpriteOverride], defaultValue: false) ? (Self.boolValue(info[.alignSprite], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel)
+        _mergeSprite = Tracked(wrappedValue: Self.boolValue(info[.hasMergeSpriteOverride], defaultValue: false) ? (Self.boolValue(info[.mergeSprite], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel)
+        _wildArmsOffset = Tracked(wrappedValue: Self.boolValue(info[.hasWildArmsOffsetOverride], defaultValue: false) ? (Self.boolValue(info[.wildArmsOffset], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel)
+        _textureOffsetX = Tracked(wrappedValue: Self.boolValue(info[.hasTextureOffsetXOverride], defaultValue: false) ? SettingsStore.clampedTextureOffset(Self.intValue(info[.textureOffsetX], defaultValue: 0)) : Self.signedUseGlobalSentinel)
+        _textureOffsetY = Tracked(wrappedValue: Self.boolValue(info[.hasTextureOffsetYOverride], defaultValue: false) ? SettingsStore.clampedTextureOffset(Self.intValue(info[.textureOffsetY], defaultValue: 0)) : Self.signedUseGlobalSentinel)
+        _skipDrawStart = Tracked(wrappedValue: Self.boolValue(info[.hasSkipDrawStartOverride], defaultValue: false) ? SettingsStore.clampedSkipDraw(Self.intValue(info[.skipDrawStart], defaultValue: 0)) : Self.useGlobalSentinel)
+        _skipDrawEnd = Tracked(wrappedValue: Self.boolValue(info[.hasSkipDrawEndOverride], defaultValue: false) ? SettingsStore.clampedSkipDraw(Self.intValue(info[.skipDrawEnd], defaultValue: 0)) : Self.useGlobalSentinel)
         // The core runs everything but 1 as the recompiler.
-        eeCoreType = Self.boolValue(info[.hasEeCoreTypeOverride], defaultValue: false) ? (Self.intValue(info[.eeCoreType], defaultValue: 2) == 1 ? 1 : 2) : Self.useGlobalSentinel
-        eeCycleRate = Self.boolValue(info[.hasEECycleRateOverride], defaultValue: false) ? SettingsStore.clampedEECycleRate(Self.intValue(info[.eeCycleRate], defaultValue: 0)) : Self.signedUseGlobalSentinel
-        fastBoot = Self.boolValue(info[.hasFastBootOverride], defaultValue: false) ? (Self.boolValue(info[.fastBoot], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel
-        enableGameFixes = Self.boolValue(info[.hasEnableGameFixesOverride], defaultValue: false) ? (Self.boolValue(info[.enableGameFixes], defaultValue: true) ? 1 : 0) : Self.useGlobalSentinel
-        enableGameDBHardwareFixes = Self.boolValue(info[.hasEnableGameDBHardwareFixesOverride], defaultValue: false) ? (Self.boolValue(info[.enableGameDBHardwareFixes], defaultValue: true) ? 1 : 0) : Self.useGlobalSentinel
+        _eeCoreType = Tracked(wrappedValue: Self.boolValue(info[.hasEeCoreTypeOverride], defaultValue: false) ? (Self.intValue(info[.eeCoreType], defaultValue: 2) == 1 ? 1 : 2) : Self.useGlobalSentinel)
+        _eeCycleRate = Tracked(wrappedValue: Self.boolValue(info[.hasEECycleRateOverride], defaultValue: false) ? SettingsStore.clampedEECycleRate(Self.intValue(info[.eeCycleRate], defaultValue: 0)) : Self.signedUseGlobalSentinel)
+        _fastBoot = Tracked(wrappedValue: Self.boolValue(info[.hasFastBootOverride], defaultValue: false) ? (Self.boolValue(info[.fastBoot], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel)
+        _enableGameFixes = Tracked(wrappedValue: Self.boolValue(info[.hasEnableGameFixesOverride], defaultValue: false) ? (Self.boolValue(info[.enableGameFixes], defaultValue: true) ? 1 : 0) : Self.useGlobalSentinel)
+        _enableGameDBHardwareFixes = Tracked(wrappedValue: Self.boolValue(info[.hasEnableGameDBHardwareFixesOverride], defaultValue: false) ? (Self.boolValue(info[.enableGameDBHardwareFixes], defaultValue: true) ? 1 : 0) : Self.useGlobalSentinel)
 
         // The bridge preloads the compatibility overrides in one INI read instead of one parse per key.
         var loadedFixes: [String: Int] = [:]
@@ -192,99 +192,99 @@ final class PerGameSettingsDraft: ObservableObject {
                 loadedFixes[option.key] = -1
             }
         }
-        perGameFixes = loadedFixes
+        _perGameFixes = Tracked(wrappedValue: loadedFixes)
         let hasPerGameAAT = Self.boolValue(info[.hasPerGameAAT], defaultValue: false)
-        perGameAAT = hasPerGameAAT ? Self.intValue(info[.perGameAAT], defaultValue: 0) : -1
+        _perGameAAT = Tracked(wrappedValue: hasPerGameAAT ? Self.intValue(info[.perGameAAT], defaultValue: 0) : -1)
         let hasPerGameAA1 = Self.boolValue(info[.hasPerGameAA1], defaultValue: false)
-        perGameAA1 = hasPerGameAA1 ? Self.intValue(info[.perGameAA1], defaultValue: 0) : -1
+        _perGameAA1 = Tracked(wrappedValue: hasPerGameAA1 ? Self.intValue(info[.perGameAA1], defaultValue: 0) : -1)
         let hasPerGameTextureInsideRt = Self.boolValue(info[.hasPerGameTextureInsideRt], defaultValue: false)
-        perGameTextureInsideRt = hasPerGameTextureInsideRt ? Self.intValue(info[.perGameTextureInsideRt], defaultValue: 0) : -1
-        perGameDisableDepth = Self.boolValue(info[.hasPerGameDisableDepth], defaultValue: false) ? (Self.boolValue(info[.perGameDisableDepth], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel
+        _perGameTextureInsideRt = Tracked(wrappedValue: hasPerGameTextureInsideRt ? Self.intValue(info[.perGameTextureInsideRt], defaultValue: 0) : -1)
+        _perGameDisableDepth = Tracked(wrappedValue: Self.boolValue(info[.hasPerGameDisableDepth], defaultValue: false) ? (Self.boolValue(info[.perGameDisableDepth], defaultValue: false) ? 1 : 0) : Self.useGlobalSentinel)
         let hasPerGameRenderer = Self.boolValue(info[.hasPerGameRenderer], defaultValue: false)
-        perGameRenderer = hasPerGameRenderer ? Self.intValue(info[.perGameRenderer], defaultValue: 17) : -1
+        _perGameRenderer = Tracked(wrappedValue: hasPerGameRenderer ? Self.intValue(info[.perGameRenderer], defaultValue: 17) : -1)
         let hasPerGameFXAA = Self.boolValue(info[.hasPerGameFXAA], defaultValue: false)
-        perGameFXAA = hasPerGameFXAA ? Self.intValue(info[.perGameFXAA], defaultValue: 0) : -1
+        _perGameFXAA = Tracked(wrappedValue: hasPerGameFXAA ? Self.intValue(info[.perGameFXAA], defaultValue: 0) : -1)
         let hasPerGameUpscaler = Self.boolValue(info[.hasPerGameUpscaler], defaultValue: false)
-        perGameUpscaler = hasPerGameUpscaler ? Self.intValue(info[.perGameUpscaler], defaultValue: 0) : -1
+        _perGameUpscaler = Tracked(wrappedValue: hasPerGameUpscaler ? Self.intValue(info[.perGameUpscaler], defaultValue: 0) : -1)
         let hasPerGameMetalFXQuality = Self.boolValue(info[.hasPerGameMetalFXQuality], defaultValue: false)
-        perGameMetalFXQuality = hasPerGameMetalFXQuality ? Self.intValue(info[.perGameMetalFXQuality], defaultValue: 1) : -1
+        _perGameMetalFXQuality = Tracked(wrappedValue: hasPerGameMetalFXQuality ? Self.intValue(info[.perGameMetalFXQuality], defaultValue: 1) : -1)
         let hasPerGameShadeBoost = Self.boolValue(info[.hasPerGameShadeBoost], defaultValue: false)
-        perGameShadeBoost = hasPerGameShadeBoost ? Self.intValue(info[.perGameShadeBoost], defaultValue: 0) : -1
+        _perGameShadeBoost = Tracked(wrappedValue: hasPerGameShadeBoost ? Self.intValue(info[.perGameShadeBoost], defaultValue: 0) : -1)
         let hasPerGameTVShader = Self.boolValue(info[.hasPerGameTVShader], defaultValue: false)
-        perGameTVShader = hasPerGameTVShader ? Self.intValue(info[.perGameTVShader], defaultValue: 0) : -1
+        _perGameTVShader = Tracked(wrappedValue: hasPerGameTVShader ? Self.intValue(info[.perGameTVShader], defaultValue: 0) : -1)
         let hasPerGameCASMode = Self.boolValue(info[.hasPerGameCASMode], defaultValue: false)
-        perGameCASMode = hasPerGameCASMode ? Self.intValue(info[.perGameCASMode], defaultValue: 0) : -1
+        _perGameCASMode = Tracked(wrappedValue: hasPerGameCASMode ? Self.intValue(info[.perGameCASMode], defaultValue: 0) : -1)
         let hasPerGameMaxAnisotropy = Self.boolValue(info[.hasPerGameMaxAnisotropy], defaultValue: false)
-        perGameMaxAnisotropy = hasPerGameMaxAnisotropy ? Self.intValue(info[.perGameMaxAnisotropy], defaultValue: 0) : -1
+        _perGameMaxAnisotropy = Tracked(wrappedValue: hasPerGameMaxAnisotropy ? Self.intValue(info[.perGameMaxAnisotropy], defaultValue: 0) : -1)
         let hasPerGameCASSharpness = Self.boolValue(info[.hasPerGameCASSharpness], defaultValue: false)
-        perGameCASSharpness = hasPerGameCASSharpness ? SettingsStore.clamped(Self.intValue(info[.perGameCASSharpness], defaultValue: 50), to: SettingsStore.casSharpnessRange) : -1
+        _perGameCASSharpness = Tracked(wrappedValue: hasPerGameCASSharpness ? SettingsStore.clamped(Self.intValue(info[.perGameCASSharpness], defaultValue: 50), to: SettingsStore.casSharpnessRange) : -1)
         let hasPerGamePCRTCOffsets = Self.boolValue(info[.hasPerGamePCRTCOffsets], defaultValue: false)
-        perGamePCRTCOffsets = hasPerGamePCRTCOffsets ? Self.intValue(info[.perGamePCRTCOffsets], defaultValue: 0) : -1
+        _perGamePCRTCOffsets = Tracked(wrappedValue: hasPerGamePCRTCOffsets ? Self.intValue(info[.perGamePCRTCOffsets], defaultValue: 0) : -1)
         let hasPerGameIntegerScaling = Self.boolValue(info[.hasPerGameIntegerScaling], defaultValue: false)
-        perGameIntegerScaling = hasPerGameIntegerScaling ? Self.intValue(info[.perGameIntegerScaling], defaultValue: 0) : -1
+        _perGameIntegerScaling = Tracked(wrappedValue: hasPerGameIntegerScaling ? Self.intValue(info[.perGameIntegerScaling], defaultValue: 0) : -1)
         let hasPerGameSkipDupFrames = Self.boolValue(info[.hasPerGameSkipDupFrames], defaultValue: false)
-        perGameSkipDupFrames = hasPerGameSkipDupFrames ? Self.intValue(info[.perGameSkipDupFrames], defaultValue: 1) : -1
+        _perGameSkipDupFrames = Tracked(wrappedValue: hasPerGameSkipDupFrames ? Self.intValue(info[.perGameSkipDupFrames], defaultValue: 1) : -1)
 
         let hasPerGamePCRTCOverscan = Self.boolValue(info[.hasPerGamePCRTCOverscan], defaultValue: false)
-        perGamePCRTCOverscan = hasPerGamePCRTCOverscan ? Self.intValue(info[.perGamePCRTCOverscan], defaultValue: 0) : -1
+        _perGamePCRTCOverscan = Tracked(wrappedValue: hasPerGamePCRTCOverscan ? Self.intValue(info[.perGamePCRTCOverscan], defaultValue: 0) : -1)
 
         let hasPerGamePCRTCAntiBlur = Self.boolValue(info[.hasPerGamePCRTCAntiBlur], defaultValue: false)
-        perGamePCRTCAntiBlur = hasPerGamePCRTCAntiBlur ? Self.intValue(info[.perGamePCRTCAntiBlur], defaultValue: 1) : -1
+        _perGamePCRTCAntiBlur = Tracked(wrappedValue: hasPerGamePCRTCAntiBlur ? Self.intValue(info[.perGamePCRTCAntiBlur], defaultValue: 1) : -1)
 
         let hasPerGameDisableInterlaceOffset = Self.boolValue(info[.hasPerGameDisableInterlaceOffset], defaultValue: false)
-        perGameDisableInterlaceOffset = hasPerGameDisableInterlaceOffset ? Self.intValue(info[.perGameDisableInterlaceOffset], defaultValue: 0) : -1
+        _perGameDisableInterlaceOffset = Tracked(wrappedValue: hasPerGameDisableInterlaceOffset ? Self.intValue(info[.perGameDisableInterlaceOffset], defaultValue: 0) : -1)
         let perGameISO = game.bootName
         let useCurrent = savesToRunningGame
-        eeCycleSkip = Self.loadedPerGameInt("EmuCore/Speedhacks", "EECycleSkip", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameWidescreen = Self.loadedPerGameBool("EmuCore", "EnableWideScreenPatches", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameNoInterlace = Self.loadedPerGameBool("EmuCore", "EnableNoInterlacingPatches", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameShadeBoostBrightness = Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Brightness", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameShadeBoostContrast = Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Contrast", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameShadeBoostSaturation = Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Saturation", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameShadeBoostGamma = Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Gamma", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameShaderChain = PerGameShaderSelection.loadedChain(useCurrent: useCurrent, iso: perGameISO)
-        perGameShaderPresetRef = PerGameShaderSelection.loadedPresetRef(useCurrent: useCurrent, iso: perGameISO)
-        perGameDithering = Self.loadedPerGameInt("EmuCore/GS", "dithering_ps2", globalDefault: 2, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameFastForwardVolume = Self.clampedPerGameInt(Self.loadedPerGameInt("SPU2/Output", "FastForwardVolume", globalDefault: 100, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.fastForwardVolumeRange)
-        perGameIOP = Self.loadedPerGameBool("EmuCore/CPU/Recompiler", "EnableIOP", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVU0 = Self.loadedPerGameBool("EmuCore/CPU/Recompiler", "EnableVU0", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVU1 = Self.loadedPerGameBool("EmuCore/CPU/Recompiler", "EnableVU1", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVU1Thread = Self.loadedPerGameInt("EmuCore/Speedhacks", "VU1ThreadChoice", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameGSSplit = Self.loadedPerGameInt("EmuCore/GS", "GSSplitChoice", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameEEFpuRound = Self.loadedPerGameInt("EmuCore/CPU", "FPU.Roundmode", globalDefault: 3, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVU0Round = Self.loadedPerGameInt("EmuCore/CPU", "VU0.Roundmode", globalDefault: 3, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVU1Round = Self.loadedPerGameInt("EmuCore/CPU", "VU1.Roundmode", globalDefault: 3, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameEEClamp = Self.loadedPerGameEEClamp(useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVUClamp = Self.loadedPerGameVUClamp(useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameHWDownloadMode = Self.loadedPerGameInt("EmuCore/GS", "HWDownloadMode", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameCPUCLUT = Self.loadedPerGameInt("EmuCore/GS", "UserHacks_CPUCLUTRender", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameGPUTargetCLUT = Self.loadedPerGameInt("EmuCore/GS", "UserHacks_GPUTargetCLUTMode", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameVsyncQueue = Self.clampedPerGameInt(Self.loadedPerGameInt("EmuCore/GS", "VsyncQueueSize", globalDefault: 8, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.vsyncQueueRange)
-        perGameLoadTextureReplacements = Self.loadedPerGameBool("EmuCore/GS", "LoadTextureReplacements", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameLoadTextureReplacementsAsync = Self.loadedPerGameBool("EmuCore/GS", "LoadTextureReplacementsAsync", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGamePrecacheTextureReplacements = Self.loadedPerGameBool("EmuCore/GS", "PrecacheTextureReplacements", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameSyncToHostRefresh = Self.loadedPerGameBool("EmuCore/GS", "SyncToHostRefreshRate", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameBufferMS = Self.clampedPerGameInt(Self.loadedPerGameInt("SPU2/Output", "BufferMS", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.audioBufferMsRange)
-        perGameOutputLatencyMS = Self.clampedPerGameInt(Self.loadedPerGameInt("SPU2/Output", "OutputLatencyMS", globalDefault: 20, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.audioOutputLatencyMsRange)
+        _eeCycleSkip = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/Speedhacks", "EECycleSkip", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameWidescreen = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore", "EnableWideScreenPatches", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameNoInterlace = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore", "EnableNoInterlacingPatches", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameShadeBoostBrightness = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Brightness", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameShadeBoostContrast = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Contrast", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameShadeBoostSaturation = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Saturation", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameShadeBoostGamma = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "ShadeBoost_Gamma", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameShaderChain = Tracked(wrappedValue: PerGameShaderSelection.loadedChain(useCurrent: useCurrent, iso: perGameISO))
+        _perGameShaderPresetRef = Tracked(wrappedValue: PerGameShaderSelection.loadedPresetRef(useCurrent: useCurrent, iso: perGameISO))
+        _perGameDithering = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "dithering_ps2", globalDefault: 2, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameFastForwardVolume = Tracked(wrappedValue: Self.clampedPerGameInt(Self.loadedPerGameInt("SPU2/Output", "FastForwardVolume", globalDefault: 100, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.fastForwardVolumeRange))
+        _perGameIOP = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/CPU/Recompiler", "EnableIOP", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVU0 = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/CPU/Recompiler", "EnableVU0", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVU1 = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/CPU/Recompiler", "EnableVU1", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVU1Thread = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/Speedhacks", "VU1ThreadChoice", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameGSSplit = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "GSSplitChoice", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameEEFpuRound = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/CPU", "FPU.Roundmode", globalDefault: 3, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVU0Round = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/CPU", "VU0.Roundmode", globalDefault: 3, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVU1Round = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/CPU", "VU1.Roundmode", globalDefault: 3, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameEEClamp = Tracked(wrappedValue: Self.loadedPerGameEEClamp(useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVUClamp = Tracked(wrappedValue: Self.loadedPerGameVUClamp(useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameHWDownloadMode = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "HWDownloadMode", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameCPUCLUT = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "UserHacks_CPUCLUTRender", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameGPUTargetCLUT = Tracked(wrappedValue: Self.loadedPerGameInt("EmuCore/GS", "UserHacks_GPUTargetCLUTMode", globalDefault: 0, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameVsyncQueue = Tracked(wrappedValue: Self.clampedPerGameInt(Self.loadedPerGameInt("EmuCore/GS", "VsyncQueueSize", globalDefault: 8, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.vsyncQueueRange))
+        _perGameLoadTextureReplacements = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/GS", "LoadTextureReplacements", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameLoadTextureReplacementsAsync = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/GS", "LoadTextureReplacementsAsync", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGamePrecacheTextureReplacements = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/GS", "PrecacheTextureReplacements", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameSyncToHostRefresh = Tracked(wrappedValue: Self.loadedPerGameBool("EmuCore/GS", "SyncToHostRefreshRate", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _perGameBufferMS = Tracked(wrappedValue: Self.clampedPerGameInt(Self.loadedPerGameInt("SPU2/Output", "BufferMS", globalDefault: 50, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.audioBufferMsRange))
+        _perGameOutputLatencyMS = Tracked(wrappedValue: Self.clampedPerGameInt(Self.loadedPerGameInt("SPU2/Output", "OutputLatencyMS", globalDefault: 20, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot), to: SettingsStore.audioOutputLatencyMsRange))
         let _globalFramePacingPreset = Int32(SettingsStore.shared.framePacingPreset.rawValue)
-        perGameFramePacingPreset = Self.loadedPerGameInt("ARMSX2iOS/FramePacing", "Preset", globalDefault: _globalFramePacingPreset, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
+        _perGameFramePacingPreset = Tracked(wrappedValue: Self.loadedPerGameInt("ARMSX2iOS/FramePacing", "Preset", globalDefault: _globalFramePacingPreset, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
         let _fpLimiter = Self.loadedPerGameFrameLimiter(useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        perGameFrameLimiter = _fpLimiter.limiter
-        perGameTargetFPS = _fpLimiter.fps
+        _perGameFrameLimiter = Tracked(wrappedValue: _fpLimiter.limiter)
+        _perGameTargetFPS = Tracked(wrappedValue: _fpLimiter.fps)
         globalRAEnabled = ARMSX2Bridge.getINIBool("Achievements", key: "Enabled", defaultValue: false)
         globalRAHardcore = ARMSX2Bridge.getINIBool("Achievements", key: "ChallengeMode", defaultValue: false)
-        raEnabledOverride = Self.loadedPerGameBool("Achievements", "Enabled", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
-        raHardcoreOverride = Self.loadedPerGameBool("Achievements", "ChallengeMode", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
+        _raEnabledOverride = Tracked(wrappedValue: Self.loadedPerGameBool("Achievements", "Enabled", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
+        _raHardcoreOverride = Tracked(wrappedValue: Self.loadedPerGameBool("Achievements", "ChallengeMode", useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot))
         var loadedInversion: [String: Int] = [:]
         for key in SettingsStore.Controller.stickInversionKeys {
             loadedInversion[key] = Self.loadedPerGameBool("ARMSX2iOS/UI", key, useCurrent: useCurrent, iso: perGameISO, snapshot: iniSnapshot)
         }
-        stickInversion = loadedInversion
+        _stickInversion = Tracked(wrappedValue: loadedInversion)
         pressureModifierPercent = iniSnapshot?.number("Pad1", "PressureModifier").map {
             Int((min(max($0.floatValue, 0.1), 0.9) * 20).rounded()) * 5
         } ?? Self.useGlobalSentinel
-        savedFingerprint = perGameFingerprint()
-        lastWrittenValues = overrideValues()
+        _savedFingerprint = Tracked(wrappedValue: perGameFingerprint())
+        _lastWrittenValues = Tracked(wrappedValue: overrideValues())
     }
 
     /// Encodes the current editable per-game state so Save can be gated on real changes.

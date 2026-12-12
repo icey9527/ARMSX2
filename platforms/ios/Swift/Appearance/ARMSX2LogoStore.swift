@@ -37,7 +37,7 @@ final class ARMSX2LogoStore: ObservableObject {
     var hasLogo: Bool { image != nil }
 
     private init() {
-        image = Self.loadStoredImage()
+        _image = Tracked(wrappedValue: Self.loadStoredImage())
     }
 
     func importLogo(from sourceURL: URL) throws {

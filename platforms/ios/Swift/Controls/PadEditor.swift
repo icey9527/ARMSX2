@@ -100,9 +100,9 @@ final class PadEditor: ObservableObject {
     private let tick = UISelectionFeedbackGenerator()
 
     init(snapshot: PadLayoutSnapshot, slot: PadEditorSlot, deviceClass: PadDeviceClass) {
-        draft = snapshot
-        original = snapshot
-        self.slot = slot
+        _draft = Tracked(wrappedValue: snapshot)
+        _original = Tracked(wrappedValue: snapshot)
+        _slot = Tracked(wrappedValue: slot)
         self.deviceClass = deviceClass
     }
 

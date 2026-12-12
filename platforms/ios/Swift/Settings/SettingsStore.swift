@@ -568,7 +568,7 @@ final class SettingsStore: ObservableObject {
         enableNoInterlacingPatches = Self._enableNoInterlacingPatchesConfig.load()
         hostFilesystem = Self._hostFilesystemConfig.load()
         autoTune = Self._autoTuneConfig.load()
-        gameFixes = Self.loadGameFixes()
+        _gameFixes = Tracked(wrappedValue: Self.loadGameFixes())
         // Not load(): the INI can name a desktop renderer, so we correct it on disk too.
 #if targetEnvironment(macCatalyst)
         renderer = 17
@@ -630,7 +630,7 @@ final class SettingsStore: ObservableObject {
         tvShader = Self._tvShaderConfig.load()
         upscaler = Self._upscalerConfig.load()
         metalFXQuality = Self._metalFXQualityConfig.load()
-        gsBoolHacks = Self.loadGSBoolHacks()
+        _gsBoolHacks = Tracked(wrappedValue: Self.loadGSBoolHacks())
         pcrtcOffsets = Self._pcrtcOffsetsConfig.load()
         pcrtcOverscan = Self._pcrtcOverscanConfig.load()
         pcrtcAntiBlur = Self._pcrtcAntiBlurConfig.load()

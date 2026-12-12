@@ -59,7 +59,7 @@ final class PerGameLivePreviewSession: ObservableObject {
         self.onLivePreviewPresentationChange =
             onLivePreviewPresentationChange
         self.onLivePreviewStatusChange = onLivePreviewStatusChange
-        lastPreviewedFingerprint = draft.perGameLivePreviewFingerprint()
+        _lastPreviewedFingerprint = Tracked(wrappedValue: draft.perGameLivePreviewFingerprint())
     }
 
     func fingerprintChanged(_ fingerprint: Int) {

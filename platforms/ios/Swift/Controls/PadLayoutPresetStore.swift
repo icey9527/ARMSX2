@@ -180,15 +180,15 @@ private struct PadLayoutPresetLibrary: Codable {
         gameAssignments: [String: VPadGameAssignment]
     ) {
         self.schemaVersion = schemaVersion
-        self.presets = presets
+        _presets = Tracked(wrappedValue: presets)
         self.globalPresetID = globalPresetID
-        self.gameAssignments = gameAssignments
+        _gameAssignments = Tracked(wrappedValue: gameAssignments)
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
-        presets = try container.decode([PadLayoutPreset].self, forKey: .presets)
+        _presets = Tracked(wrappedValue: try container.decode([PadLayoutPreset].self, forKey: .presets))
         globalPresetID = try container.decodeIfPresent(String.self, forKey: .globalPresetID)
         if let assignments = try? container.decode([String: VPadGameAssignment].self, forKey: .gameAssignments) {
             gameAssignments = assignments
