@@ -154,7 +154,7 @@ struct SettingsRootView: View {
         .listRowSpacing(SettingsCardBackground.rowSpacing)
         .contentMarginsCompat(.bottom, 0, for: .scrollContent)
         .scrollDisabled(false)
-        .scrollBounceBehavior(.always)
+        .scrollBounceBehaviorCompat(.always)
         .scrollDismissesKeyboard(.immediately)
         .onChangeCompat(of: searchQuery) { _, query in
             searchResults = SettingsSearch.results(for: query)

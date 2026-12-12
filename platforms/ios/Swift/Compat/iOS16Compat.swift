@@ -1,33 +1,26 @@
 // iOS16Compat.swift — back-port layer so the SwiftUI frontend runs on iOS 16
 // SPDX-License-Identifier: GPL-3.0+
 //
-// The frontend was written for iOS 17+ (Observation framework and a few
-// iOS 17/18 SwiftUI modifiers). This file provides the replacements used by
-// the iOS 16 port:
-//
 //  * @Observable classes are now ObservableObject classes whose observable
 //    stored properties use @Tracked. Every converted class (except the few
 //    high-frequency ones that keep their own publisher) shares the publisher of
-//    ObservationHub, and every view that reads them observes the hub. This keeps
-//    the original "read anything, get updated" behaviour of Observation,
-//    including nested objects like settings.appearance.x.
-//  * The *Compat modifiers call the real API on iOS 17/18 and fall back on 16.
+//    ObservationHub, and every view that reads them observes the hub, keeping
+//    Observation's "read anything, get updated" behaviour (nested objects too).
+//  * The *Compat modifiers call the real API on iOS 16.4/17/18 and fall back
+//    on older systems.
 
 import Combine
 import SwiftUI
+import UIKit
 
 // MARK: - Observation back-port
 
-/// One publisher shared by every converted @Observable class.
 final class ObservationHub: ObservableObject, @unchecked Sendable {
     static let shared = ObservationHub()
     let objectWillChange = ObservableObjectPublisher()
     private init() {}
 }
 
-/// Stored-property wrapper for converted @Observable classes. Sends the owner's
-/// objectWillChange before a real change, then stores the value. Property
-/// observers (didSet/willSet) keep working as before.
 @propertyWrapper
 struct Tracked<Value> {
     var storage: Value
@@ -57,8 +50,6 @@ struct Tracked<Value> {
     }
 }
 
-/// Skips the notification when an Equatable value is re-assigned unchanged, so
-/// a view that writes the same value while rendering cannot loop.
 private func trackedValuesEqual<V>(_ lhs: V, _ rhs: V) -> Bool {
     guard let equatable = lhs as? any Equatable else { return false }
     return equatable.trackedIsEqual(to: rhs)
@@ -123,7 +114,7 @@ private struct LegacyOnChangeModifier<V: Equatable>: ViewModifier {
     }
 }
 
-// MARK: - Layout / scroll / focus modifiers
+// MARK: - Layout / scroll / focus / presentation modifiers
 
 enum ContentMarginPlacementCompat {
     case automatic, scrollContent, scrollIndicators
@@ -134,6 +125,32 @@ enum ContentMarginPlacementCompat {
         case .automatic: return .automatic
         case .scrollContent: return .scrollContent
         case .scrollIndicators: return .scrollIndicators
+        }
+    }
+}
+
+enum ScrollBounceBehaviorCompat {
+    case automatic, always, basedOnSize
+
+    @available(iOS 16.4, *)
+    var native: ScrollBounceBehavior {
+        switch self {
+        case .automatic: return .automatic
+        case .always: return .always
+        case .basedOnSize: return .basedOnSize
+        }
+    }
+}
+
+enum ButtonRepeatBehaviorCompat {
+    case automatic, enabled, disabled
+
+    @available(iOS 17.0, *)
+    var native: ButtonRepeatBehavior {
+        switch self {
+        case .automatic: return .automatic
+        case .enabled: return .enabled
+        case .disabled: return .disabled
         }
     }
 }
@@ -154,56 +171,50 @@ extension View {
 
     @ViewBuilder
     func scrollTargetLayoutCompat() -> some View {
-        if #available(iOS 17.0, *) {
-            scrollTargetLayout()
-        } else {
-            self
-        }
+        if #available(iOS 17.0, *) { scrollTargetLayout() } else { self }
     }
 
     @ViewBuilder
     func focusEffectDisabledCompat() -> some View {
-        if #available(iOS 17.0, *) {
-            focusEffectDisabled()
-        } else {
-            self
-        }
+        if #available(iOS 17.0, *) { focusEffectDisabled() } else { self }
     }
 
     @ViewBuilder
     func focusableCompat(_ isFocusable: Bool) -> some View {
-        if #available(iOS 17.0, *) {
-            focusable(isFocusable)
-        } else {
-            self
-        }
+        if #available(iOS 17.0, *) { focusable(isFocusable) } else { self }
     }
 
     @ViewBuilder
     func buttonBorderShapeCircleCompat() -> some View {
-        if #available(iOS 17.0, *) {
-            buttonBorderShape(.circle)
-        } else {
-            buttonBorderShape(.capsule)
-        }
+        if #available(iOS 17.0, *) { buttonBorderShape(.circle) } else { buttonBorderShape(.capsule) }
     }
 
     @ViewBuilder
     func listSectionSpacingCompat(_ spacing: CGFloat) -> some View {
-        if #available(iOS 17.0, *) {
-            listSectionSpacing(spacing)
-        } else {
-            self
-        }
+        if #available(iOS 17.0, *) { listSectionSpacing(spacing) } else { self }
     }
 
     @ViewBuilder
     func containerBackgroundNavigationCompat<S: ShapeStyle>(_ style: S) -> some View {
-        if #available(iOS 18.0, *) {
-            containerBackground(style, for: .navigation)
-        } else {
-            self
-        }
+        if #available(iOS 18.0, *) { containerBackground(style, for: .navigation) } else { self }
+    }
+
+    /// iOS 16.4. On 16.0–16.3 the sheet keeps the system background.
+    @ViewBuilder
+    func presentationBackgroundCompat<S: ShapeStyle>(_ style: S) -> some View {
+        if #available(iOS 16.4, *) { presentationBackground(style) } else { self }
+    }
+
+    /// iOS 16.4. Earlier systems use the default bounce.
+    @ViewBuilder
+    func scrollBounceBehaviorCompat(_ behavior: ScrollBounceBehaviorCompat, axes: Axis.Set = [.vertical]) -> some View {
+        if #available(iOS 16.4, *) { scrollBounceBehavior(behavior.native, axes: axes) } else { self }
+    }
+
+    /// iOS 17. Earlier systems do not auto-repeat a held button.
+    @ViewBuilder
+    func buttonRepeatBehaviorCompat(_ behavior: ButtonRepeatBehaviorCompat) -> some View {
+        if #available(iOS 17.0, *) { buttonRepeatBehavior(behavior.native) } else { self }
     }
 
     @ViewBuilder
@@ -227,15 +238,9 @@ extension View {
         }
     }
 
-    // MARK: SF Symbol effects (iOS 17)
-
     @ViewBuilder
     func symbolReplaceTransitionCompat() -> some View {
-        if #available(iOS 17.0, *) {
-            contentTransition(.symbolEffect(.replace))
-        } else {
-            self
-        }
+        if #available(iOS 17.0, *) { contentTransition(.symbolEffect(.replace)) } else { self }
     }
 
     @ViewBuilder
@@ -245,6 +250,22 @@ extension View {
                 .symbolEffect(.bounce, value: value)
         } else {
             self
+        }
+    }
+}
+
+// MARK: - Shape fill + stroke (iOS 17 chaining)
+
+extension Shape {
+    /// `.fill(a).stroke(b, lineWidth:)` is iOS 17; draw the stroke over the fill instead.
+    func fillAndStrokeCompat<F: ShapeStyle, S: ShapeStyle>(
+        _ fillStyle: F,
+        stroke strokeStyle: S,
+        lineWidth: CGFloat = 1
+    ) -> some View {
+        ZStack {
+            self.fill(fillStyle)
+            self.stroke(strokeStyle, lineWidth: lineWidth)
         }
     }
 }

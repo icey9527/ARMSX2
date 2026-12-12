@@ -45,7 +45,7 @@ struct AppearanceMyThemesView: View {
                 },
                 onCancel: { showsThemeNameKeyboard = false }
             )
-            .presentationBackground(.clear)
+            .presentationBackgroundCompat(.clear)
             .appStatusBarHidden()
         }
         .controllerPrompt(

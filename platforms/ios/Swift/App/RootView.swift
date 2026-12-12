@@ -341,7 +341,7 @@ struct RootView: View {
                 MenuAudioPackManager.shared.playEvent(.uiToast)
             }
         }
-        .onChange(
+        .onChangeCompat(
             of: session.pendingJITGameBoot != nil,
             initial: true
         ) { _, isPresented in

@@ -190,7 +190,7 @@ struct BIOSListView: View {
                         // menu-wide bottom scroll margin as an additional
                         // controller-navigable blank region.
                         .contentMarginsCompat(.bottom, 0, for: .scrollContent)
-                        .scrollBounceBehavior(.always)
+                        .scrollBounceBehaviorCompat(.always)
                     }
                 } else {
                     List {
@@ -223,7 +223,7 @@ struct BIOSListView: View {
                     .contentMarginsCompat(.top, 0, for: .scrollContent)
                     .contentMarginsCompat(.bottom, 0, for: .scrollContent)
                     .scrollContentBackground(backgroundActive ? .hidden : .automatic)
-                    .scrollBounceBehavior(.always)
+                    .scrollBounceBehaviorCompat(.always)
 #if targetEnvironment(macCatalyst)
                     .listStyle(.inset)
 #endif

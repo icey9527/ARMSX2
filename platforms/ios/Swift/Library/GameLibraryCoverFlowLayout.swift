@@ -143,7 +143,7 @@ struct GameLibraryCoverFlowLayout: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollDisabled(false)
-                .scrollBounceBehavior(.always, axes: .horizontal)
+                .scrollBounceBehaviorCompat(.always, axes: .horizontal)
                 .trackGameLibraryScrollPhase(library.gameLibraryActivity)
                 .transaction { transaction in
                     if transaction.isContinuous {
@@ -325,7 +325,7 @@ struct GameLibraryScrollObserver: View {
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onChange(
+            .onChangeCompat(
                 of: restoreState.topRequestSequence,
                 initial: true
             ) { _, sequence in
@@ -339,7 +339,7 @@ struct GameLibraryScrollObserver: View {
                     }
                 }
             }
-            .onChange(
+            .onChangeCompat(
                 of: focusState.selectionScrollRequest,
                 initial: true
             ) { _, request in

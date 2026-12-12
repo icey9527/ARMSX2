@@ -114,7 +114,7 @@ struct GameLibraryListLayout: View {
             .modifier(GameLibraryListTopEdgeEffectModifier())
             .scrollContentBackground(.hidden)
             .scrollDisabled(false)
-            .scrollBounceBehavior(.always)
+            .scrollBounceBehaviorCompat(.always)
             .trackGameLibraryScrollPhase(library.gameLibraryActivity)
             .transaction { transaction in
                 if transaction.isContinuous || library.gameLibraryActivity.isScrolling {
@@ -287,7 +287,7 @@ struct GameLibraryGridLayout: View {
             .contentMarginsCompat(.top, 0, for: .scrollContent)
             .scrollIndicators(.hidden)
             .scrollDisabled(false)
-            .scrollBounceBehavior(.always)
+            .scrollBounceBehaviorCompat(.always)
             .trackGameLibraryScrollPhase(library.gameLibraryActivity)
             .transaction { transaction in
                 if transaction.isContinuous || library.gameLibraryActivity.isScrolling {
@@ -436,7 +436,7 @@ struct GameLibraryEmptyLayout: View {
         .contentMarginsCompat(.top, 0, for: .scrollContent)
         .scrollIndicators(.hidden)
         .scrollDisabled(false)
-        .scrollBounceBehavior(.always)
+        .scrollBounceBehaviorCompat(.always)
         .background(
             Group {
                 if hasCustomBackground {

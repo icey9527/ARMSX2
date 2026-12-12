@@ -180,7 +180,7 @@ struct QuickMenuView: View {
                         matchingScopePrefix: "quick-pause."
                     )
                 }
-                .onChange(
+                .onChangeCompat(
                     of: QuickMenuFoldMemory(
                         scope: quickMenuControllerScopeKey(usesLandscapeMap: usesLandscapeMap),
                         large: large,

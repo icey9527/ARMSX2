@@ -256,12 +256,12 @@ struct GameLibraryControllerCommandListener: View {
             .onChangeCompat(of: controllerInput?.focusReleaseSequence) { _, _ in
                 onFocusRelease()
             }
-            .onChange(
+            .onChangeCompat(
                 of: controllerInput?.rightStickScrollEndSequence
             ) { _, _ in
                 onRightStickScrollEnded()
             }
-            .onChange(
+            .onChangeCompat(
                 of: controllerInput?.isControllerNavigationEnabled
             ) { _, enabled in
                 if enabled == false { onFocusRelease() }

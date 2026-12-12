@@ -109,7 +109,7 @@ struct TextureBrowserView: View {
                 },
                 onCancel: { showsSearchKeyboard = false }
             )
-            .presentationBackground(.clear)
+            .presentationBackgroundCompat(.clear)
             .appStatusBarHidden()
         }
         .onChangeCompat(of: query) { listChanged() }

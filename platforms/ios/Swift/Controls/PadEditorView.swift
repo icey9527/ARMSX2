@@ -198,7 +198,7 @@ struct PadEditorView: View {
             } onCancel: {
                 keyboardRequest = nil
             }
-            .presentationBackground(.clear)
+            .presentationBackgroundCompat(.clear)
             .appStatusBarHidden()
         }
     }
@@ -355,7 +355,7 @@ struct PadEditorView: View {
                 if !editor.trying { PadEditorPieces(editor: editor) }
             }
             // A preview is not on the device's screen, so no fold crosses it.
-            .onChange(
+            .onChangeCompat(
                 of: PadArea(
                     size: pad.size, fit: fit, analogStickScale: analogStickScale,
                     fold: scale < 1 ? nil : pad.activeFold(book: true), scale: scale, defaults: defaults

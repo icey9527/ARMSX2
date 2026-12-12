@@ -203,7 +203,7 @@ struct SaveStatesPanel: View {
                 },
                 onCancel: { keyboardRequest = nil }
             )
-            .presentationBackground(.clear)
+            .presentationBackgroundCompat(.clear)
             .appStatusBarHidden()
         }
         .onChangeCompat(of: landscape) { _, _ in

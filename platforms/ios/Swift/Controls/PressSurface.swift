@@ -175,7 +175,7 @@ struct UIKitPadPressSurface<Content: View>: UIViewRepresentable {
         init(content: Content, onPress: @escaping (Bool) -> Void) {
             self.hostingController = UIHostingController(rootView: content)
             // Else a button by the camera or home indicator is drawn off its touch area.
-            hostingController.safeAreaRegions = []
+            if #available(iOS 16.4, *) { hostingController.safeAreaRegions = [] }
             self.onPress = onPress
         }
 

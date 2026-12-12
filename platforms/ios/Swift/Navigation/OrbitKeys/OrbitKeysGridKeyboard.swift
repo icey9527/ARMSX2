@@ -354,7 +354,7 @@ private struct OrbitKeysCellView: View {
             .contentTransition(.numericText())
         }
         .buttonStyle(.plain)
-        .buttonRepeatBehavior(isSelected ? .enabled : .disabled)
+        .buttonRepeatBehaviorCompat(isSelected ? .enabled : .disabled)
         .accessibilityLabel("\(face.rawValue), \(key.label)")
         .accessibilityHint("Selects \(key.label) in the \(position.spokenName) group")
     }

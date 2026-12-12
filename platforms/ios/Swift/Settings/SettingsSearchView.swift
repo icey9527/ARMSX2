@@ -33,7 +33,7 @@ struct SettingsSearchField: View {
                     settings.localized("Search Settings"),
                     text: $query,
                     prompt: Text(settings.localized("Search Settings"))
-                        .foregroundStyle(textColour.opacity(SettingsCardBackground.quietText))
+                        .foregroundColor(textColour.opacity(SettingsCardBackground.quietText))
                 )
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -67,7 +67,7 @@ struct SettingsSearchField: View {
                 },
                 onCancel: { showsKeyboard = false }
             )
-            .presentationBackground(.clear)
+            .presentationBackgroundCompat(.clear)
             .appStatusBarHidden()
         }
     }
