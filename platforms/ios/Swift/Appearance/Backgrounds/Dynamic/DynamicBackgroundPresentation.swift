@@ -76,9 +76,9 @@ struct DynamicBackgroundRendererView: View {
         .onAppear {
             isRenderingEnabled = true
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIScene.willDeactivateNotification)) { _ in
-            isRenderingEnabled = false
-        }
+        // iOS 16 diagnostic test:
+        // Do not release the dynamic renderer on scene deactivation.
+        // The parent BackgroundContainerView manages scene lifecycle.
         .onReceive(NotificationCenter.default.publisher(for: UIScene.didActivateNotification)) { _ in
             isRenderingEnabled = true
         }
