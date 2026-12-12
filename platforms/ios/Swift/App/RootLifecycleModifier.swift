@@ -135,6 +135,13 @@ struct RootLifecycleModifier: ViewModifier {
                 for: AppState.releaseMenuBackgroundResourcesNotification
             )
         ) { _ in
+            // iOS 16: do not release the menu background while
+            // the menu is still visible.
+            guard !menuScreenActive else {
+                NSLog("[ARMSX2 iOS16] Ignored background release while menu active")
+                return
+            }
+
             backgroundHost.release()
             // These stores outlive the tabs, so do not rely on a tab's onDisappear to free them.
             GameLibraryRuntimeResources.releaseForGameplay()
