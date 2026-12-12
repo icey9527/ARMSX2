@@ -431,7 +431,7 @@ struct MenuTabView: View {
                         // Games and BIOS intentionally get distinct navigation
                         // owners. No native bar/list state is carried across tabs.
                         .id("library-tab.\(selectedTab)")
-.opacity(0.5) // iOS 16 diagnostic: navigation content only
+
                         .environment(
                             \.menuLargeTitleIsSource,
                             titleMorphSelection != 2
