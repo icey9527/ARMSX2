@@ -180,9 +180,9 @@ private struct PadLayoutPresetLibrary: Codable {
         gameAssignments: [String: VPadGameAssignment]
     ) {
         self.schemaVersion = schemaVersion
-        presets = presets
+        self.presets = presets
         self.globalPresetID = globalPresetID
-        gameAssignments = gameAssignments
+        self.gameAssignments = gameAssignments
     }
 
     init(from decoder: Decoder) throws {
