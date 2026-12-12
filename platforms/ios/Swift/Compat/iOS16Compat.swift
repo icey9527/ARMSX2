@@ -43,6 +43,7 @@ struct Tracked<Value> {
         get { owner[keyPath: storageKeyPath].storage }
         set {
             if !trackedValuesEqual(owner[keyPath: storageKeyPath].storage, newValue),
+               HubSendRecorder.record(Owner.self, Value.self),
                TrackedLoopDetector.shouldSend(wrappedKeyPath) {
                 owner.objectWillChange.send()
             }
@@ -421,6 +422,8 @@ enum HangWatchdog {
                 dumps += 1
                 HangWatchdog.log("\n=== MAIN THREAD HANG \(Int(stalled))s, dump \(dumps) ===\n")
                 pthread_kill(main, SIGUSR2)
+                Thread.sleep(forTimeInterval: 0.3)
+                HangWatchdog.log(HubSendRecorder.report())
                 Thread.sleep(forTimeInterval: 3)
             }
             HangWatchdog.log("=== watchdog done ===\n")
@@ -437,4 +440,46 @@ enum HangWatchdog {
 private func hangSignalHandler(_ sig: Int32) {
     let n = backtrace(HangWatchdog.frames, 256)
     backtrace_symbols_fd(HangWatchdog.frames, n, HangWatchdog.fd)
+}
+// MARK: - Diagnostics: who sends hub notifications during a hang (temporary)
+
+enum HubSendRecorder {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var total = 0
+    nonisolated(unsafe) private static var byType: [String: Int] = [:]
+    nonisolated(unsafe) private static var bySite: [Int] = [:]
+    nonisolated(unsafe) private static var since = Date()
+
+    static func record<O, V>(_ owner: O.Type, _ value: V.Type) -> Bool {
+        let frames = Array(Thread.callStackReturnAddresses.prefix(14).dropFirst(2).map { $0.uintValue })
+        let key = "\(owner).\(value)"
+        lock.lock()
+        total += 1
+        byType[key, default: 0] += 1
+        bySite[frames, default: 0] += 1
+        lock.unlock()
+        return true
+    }
+
+    static func report() -> String {
+        lock.lock()
+        let t = total, types = byType, sites = bySite, start = since
+        total = 0; byType = [:]; bySite = [:]; since = Date()
+        lock.unlock()
+        var s = "\n--- HUB SENDS: \(t) in \(String(format: "%.1f", Date().timeIntervalSince(start)))s ---\n"
+        for (k, n) in types.sorted(by: { $0.value > $1.value }).prefix(10) { s += "  \(n)x \(k)\n" }
+        for (frames, n) in sites.sorted(by: { $0.value > $1.value }).prefix(4) {
+            s += "  site \(n)x:\n"
+            for a in frames { s += "    \(symbol(a))\n" }
+        }
+        return s + "--- end hub sends ---\n"
+    }
+
+    private static func symbol(_ a: UInt) -> String {
+        var info = Dl_info()
+        guard let p = UnsafeRawPointer(bitPattern: a), dladdr(p, &info) != 0 else { return String(a, radix: 16) }
+        let name = info.dli_sname.map { String(cString: $0) } ?? "?"
+        let image = info.dli_fname.map { (String(cString: $0) as NSString).lastPathComponent } ?? "?"
+        return "\(image) \(name)"
+    }
 }
