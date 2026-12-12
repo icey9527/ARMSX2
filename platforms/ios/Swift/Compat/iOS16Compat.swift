@@ -18,7 +18,7 @@ import UIKit
 final class ObservationHub: ObservableObject, @unchecked Sendable {
     static let shared = ObservationHub()
     let objectWillChange = ObservableObjectPublisher()
-    private init() {}
+    private init() { HangWatchdog.start() }
 }
 
 @propertyWrapper
@@ -381,4 +381,60 @@ enum TrackedLoopDetector {
             try? data.write(to: url)
         }
     }
+}
+// MARK: - Diagnostics: main-thread hang watchdog (temporary)
+
+import Darwin
+
+enum HangWatchdog {
+    nonisolated(unsafe) static var fd: Int32 = -1
+    nonisolated(unsafe) static var mainThread: pthread_t?
+    nonisolated(unsafe) static var lastPing: CFAbsoluteTime = CFAbsoluteTimeGetCurrent()
+    nonisolated(unsafe) static var started = false
+    nonisolated(unsafe) static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 256)
+
+    static func start() {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { start() }
+            return
+        }
+        guard !started else { return }
+        started = true
+        mainThread = pthread_self()
+        if let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+            fd = open(dir.appendingPathComponent("hang-stack.log").path, O_WRONLY | O_CREAT | O_APPEND, 0o644)
+        }
+        signal(SIGUSR2, hangSignalHandler)
+        log("=== app start \(Date()) ===\n")
+
+        let timer = Timer(timeInterval: 0.5, repeats: true) { _ in
+            HangWatchdog.lastPing = CFAbsoluteTimeGetCurrent()
+        }
+        RunLoop.main.add(timer, forMode: .common)
+
+        let monitor = Thread {
+            var dumps = 0
+            while dumps < 3 {
+                Thread.sleep(forTimeInterval: 1)
+                let stalled = CFAbsoluteTimeGetCurrent() - HangWatchdog.lastPing
+                guard stalled > 4, let main = HangWatchdog.mainThread else { continue }
+                dumps += 1
+                HangWatchdog.log("\n=== MAIN THREAD HANG \(Int(stalled))s, dump \(dumps) ===\n")
+                pthread_kill(main, SIGUSR2)
+                Thread.sleep(forTimeInterval: 3)
+            }
+            HangWatchdog.log("=== watchdog done ===\n")
+        }
+        monitor.start()
+    }
+
+    static func log(_ s: String) {
+        guard fd >= 0 else { return }
+        s.withCString { _ = write(fd, $0, strlen($0)) }
+    }
+}
+
+private func hangSignalHandler(_ sig: Int32) {
+    let n = backtrace(HangWatchdog.frames, 256)
+    backtrace_symbols_fd(HangWatchdog.frames, n, HangWatchdog.fd)
 }
