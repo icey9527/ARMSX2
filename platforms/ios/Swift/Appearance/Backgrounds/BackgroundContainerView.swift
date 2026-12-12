@@ -82,7 +82,7 @@ struct BackgroundContainerView: View {
                     }
                 }
             }
-            Color.black.opacity(effectiveDim)
+            Color.black.opacity(0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
