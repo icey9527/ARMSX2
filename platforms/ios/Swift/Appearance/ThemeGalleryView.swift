@@ -37,7 +37,7 @@ struct ThemeGalleryView: View {
 
     var body: some View {
         ZStack {
-            NavigationStack {
+            IOS15NavigationContainer {
                 ScrollView {
                     VStack(spacing: 18) {
                         header

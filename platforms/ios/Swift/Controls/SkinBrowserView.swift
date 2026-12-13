@@ -423,7 +423,7 @@ private struct SkinPreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             AsyncImage(url: SkinCatalog.previewURL(for: skin)) { image in
                 image.resizable().aspectRatio(contentMode: .fit)
             } placeholder: {

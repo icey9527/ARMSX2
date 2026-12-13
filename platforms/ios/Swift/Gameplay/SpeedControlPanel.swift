@@ -19,7 +19,7 @@ struct SpeedControlPanel: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Form {
                 Section(settings.localized("Fast Forward")) {
                     Toggle(

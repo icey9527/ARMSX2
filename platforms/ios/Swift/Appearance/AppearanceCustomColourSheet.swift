@@ -172,7 +172,7 @@ private struct ControllerCustomColourEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Form {
                 Section {
                     ColorPicker(

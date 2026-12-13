@@ -223,17 +223,45 @@ extension View {
         @ViewBuilder destination: @escaping (D) -> C
     ) -> some View {
         if #available(iOS 17.0, *) {
-            navigationDestination(item: item, destination: destination)
-        } else {
+            navigationDestination(
+                item: item,
+                destination: destination
+            )
+        } else if #available(iOS 16.0, *) {
             navigationDestination(
                 isPresented: Binding(
                     get: { item.wrappedValue != nil },
-                    set: { if !$0 { item.wrappedValue = nil } }
+                    set: {
+                        if !$0 {
+                            item.wrappedValue = nil
+                        }
+                    }
                 )
             ) {
                 if let value = item.wrappedValue {
                     destination(value)
                 }
+            }
+        } else {
+            background {
+                NavigationLink(
+                    destination: Group {
+                        if let value = item.wrappedValue {
+                            destination(value)
+                        }
+                    },
+                    isActive: Binding(
+                        get: { item.wrappedValue != nil },
+                        set: {
+                            if !$0 {
+                                item.wrappedValue = nil
+                            }
+                        }
+                    )
+                ) {
+                    EmptyView()
+                }
+                .hidden()
             }
         }
     }

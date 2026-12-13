@@ -89,7 +89,7 @@ private struct ControllerAccessibilityOptionsList<Selection: Hashable>: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             List {
                 ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                     let isSelected = selection == option.id

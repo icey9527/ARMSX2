@@ -106,7 +106,7 @@ struct GameInfoPanel: View {
     let game: ISOEntry
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Form {
                 Section {
                     HStack(spacing: 14) {
@@ -193,7 +193,7 @@ struct DiscLinkPicker: View {
     let onSelect: (ISOEntry?) -> Void
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             List {
                 if hasLinkedDisc {
                     Button(settings.localized("Remove Disc Link"), role: .destructive) {

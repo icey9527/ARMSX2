@@ -32,7 +32,7 @@ struct PerGameShaderSection: View {
                 catalogRequest = PerGameShaderCatalogRequest()
             }
             .sheet(item: $catalogRequest) { _ in
-                NavigationStack {
+                IOS15NavigationContainer {
                     ShaderCatalogBrowserView(
                         localized: settings.localized,
                         onSelect: selectDownloadedPreset,

@@ -52,7 +52,7 @@ struct ReportSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Form {
                 frameSection
                 Section(settings.localized("What happened")) {

@@ -43,7 +43,7 @@ struct TextureBrowserView: View {
     var body: some View {
         let shown = items
         let columns = TextureCatalog.columns(width: Double(width))
-        NavigationStack {
+        IOS15NavigationContainer {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header(shown.group)

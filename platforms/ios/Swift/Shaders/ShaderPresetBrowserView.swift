@@ -126,7 +126,7 @@ struct ShaderPresetBrowserView: View {
         .sheet(isPresented: $showsDownloadManager, onDismiss: {
             Task { await rescan() }
         }) {
-            NavigationStack {
+            IOS15NavigationContainer {
                 ShaderDownloadManagerView(
                     selectedToken: selectedToken,
                     localized: localized,

@@ -28,7 +28,7 @@ private struct ShaderPackInstallOptionsView: View {
     ]
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             List {
                 installButton(
                     id: "shader-install.zip",
@@ -175,7 +175,7 @@ struct ShaderChainSection: View {
             .sheet(item: $browseRequest, onDismiss: {
                 if !presetRef.isEmpty, ShaderPresetLibrary.resolve(presetRef) == nil { presetRef = "" }
             }) { _ in
-                NavigationStack {
+                IOS15NavigationContainer {
                     ShaderPresetBrowserView(
                         title: localized("Shader Presets"),
                         folder: nil,
@@ -218,7 +218,7 @@ struct ShaderChainSection: View {
                 catalogRequest = ShaderCatalogBrowserRequest()
             }
             .sheet(item: $catalogRequest) { _ in
-                NavigationStack {
+                IOS15NavigationContainer {
                     ShaderCatalogBrowserView(
                         localized: localized,
                         onSelect: selectPreset,

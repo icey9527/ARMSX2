@@ -412,7 +412,7 @@ private struct RetroAchievementsLoginSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Form {
                 Section {
                     TextField(settings.localized("Username"), text: $username)

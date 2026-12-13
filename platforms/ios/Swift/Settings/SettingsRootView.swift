@@ -96,7 +96,7 @@ struct SettingsRootView: View {
         .navigationSplitViewStyle(.balanced)
         .containerBackgroundNavigationCompat(backgroundActive ? Color.clear : Color(uiColor: .systemGroupedBackground))
 #else
-        NavigationStack(path: $navigationPath) {
+        IOS15SettingsNavigation(path: $navigationPath) {
         ZStack {
             // Always in the tree, isActive or not: inserting it ahead of the List under a pushed
             // page could invalidate the NavigationStack and detach its controller session.
@@ -217,7 +217,7 @@ struct SettingsRootView: View {
         .safeAreaInset(edge: .top) {
             Color.clear.frame(height: 6)
         }
-        .navigationDestination(for: SettingsPane.self) { pane in
+        } detail: { pane in
             presentedSettingsDetail(for: pane)
                 // The safe area spacer already clears the tab bar.
                 .contentMarginsCompat(.bottom, 0, for: .scrollContent)

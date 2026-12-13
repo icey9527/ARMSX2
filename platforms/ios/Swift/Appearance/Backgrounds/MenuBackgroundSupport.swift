@@ -42,7 +42,7 @@ struct OptionalMenuNavigationStack<Content: View>: View {
         if embedded {
             content
         } else {
-            NavigationStack {
+            IOS15NavigationContainer {
                 content
             }
         }

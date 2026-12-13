@@ -70,7 +70,7 @@ struct CheatsPatchesManagerView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             ScrollViewReader { proxy in
                 Form {
                     gameSection

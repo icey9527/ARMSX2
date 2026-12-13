@@ -97,7 +97,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
         }
         .onAppear { publishControllerOrder() }
         .sheet(item: $browseRequest, onDismiss: { model.validatePreset(host: host) }) { _ in
-            NavigationStack {
+            IOS15NavigationContainer {
                 ShaderPresetBrowserView(
                     title: settings.localized("Shader Presets"),
                     folder: nil,
@@ -110,7 +110,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
             }
         }
         .sheet(item: $addLayerRequest) { _ in
-            NavigationStack {
+            IOS15NavigationContainer {
                 ShaderPresetBrowserView(
                     title: settings.localized("Add Shader"),
                     folder: nil,

@@ -333,7 +333,7 @@ struct MenuTabView: View {
                     // Only the selected page stays in the hierarchy; three retained stacks left
                     // Games chrome on BIOS and overlapping focus targets in Settings.
                     if selectedTab != 2 {
-                        NavigationStack {
+                        IOS15NavigationContainer {
                             Group {
                                 if selectedTab == 0 {
                                     GameListView(

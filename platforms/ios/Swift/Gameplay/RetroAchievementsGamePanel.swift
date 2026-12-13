@@ -48,7 +48,7 @@ struct RetroAchievementsGamePanel: View {
     @State private var state: [ARMSX2RAStateKey: Any] = [:]
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             List {
                 summarySection
 

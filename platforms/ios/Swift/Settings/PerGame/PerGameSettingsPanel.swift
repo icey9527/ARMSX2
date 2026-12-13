@@ -279,7 +279,7 @@ struct PerGameSettingsPanel: View {
                 draft.perGameShaderPresetRef = ""
             }
         }) { _ in
-            NavigationStack {
+            IOS15NavigationContainer {
                 ShaderPresetBrowserView(
                     title: settings.localized("Shader Presets"),
                     folder: nil,
@@ -313,7 +313,7 @@ struct PerGameSettingsPanel: View {
         } else if useCompactLayout {
             landscapeSettingsSplit(availableWidth: availableWidth)
         } else {
-            NavigationStack(path: controller.portraitNavigationPath) {
+            IOS15PathNavigation(path: controller.portraitNavigationPath) {
                 PerGameCategoryList(
                     controller: controller,
                     controllerInput: controllerInput,
@@ -324,7 +324,7 @@ struct PerGameSettingsPanel: View {
                         controller.controllerColumn == .detail
                             || controller.controllerAlertSuppressesContentTargets
                     )
-                    .navigationDestination(for: PerGameSettingsCategory.self) { category in
+                    } detail: { category in
                         categoryDetail(category)
                             // A pushed portrait Form can put an opaque or empty navigation backing over
                             // the panel's glass, so the page gets its own regular Liquid Glass layer.

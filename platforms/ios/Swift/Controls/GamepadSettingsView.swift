@@ -368,7 +368,7 @@ private struct GamepadLinkedSettingsSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Group {
                 switch pane {
                 case .localMultiplayer:

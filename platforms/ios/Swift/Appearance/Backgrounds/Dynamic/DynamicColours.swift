@@ -223,7 +223,7 @@ struct ThemePaletteEditor: View {
 
     private var editorNavigation: AnyView {
         AnyView(
-            NavigationStack {
+            IOS15NavigationContainer {
                 editorScroll
             }
             .simultaneousGesture(tabSwipeGesture)

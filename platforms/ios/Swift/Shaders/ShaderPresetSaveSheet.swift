@@ -29,7 +29,7 @@ struct ShaderPresetSaveSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        IOS15NavigationContainer {
             Form {
                 Section {
                     TextField(localized("Preset name"), text: $name)

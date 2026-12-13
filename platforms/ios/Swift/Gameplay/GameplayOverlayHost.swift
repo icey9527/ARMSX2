@@ -390,7 +390,7 @@ struct GameplayOverlayHost: View {
                 overlay.closePerGameSettingsOverlay()
             }
         } else {
-            NavigationStack {
+            IOS15NavigationContainer {
                 ContentUnavailableViewCompat(
                     settings.localized("No Game Active"),
                     systemImage: "gamecontroller",
