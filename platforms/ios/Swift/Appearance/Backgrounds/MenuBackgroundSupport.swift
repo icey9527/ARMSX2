@@ -1,4 +1,3 @@
-import UIKit
 // MenuBackgroundSupport.swift — Shared menu-tab background helpers
 // SPDX-License-Identifier: GPL-3.0+
 
@@ -10,7 +9,7 @@ struct MenuBackgroundLayer: View {
 
     @ViewBuilder
     var body: some View {
-        if persistentHost != nil {
+        if #available(iOS 17.0, *), persistentHost != nil {
             Color.clear
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
@@ -287,63 +286,6 @@ private struct OptionalMenuNavigationChromeModifier: ViewModifier {
     }
 }
 
-
-// MARK: - iOS 16 Navigation Transparency
-
-private struct IOS16NavigationTransparency: UIViewControllerRepresentable {
-
-    func makeUIViewController(context: Context) -> Controller {
-        Controller()
-    }
-
-    func updateUIViewController(
-        _ controller: Controller,
-        context: Context
-    ) {
-        controller.applyTransparency()
-    }
-
-    final class Controller: UIViewController {
-
-        override func loadView() {
-            let v = UIView()
-            v.backgroundColor = .clear
-            v.isOpaque = false
-            v.isUserInteractionEnabled = false
-            view = v
-        }
-
-        override func viewDidAppear(_ animated: Bool) {
-            super.viewDidAppear(animated)
-            applyTransparency()
-        }
-
-        func applyTransparency() {
-            var current = parent
-
-            while let controller = current {
-
-                if let navigation = controller as? UINavigationController {
-
-                    navigation.view.backgroundColor = .clear
-                    navigation.view.isOpaque = false
-
-                    let appearance = UINavigationBarAppearance()
-                    appearance.configureWithTransparentBackground()
-
-                    navigation.navigationBar.standardAppearance = appearance
-                    navigation.navigationBar.scrollEdgeAppearance = appearance
-                    navigation.navigationBar.compactAppearance = appearance
-
-                    return
-                }
-
-                current = controller.parent
-            }
-        }
-    }
-}
-
 private struct ClearNavigationContainerBackgroundModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -351,11 +293,7 @@ private struct ClearNavigationContainerBackgroundModifier: ViewModifier {
             content.containerBackground(Color.clear, for: .navigation)
         } else {
             content
-                .background {
-                    IOS16NavigationTransparency()
-                        .frame(width: 0, height: 0)
-                }
-}
+        }
     }
 }
 
