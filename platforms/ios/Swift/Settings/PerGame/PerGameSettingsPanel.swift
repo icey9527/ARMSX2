@@ -355,7 +355,7 @@ struct PerGameSettingsPanel: View {
                     .navigationTitle(settings.localized(panelTitleKey))
                     .navigationBarTitleDisplayMode(.inline)
                     .ios15ToolbarBackground(.hidden, for: .navigationBar)
-            }
+
             // The destination Forms are transparent. Without clearing the
             // NavigationStack container, UIKit inserts a pale backing view
             // during a portrait push and it reads as a half-white tint.

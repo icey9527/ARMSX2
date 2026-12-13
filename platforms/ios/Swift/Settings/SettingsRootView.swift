@@ -233,7 +233,6 @@ struct SettingsRootView: View {
                 // A page sliding out counts as covered too.
                 .controllerNavigation(covered: navigationPath.last != pane)
         }
-        }
         .onChangeCompat(of: resetToRootRequest) { _, _ in
             guard !navigationPath.isEmpty else { return }
             var transaction = Transaction(animation: nil)
