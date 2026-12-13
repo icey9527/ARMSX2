@@ -164,7 +164,7 @@ struct MenuThemePresetShortcutOverlay: View {
         .task(id: presentation?.sequence) {
             guard presentation != nil else { return }
             do {
-                try await Task.sleep(for: .seconds(2))
+                try await IOS15Sleep.seconds(2)
                 presentation = nil
             } catch { }
         }

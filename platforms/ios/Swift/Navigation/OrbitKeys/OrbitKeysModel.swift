@@ -682,7 +682,7 @@ final class OrbitKeysModel: ObservableObject {
         toastMessage = message
         let currentMessage = message
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(1.6))
+            try? await IOS15Sleep.seconds(1.6)
             guard self?.toastMessage == currentMessage else { return }
             self?.toastMessage = nil
         }
@@ -722,10 +722,10 @@ final class OrbitKeysModel: ObservableObject {
         action: @escaping @MainActor (OrbitKeysModel) -> Bool
     ) -> Task<Void, Never> {
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(initialDelay))
+            try? await IOS15Sleep.milliseconds(initialDelay)
             while !Task.isCancelled {
                 guard let self, action(self) else { break }
-                try? await Task.sleep(for: .milliseconds(repeatDelay))
+                try? await IOS15Sleep.milliseconds(repeatDelay)
             }
         }
     }
@@ -737,7 +737,7 @@ final class OrbitKeysModel: ObservableObject {
     ) {
         pressedFaceReleaseTask?.cancel()
         pressedFaceReleaseTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(delay))
+            try? await IOS15Sleep.milliseconds(delay)
             guard let self, self.pressedFace == face else { return }
             guard !unlessRepeating || self.repeatingFace != face else { return }
             self.pressedFace = nil

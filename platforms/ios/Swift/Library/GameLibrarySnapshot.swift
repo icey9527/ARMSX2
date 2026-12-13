@@ -31,7 +31,7 @@ final class GameLibrarySnapshot {
     private var lastLibraryRefresh: Date?
 
     private static var persistenceURL: URL? {
-        URL.applicationSupportDirectory.appendingPathComponent("LibraryMetadataCache.json")
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("LibraryMetadataCache.json")
     }
 
     private init() {}

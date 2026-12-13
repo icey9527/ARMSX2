@@ -313,7 +313,7 @@ final class MenuAudioPackManager: ObservableObject {
         // A normal menu-state publication can land one run-loop turn after the
         // native shutdown notification. Retry only if playback is still absent.
         emulationAudioRecoveryTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(180))
+            try? await IOS15Sleep.milliseconds(180)
             guard let self, !Task.isCancelled else { return }
             self.emulationAudioRecoveryTask = nil
             guard self.mainInterfaceIsActive,
@@ -540,7 +540,7 @@ final class MenuAudioPackManager: ObservableObject {
 
         startupRetryAttempt += 1
         startupRetryTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(150))
+            try? await IOS15Sleep.milliseconds(150)
             guard let self, !Task.isCancelled else { return }
             self.startupRetryTask = nil
             self.audioSessionPrepared = false

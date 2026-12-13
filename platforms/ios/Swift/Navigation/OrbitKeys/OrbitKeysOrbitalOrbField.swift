@@ -159,7 +159,7 @@ struct OrbitKeysOrbitalOrbField: View {
             guard lastSettledPosition != selectedPosition else { return }
 
             do {
-                try await Task.sleep(for: .milliseconds(420))
+                try await IOS15Sleep.milliseconds(420)
             } catch {
                 return
             }

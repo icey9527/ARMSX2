@@ -86,7 +86,7 @@ final class GameplayOverlayModel: ObservableObject {
             if reduceMotion {
                 await Task.yield()
             } else {
-                try? await Task.sleep(for: .milliseconds(220))
+                try? await IOS15Sleep.milliseconds(220)
             }
             guard !Task.isCancelled, overlayRoute == route else { return }
             releaseInactiveQuickMenuPresentationResources(for: route)
@@ -147,10 +147,10 @@ final class GameplayOverlayModel: ObservableObject {
         // Keep input until Cross is up, or the press that chose Resume reaches the VM.
         resumeGameplayTask = Task { @MainActor in
             while controllerInput?.pressedFaceButton == .cross {
-                try? await Task.sleep(for: .milliseconds(8))
+                try? await IOS15Sleep.milliseconds(8)
                 guard !Task.isCancelled else { return }
             }
-            try? await Task.sleep(for: .milliseconds(16))
+            try? await IOS15Sleep.milliseconds(16)
             guard !Task.isCancelled else { return }
             resumeGameplayTask = nil
             overlayRoute = .hidden

@@ -458,7 +458,7 @@ final class GameSession: ObservableObject {
             let id = leaveSave
             SaveStateAutoSave.shared.save(leaving: true) { _ in self.stopAfterLeaveSave(id) }
             // Stop never waits long on a save stuck behind other work.
-            try? await Task.sleep(for: .seconds(2))
+            try? await IOS15Sleep.seconds(2)
             stopAfterLeaveSave(id)
         }
     }

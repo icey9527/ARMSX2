@@ -21,10 +21,10 @@ final class GameLibraryActivityState {
     ) {
         scheduledReloadTask?.cancel()
         scheduledReloadTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: delay)
+            try? await IOS15Sleep.duration(delay)
             guard !Task.isCancelled else { return }
             while self?.isScrolling == true {
-                try? await Task.sleep(for: .milliseconds(50))
+                try? await IOS15Sleep.milliseconds(50)
                 guard !Task.isCancelled else { return }
             }
             operation()

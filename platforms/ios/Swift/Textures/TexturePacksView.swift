@@ -316,6 +316,6 @@ struct TextureReplacementSettings: View {
 
 extension TexturePackLibrary {
     static var root: URL {
-        URL.documentsDirectory.appendingPathComponent("textures", isDirectory: true)
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("textures", isDirectory: true)
     }
 }

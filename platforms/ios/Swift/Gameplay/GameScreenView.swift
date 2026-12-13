@@ -552,7 +552,7 @@ struct GameScreenView: View {
         menuRevealTask?.cancel()
         withAnimation(.easeOut(duration: 0.18)) { menuButtonRevealed = true }
         menuRevealTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(4))
+            try? await IOS15Sleep.seconds(4)
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.18)) { menuButtonRevealed = false }
         }
@@ -639,7 +639,7 @@ struct GameScreenView: View {
         .task(id: session.emulationSessionID) {
             SaveStateAutoSave.shared.restart()
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(5))
+                try? await IOS15Sleep.seconds(5)
                 // Only play counts: not the pause card, the live preview, or time in the library.
                 if overlay.overlayRoute == .hidden, !overlay.runtimeOverlayPauseActive, appState.currentScreen == .playing,
                    UIApplication.shared.applicationState == .active, ARMSX2Bridge.isVMRunning() {

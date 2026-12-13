@@ -89,7 +89,7 @@ struct ConfirmedSettingsResetButton: View {
             controllerInput: controllerInput
         )
         completionTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2.4))
+            try? await IOS15Sleep.seconds(2.4)
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.18)) {
                 showsCompletion = false

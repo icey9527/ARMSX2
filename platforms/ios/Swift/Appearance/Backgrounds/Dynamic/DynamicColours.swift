@@ -503,7 +503,7 @@ struct ThemePaletteEditor: View {
 
         backgroundPreviewTask = Task { @MainActor in
             if beforeDuration > 0 {
-                try? await Task.sleep(for: .seconds(beforeDuration))
+                try? await IOS15Sleep.seconds(beforeDuration)
                 guard !Task.isCancelled else { return }
 
                 var themeTransaction = Transaction(animation: nil)
@@ -516,7 +516,7 @@ struct ThemePaletteEditor: View {
 
             guard activeSliderTitle == nil else { return }
             if afterDuration > 0 {
-                try? await Task.sleep(for: .seconds(afterDuration))
+                try? await IOS15Sleep.seconds(afterDuration)
                 guard !Task.isCancelled else { return }
             }
             endBackgroundPreview()
@@ -529,7 +529,7 @@ struct ThemePaletteEditor: View {
 
         backgroundPreviewTask = Task { @MainActor in
             if afterDuration > 0 {
-                try? await Task.sleep(for: .seconds(afterDuration))
+                try? await IOS15Sleep.seconds(afterDuration)
                 guard !Task.isCancelled else { return }
             }
             endBackgroundPreview()
@@ -592,7 +592,7 @@ struct ThemePaletteEditor: View {
         }
 
         previewFadeTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(100))
+            try? await IOS15Sleep.milliseconds(100)
             guard !Task.isCancelled, backgroundPreviewOpacity == 0 else { return }
 
             activeUpdatedTheme = nil
@@ -701,7 +701,7 @@ struct ThemePaletteEditor: View {
 
         historyCommitTask?.cancel()
         historyCommitTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(300))
+            try? await IOS15Sleep.milliseconds(300)
             guard !Task.isCancelled else { return }
             commitPendingUndoSnapshot()
         }

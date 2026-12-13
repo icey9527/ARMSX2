@@ -346,7 +346,7 @@ final class MenuControllerFeedbackPlayer {
         after delay: Duration
     ) {
         delayedDeviceFeedbackTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: delay)
+            try? await IOS15Sleep.duration(delay)
             guard let self, !Task.isCancelled else { return }
             self.impact(style, intensity: intensity)
             self.delayedDeviceFeedbackTask = nil

@@ -55,7 +55,7 @@ final class SaveStateMetadataStore {
     private let url: URL
 
     private init() {
-        let base = URL.applicationSupportDirectory
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let directory = base.appendingPathComponent("ARMSX2", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         url = directory.appendingPathComponent("SaveStateSlots.json")
@@ -280,7 +280,7 @@ final class SaveStateUndoModel: ObservableObject {
         if let announcement { UIAccessibility.post(notification: .announcement, argument: announcement) }
         timer = Task { [weak self] in
             while let self, !Task.isCancelled, self.item?.id == next.id {
-                try? await Task.sleep(for: .milliseconds(100))
+                try? await IOS15Sleep.milliseconds(100)
                 // The window waits while the toast has VoiceOver focus or the app is away.
                 let paused = self.focusHeld || UIApplication.shared.applicationState != .active
                 if !paused { self.remaining -= 0.1 }

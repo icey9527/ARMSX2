@@ -176,7 +176,7 @@ struct NetworkSettingsView: View {
     private func scheduleHostSave() {
         hostSaveTask?.cancel()
         hostSaveTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(400))
+            try? await IOS15Sleep.milliseconds(400)
             guard !Task.isCancelled else { return }
             saveHosts()
             hostSaveTask = nil

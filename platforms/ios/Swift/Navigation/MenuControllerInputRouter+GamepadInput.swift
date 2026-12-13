@@ -338,7 +338,7 @@ extension MenuControllerInputRouter {
             emit(direction)
         }
         repeatTasks[profileID] = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(320))
+            try? await IOS15Sleep.milliseconds(320)
             guard let self, !Task.isCancelled else { return }
 
             while !Task.isCancelled,
@@ -356,9 +356,7 @@ extension MenuControllerInputRouter {
                     repeatAcceleration: acceleration
                 )
                 let interval = max(0.04, 0.10 / acceleration)
-                try? await Task.sleep(
-                    for: .milliseconds(Int((interval * 1_000).rounded()))
-                )
+                try? await IOS15Sleep.milliseconds(Int((interval * 1_000).rounded()))
             }
         }
     }

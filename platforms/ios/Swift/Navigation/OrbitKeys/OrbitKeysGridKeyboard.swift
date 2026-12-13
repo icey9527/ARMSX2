@@ -285,7 +285,7 @@ private struct OrbitKeysCellView: View {
                         }
 
                         Task { @MainActor in
-                            try? await Task.sleep(for: .milliseconds(160))
+                            try? await IOS15Sleep.milliseconds(160)
                             suppressKeyTap = false
                         }
                     }
@@ -479,13 +479,13 @@ private struct OrbitKeysSelectionDot: View {
         pulseTask?.cancel()
         isExpanded = false
         pulseTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(16))
+            try? await IOS15Sleep.milliseconds(16)
             guard !Task.isCancelled else { return }
             withAnimation(.springCompat(duration: 0.16, bounce: 0.28)) {
                 isExpanded = true
             }
 
-            try? await Task.sleep(for: .milliseconds(150))
+            try? await IOS15Sleep.milliseconds(150)
             guard !Task.isCancelled else { return }
             withAnimation(.springCompat(duration: 0.22, bounce: 0.2)) {
                 isExpanded = false

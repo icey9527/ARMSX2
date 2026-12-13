@@ -118,7 +118,7 @@ enum VirtualPadSkin: Int, CaseIterable, Identifiable {
     }
 
     static func legacyCustomSkinDirectory(create: Bool = false) -> URL? {
-        let directory = URL.documentsDirectory.appendingPathComponent("ControllerSkins/Custom", isDirectory: true)
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("ControllerSkins/Custom", isDirectory: true)
         if create {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         }

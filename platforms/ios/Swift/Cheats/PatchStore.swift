@@ -649,7 +649,7 @@ final class PatchStore: ObservableObject {
     private static let sidecarFilename = "CheatsMetadata.json"
 
     private var sidecarURL: URL {
-        let base = URL.applicationSupportDirectory
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let directory = base.appendingPathComponent("ARMSX2", isDirectory: true)
         try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory.appendingPathComponent(Self.sidecarFilename)

@@ -106,9 +106,7 @@ struct GameCoverThemeGlowModifier: ViewModifier {
                     withAnimation(.easeInOut(duration: duration)) {
                         phase = .random()
                     }
-                    try? await Task.sleep(
-                        for: .milliseconds(Int(duration * 1_000))
-                    )
+                    try? await IOS15Sleep.milliseconds(Int(duration * 1_000))
                 }
             }
     }

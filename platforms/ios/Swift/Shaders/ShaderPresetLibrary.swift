@@ -89,7 +89,7 @@ enum ShaderPresetLibrary {
     }
 
     static var userRoot: URL? {
-        URL.documentsDirectory.appendingPathComponent(rootFolderName, isDirectory: true)
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(rootFolderName, isDirectory: true)
     }
 
     // Inside the scanned root, so saved presets list like any other.

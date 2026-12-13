@@ -386,9 +386,7 @@ struct ControllerNavigationAnimatedOrbField: View {
     private func scheduleTransitionCompletion(after duration: TimeInterval) {
         transitionCompletionTask?.cancel()
         transitionCompletionTask = Task { @MainActor in
-            try? await Task.sleep(
-                for: .milliseconds(Int((duration * 1_000).rounded()))
-            )
+            try? await IOS15Sleep.milliseconds(Int((duration * 1_000).rounded()))
             guard !Task.isCancelled else { return }
             completeTransition(at: Date.timeIntervalSinceReferenceDate)
         }
@@ -713,7 +711,7 @@ struct ControllerNavigationAnimatedOrbField: View {
         commandPaletteTask?.cancel()
         commandPalette = palette
         commandPaletteTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(holdMilliseconds))
+            try? await IOS15Sleep.milliseconds(holdMilliseconds)
             guard !Task.isCancelled else { return }
             commandPalette = nil
             commandPaletteTask = nil

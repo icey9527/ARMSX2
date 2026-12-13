@@ -122,7 +122,7 @@ final class FileImportHandler: ObservableObject {
             return []
         }
 
-        let docsPath = URL.documentsDirectory.path
+        let docsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].path
         let destinationDirectory = (docsPath as NSString).appendingPathComponent(directoryName)
         var existingFileNames: [String] = []
         var seenFileNames = Set<String>()
@@ -179,7 +179,7 @@ final class FileImportHandler: ObservableObject {
             return importPNACHFile(url, asCheat: true)
         }
 
-        let docsPath = URL.documentsDirectory.path
+        let docsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].path
 
         // Determine destination
         let destDir: String

@@ -710,7 +710,7 @@ struct PerGameSettingsPanel: View {
             saveFeedbackVisible = true
         }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.4))
+            try? await IOS15Sleep.seconds(1.4)
             withAnimation(.easeOut(duration: 0.24)) {
                 saveFeedbackVisible = false
             }

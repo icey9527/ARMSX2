@@ -756,7 +756,7 @@ struct BIOSListView: View {
     private func scheduleBIOSRefresh(after delay: Duration) {
         BIOSRefreshTask?.cancel()
         BIOSRefreshTask = Task { @MainActor in
-            try? await Task.sleep(for: delay)
+            try? await IOS15Sleep.duration(delay)
             guard !Task.isCancelled, menuTabIsActive else {
                 library.markNeedsRefresh()
                 return

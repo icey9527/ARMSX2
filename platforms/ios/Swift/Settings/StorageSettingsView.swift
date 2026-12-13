@@ -34,7 +34,7 @@ private struct StoragePaths: Sendable {
     @MainActor
     static func current() -> StoragePaths {
         let fileManager = FileManager.default
-        let documentsURL = URL.documentsDirectory
+        let documentsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let systemCachesURL = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
         return StoragePaths(
             emulatorCacheURL: documentsURL.appendingPathComponent("cache", isDirectory: true),

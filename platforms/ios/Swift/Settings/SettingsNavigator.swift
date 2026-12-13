@@ -19,7 +19,7 @@ final class SettingsNavigator: ObservableObject {
         target = row
         clearTask?.cancel()
         clearTask = Task {
-            try? await Task.sleep(for: .seconds(2))
+            try? await IOS15Sleep.seconds(2)
             guard !Task.isCancelled else { return }
             target = nil
         }

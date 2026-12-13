@@ -249,7 +249,7 @@ struct MenuTabView: View {
             scheduleControllerContentEntry(for: tab)
         }
         menuLargeTitleMorphResetTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(280))
+            try? await IOS15Sleep.milliseconds(280)
             guard !Task.isCancelled else { return }
             menuLargeTitleMorphActive = false
             menuLargeTitleMorphResetTask = nil

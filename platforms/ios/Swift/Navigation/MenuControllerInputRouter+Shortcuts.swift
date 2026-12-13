@@ -42,7 +42,7 @@ extension MenuControllerInputRouter {
         themePresetRepeatTasks[profileID]?[button]?.cancel()
         let task = Task { @MainActor [weak self] in
             do {
-                try await Task.sleep(for: .milliseconds(420))
+                try await IOS15Sleep.milliseconds(420)
             } catch {
                 return
             }
@@ -53,9 +53,7 @@ extension MenuControllerInputRouter {
                       self.canChangeMainMenuTheme else { return }
                 guard self.publishThemePresetRequest(step: step) else { return }
                 do {
-                    try await Task.sleep(
-                        for: .milliseconds(repeatInterval)
-                    )
+                    try await IOS15Sleep.milliseconds(repeatInterval)
                 } catch {
                     return
                 }
@@ -176,7 +174,7 @@ extension MenuControllerInputRouter {
     ) {
         cancelEmulationMacroRepeat(action, profileID: profileID)
         let task = Task { @MainActor [weak self, weak gamepad] in
-            try? await Task.sleep(for: .milliseconds(320))
+            try? await IOS15Sleep.milliseconds(320)
             guard let self, let gamepad, !Task.isCancelled else { return }
             while !Task.isCancelled,
                   !self.isMenuActive,
@@ -185,7 +183,7 @@ extension MenuControllerInputRouter {
                     .isPressed(on: gamepad),
                   self.emulationMacroLatches[profileID]?.contains(action) == true {
                 self.publishControllerMacro(action)
-                try? await Task.sleep(for: .milliseconds(100))
+                try? await IOS15Sleep.milliseconds(100)
             }
         }
         emulationMacroRepeatTasks[profileID, default: [:]][action] = task
