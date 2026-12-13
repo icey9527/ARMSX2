@@ -33,11 +33,11 @@ struct GameplayOverlayHost: View {
             .allowsHitTesting(false)
             .sheet(isPresented: overlay.childPresentedBinding(.speed)) {
                 SpeedControlPanel(settings: settings)
-                    .presentationDetents([.medium, .large])
+                    .ios15PresentationDetents([.medium, .large])
             }
             .sheet(isPresented: overlay.childPresentedBinding(.retroAchievements)) {
                 RetroAchievementsGamePanel(settings: settings)
-                    .presentationDetents([.medium, .large])
+                    .ios15PresentationDetents([.medium, .large])
             }
             .sheet(isPresented: overlay.childPresentedBinding(.cheats)) {
                 CheatsPatchesManagerView(
@@ -47,11 +47,11 @@ struct GameplayOverlayHost: View {
                     controllerInput: controllerInput,
                     session: overlay.cheatsSession
                 )
-                .presentationDetents([.medium, .large])
+                .ios15PresentationDetents([.medium, .large])
             }
             .sheet(item: overlay.reportRequestBinding) {
                 ReportSheet(request: $0)
-                    .presentationDetents([.medium, .large])
+                    .ios15PresentationDetents([.medium, .large])
             }
             .overlay {
                 runtimeQuickMenuOverlay

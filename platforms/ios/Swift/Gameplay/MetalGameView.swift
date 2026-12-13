@@ -59,6 +59,6 @@ struct ExternalGameDisplayView: View {
             }
         }
         .ignoresSafeArea()
-        .persistentSystemOverlays(.hidden)
+        .ios15PersistentSystemOverlays(.hidden)
     }
 }

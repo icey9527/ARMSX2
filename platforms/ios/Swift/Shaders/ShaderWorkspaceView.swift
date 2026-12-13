@@ -195,7 +195,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
                 settings.appearance.controllerTextAppearance.contentColor ?? .white
             )
             .tint(settings.appearance.controllerNavigationAccentColor)
-            .scrollContentBackground(.hidden)
+            .ios15ScrollContentBackground(.hidden)
             .background {
                 ControllerRightStickScrollTarget(
                     controllerInput: controllerInput,
@@ -410,7 +410,7 @@ struct ShaderWorkspaceView: View, ShaderWorkspaceTargetIDs {
                 }
             }
         }
-        .scrollContentBackground(.hidden)
+        .ios15ScrollContentBackground(.hidden)
         .background {
             ControllerRightStickScrollTarget(
                 controllerInput: controllerInput,

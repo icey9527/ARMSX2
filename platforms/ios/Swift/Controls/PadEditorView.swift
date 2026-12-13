@@ -172,7 +172,7 @@ struct PadEditorView: View {
         .navigationBarHidden(true)
         .statusBarHidden()
         .statusColumnDisabled()
-        .persistentSystemOverlays(.hidden)
+        .ios15PersistentSystemOverlays(.hidden)
         // SwiftUI has no item-only alert that holds a text field, so the request drives isPresented.
         .alert(
             nameRequest?.title ?? "",

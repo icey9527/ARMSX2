@@ -78,7 +78,7 @@ private struct ShaderPackInstallOptionsView: View {
                 declaredTargetOrder: targetOrder
             )
         }
-        .presentationDetents([.medium])
+        .ios15PresentationDetents([.medium])
     }
 
     private func installButton(
@@ -225,7 +225,7 @@ struct ShaderChainSection: View {
                         controllerInput: controllerInput
                     )
                 }
-                .presentationDetents([.large])
+                .ios15PresentationDetents([.large])
             }
 
             Button {

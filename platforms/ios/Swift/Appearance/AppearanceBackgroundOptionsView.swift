@@ -28,7 +28,7 @@ struct AppearanceBackgroundOptionsView: View {
                 dynamicBackground: dynamicPreferences.dynamicBackground,
                 onSaveAppearance: saveDynamicAppearance
             )
-            .presentationDetents([.large])
+            .ios15PresentationDetents([.large])
         }
         .onAppear {
             dynamicPreferences = settings.appearance.dynamicAppearancePreferences

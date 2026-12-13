@@ -110,10 +110,10 @@ struct GameLibraryListLayout: View {
             }
             .environment(\.defaultMinListRowHeight, 0)
             .contentMarginsCompat(.top, 0, for: .scrollContent)
-            .scrollIndicators(.hidden)
+            .ios15ScrollIndicators(.hidden)
             .modifier(GameLibraryListTopEdgeEffectModifier())
-            .scrollContentBackground(.hidden)
-            .scrollDisabled(false)
+            .ios15ScrollContentBackground(.hidden)
+            .ios15ScrollDisabled(false)
             .scrollBounceBehaviorCompat(.always)
             .trackGameLibraryScrollPhase(library.gameLibraryActivity)
             .transaction { transaction in
@@ -285,8 +285,8 @@ struct GameLibraryGridLayout: View {
                 .padding(.top, showsPageOwnedLargeTitle ? 0 : 12)
             }
             .contentMarginsCompat(.top, 0, for: .scrollContent)
-            .scrollIndicators(.hidden)
-            .scrollDisabled(false)
+            .ios15ScrollIndicators(.hidden)
+            .ios15ScrollDisabled(false)
             .scrollBounceBehaviorCompat(.always)
             .trackGameLibraryScrollPhase(library.gameLibraryActivity)
             .transaction { transaction in
@@ -434,8 +434,8 @@ struct GameLibraryEmptyLayout: View {
             }
         }
         .contentMarginsCompat(.top, 0, for: .scrollContent)
-        .scrollIndicators(.hidden)
-        .scrollDisabled(false)
+        .ios15ScrollIndicators(.hidden)
+        .ios15ScrollDisabled(false)
         .scrollBounceBehaviorCompat(.always)
         .background(
             Group {

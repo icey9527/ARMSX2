@@ -15,11 +15,11 @@ struct PerGameTab<Content: View>: View {
             content()
         }
         .perGameRightStickScroll()
-        .scrollContentBackground(.hidden)
+        .ios15ScrollContentBackground(.hidden)
         .background(Color.clear)
         .navigationTitle(SettingsStore.shared.localized(page.titleKey))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .ios15ToolbarBackground(.hidden, for: .navigationBar)
     }
 }
 

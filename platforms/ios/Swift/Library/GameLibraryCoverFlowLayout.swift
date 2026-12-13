@@ -141,8 +141,8 @@ struct GameLibraryCoverFlowLayout: View {
                         }
                     }
                 }
-                .scrollIndicators(.hidden)
-                .scrollDisabled(false)
+                .ios15ScrollIndicators(.hidden)
+                .ios15ScrollDisabled(false)
                 .scrollBounceBehaviorCompat(.always, axes: .horizontal)
                 .trackGameLibraryScrollPhase(library.gameLibraryActivity)
                 .transaction { transaction in

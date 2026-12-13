@@ -30,7 +30,7 @@ struct SettingsForm<Content: View>: View {
         ScrollViewReader { proxy in
             Form(content: content)
                 .listRowSpacing(usesPanelRows ? nil : SettingsCardBackground.rowSpacing)
-                .scrollContentBackground(.hidden)
+                .ios15ScrollContentBackground(.hidden)
                 .task(id: navigator.target) {
                     guard let target = navigator.target else { return }
                     proxy.scrollTo(
@@ -207,10 +207,10 @@ extension View {
 
     /// Keeps a page transparent above RootView's moving background.
     func settingsPageSurface() -> some View {
-        scrollContentBackground(.hidden)
+        ios15ScrollContentBackground(.hidden)
             .background(Color.clear)
             .clearNavigationContainerBackground()
-            .toolbarBackground(.hidden, for: .navigationBar)
+            .ios15ToolbarBackground(.hidden, for: .navigationBar)
     }
 }
 

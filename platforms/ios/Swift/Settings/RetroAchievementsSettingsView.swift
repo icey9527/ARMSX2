@@ -500,6 +500,6 @@ private struct RetroAchievementsLoginSheet: View {
             .appStatusBarHidden()
         }
         .interactiveDismissDisabled(loggingIn)
-        .presentationDetents([.medium])
+        .ios15PresentationDetents([.medium])
     }
 }

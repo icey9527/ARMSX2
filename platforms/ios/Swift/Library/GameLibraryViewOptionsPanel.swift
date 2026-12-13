@@ -349,7 +349,7 @@ struct GameLibraryViewOptionsPanel: View {
                     }
                     .padding(.vertical, 2)
                 }
-                .scrollIndicators(.visible)
+                .ios15ScrollIndicators(.visible)
 
                 actionBar
             }

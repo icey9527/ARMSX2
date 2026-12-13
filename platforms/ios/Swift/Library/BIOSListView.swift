@@ -222,7 +222,7 @@ struct BIOSListView: View {
                     .environment(\.defaultMinListRowHeight, 0)
                     .contentMarginsCompat(.top, 0, for: .scrollContent)
                     .contentMarginsCompat(.bottom, 0, for: .scrollContent)
-                    .scrollContentBackground(backgroundActive ? .hidden : .automatic)
+                    .ios15ScrollContentBackground(backgroundActive ? .hidden : .automatic)
                     .scrollBounceBehaviorCompat(.always)
 #if targetEnvironment(macCatalyst)
                     .listStyle(.inset)

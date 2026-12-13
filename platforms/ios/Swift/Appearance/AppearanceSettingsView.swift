@@ -107,7 +107,7 @@ struct AppearanceSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showsGallery) {
             ThemeGalleryView(controllerInput: controllerInput)
-                .presentationDetents([.large])
+                .ios15PresentationDetents([.large])
         }
         .appearanceCustomColourSheet($presentedControllerColour)
         .onAppear {

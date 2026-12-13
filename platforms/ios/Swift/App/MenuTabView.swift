@@ -393,7 +393,7 @@ struct MenuTabView: View {
                                         : (selectedTab == 1 ? "BIOS" : "Games")
                                 )
                             )
-                            .toolbarBackground(
+                            .ios15ToolbarBackground(
                                 (selectedTab == 0
                                     ? settings.hasCustomBackground
                                     : biosBackgroundActive) ? .hidden : .automatic,

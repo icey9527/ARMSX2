@@ -30,7 +30,7 @@ private struct AppearanceCustomColourSheet: ViewModifier, AppearanceSettingsEdit
                     removeControllerCustomColour(for: target)
                 }
             )
-            .presentationDetents([.medium])
+            .ios15PresentationDetents([.medium])
         }
     }
 

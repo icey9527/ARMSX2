@@ -153,7 +153,7 @@ struct SettingsRootView: View {
         .listSectionSpacingCompat(16)
         .listRowSpacing(SettingsCardBackground.rowSpacing)
         .contentMarginsCompat(.bottom, 0, for: .scrollContent)
-        .scrollDisabled(false)
+        .ios15ScrollDisabled(false)
         .scrollBounceBehaviorCompat(.always)
         .scrollDismissesKeyboard(.immediately)
         .onChangeCompat(of: searchQuery) { _, query in
@@ -161,7 +161,7 @@ struct SettingsRootView: View {
         }
         .environment(\.openSettingsPane, openPane)
         .controllerNavigation(covered: !navigationPath.isEmpty)
-        .scrollContentBackground(backgroundActive ? .hidden : .automatic)
+        .ios15ScrollContentBackground(backgroundActive ? .hidden : .automatic)
         .background {
             settingsRightStickScrollTarget(
                 id: "settings.root-scroll",
@@ -209,7 +209,7 @@ struct SettingsRootView: View {
                 }
             }
         }
-        .toolbarBackground(
+        .ios15ToolbarBackground(
             backgroundActive ? .hidden : .automatic,
             for: .navigationBar
         )

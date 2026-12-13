@@ -278,7 +278,7 @@ private struct OptionalMenuNavigationChromeModifier: ViewModifier {
         } else {
             content
                 .navigationTitle(title)
-                .toolbarBackground(
+                .ios15ToolbarBackground(
                     backgroundHidden ? .hidden : .automatic,
                     for: .navigationBar
                 )

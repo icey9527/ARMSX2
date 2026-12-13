@@ -28,7 +28,7 @@ struct TexturesTab: View {
             .disabled(!draft.hasGameSettingsIdentity)
         }
         .perGameRightStickScroll()
-        .scrollContentBackground(.hidden)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .ios15ScrollContentBackground(.hidden)
+        .ios15ToolbarBackground(.hidden, for: .navigationBar)
     }
 }

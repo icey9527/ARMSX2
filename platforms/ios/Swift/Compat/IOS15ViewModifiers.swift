@@ -1,0 +1,144 @@
+import SwiftUI
+
+// Compatibility modifiers for iOS 15.2+
+
+enum IOS15ScrollIndicatorVisibility {
+    case hidden
+    case visible
+}
+
+enum IOS15PresentationSize {
+    case medium
+    case large
+}
+
+extension View {
+
+    @ViewBuilder
+    func ios15ScrollIndicators(
+        _ visibility: IOS15ScrollIndicatorVisibility
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            switch visibility {
+            case .hidden:
+                self.scrollIndicators(.hidden)
+            case .visible:
+                self.scrollIndicators(.visible)
+            }
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func ios15ScrollDisabled(_ disabled: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollDisabled(disabled)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func ios15PresentationDetents(
+        _ sizes: [IOS15PresentationSize]
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            let detents: Set<PresentationDetent> = Set(
+                sizes.map { size in
+                    switch size {
+                    case .medium:
+                        return .medium
+                    case .large:
+                        return .large
+                    }
+                }
+            )
+
+            self.presentationDetents(detents)
+        } else {
+            self
+        }
+    }
+}
+
+// MARK: - iOS 15 toolbar and system overlays
+
+enum IOS15BarVisibility {
+    case hidden
+    case automatic
+}
+
+enum IOS15ToolbarPlacement {
+    case navigationBar
+}
+
+extension View {
+
+    @ViewBuilder
+    func ios15ToolbarBackground(
+        _ visibility: IOS15BarVisibility,
+        for placement: IOS15ToolbarPlacement
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            switch visibility {
+            case .hidden:
+                self.toolbarBackground(
+                    .hidden,
+                    for: .navigationBar
+                )
+            case .automatic:
+                self.toolbarBackground(
+                    .automatic,
+                    for: .navigationBar
+                )
+            }
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func ios15PersistentSystemOverlays(
+        _ visibility: IOS15BarVisibility
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            switch visibility {
+            case .hidden:
+                self.persistentSystemOverlays(.hidden)
+            case .automatic:
+                self.persistentSystemOverlays(.automatic)
+            }
+        } else {
+            self
+        }
+    }
+}
+
+// MARK: - iOS 15 scroll content background
+
+enum IOS15ScrollBackgroundVisibility {
+    case hidden
+    case automatic
+}
+
+extension View {
+
+    @ViewBuilder
+    func ios15ScrollContentBackground(
+        _ visibility: IOS15ScrollBackgroundVisibility
+    ) -> some View {
+
+        if #available(iOS 16.0, *) {
+            switch visibility {
+            case .hidden:
+                self.scrollContentBackground(.hidden)
+
+            case .automatic:
+                self.scrollContentBackground(.automatic)
+            }
+        } else {
+            self
+        }
+    }
+}

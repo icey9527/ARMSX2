@@ -260,7 +260,7 @@ struct ControllerGameContextMenu: View {
                 }
             }
             .frame(maxHeight: maxHeight)
-            .scrollIndicators(.visible)
+            .ios15ScrollIndicators(.visible)
             .onChangeCompat(of: selectedAction) { _, action in
                 guard let action else { return }
                 withAnimation(.snappyCompat(duration: 0.22)) {

@@ -157,7 +157,7 @@ struct GameInfoPanel: View {
                         .textSelection(.enabled)
                 }
             }
-            .scrollContentBackground(.hidden)
+            .ios15ScrollContentBackground(.hidden)
             .navigationTitle(settings.localized("Game Info"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -216,7 +216,7 @@ struct DiscLinkPicker: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
+            .ios15ScrollContentBackground(.hidden)
             .navigationTitle(settings.localized("Disc Path"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

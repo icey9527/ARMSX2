@@ -39,7 +39,7 @@ struct PerGameShaderSection: View {
                         controllerInput: controllerInput
                     )
                 }
-                .presentationDetents([.large])
+                .ios15PresentationDetents([.large])
             }
 
             if chain == 1 {

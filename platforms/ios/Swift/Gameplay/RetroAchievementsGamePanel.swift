@@ -72,7 +72,7 @@ struct RetroAchievementsGamePanel: View {
                 }
             }
             // Hosted beside the fold, the panel's glass shows through as it does in Cheats.
-            .scrollContentBackground(onClose == nil ? .automatic : .hidden)
+            .ios15ScrollContentBackground(onClose == nil ? .automatic : .hidden)
             .navigationTitle(settings.localized("RetroAchievements"))
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

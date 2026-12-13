@@ -109,14 +109,14 @@ struct EmulationOnlyGameView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Game display"))
                 .accessibilityAddTraits(.isImage)
-                .persistentSystemOverlays(
+                .ios15PersistentSystemOverlays(
                     settings.appearance.hideGameplayStatusBar ? .hidden : .automatic
                 )
                 .onAppear(perform: preparePresentation)
                 .onDisappear(perform: releasePresentation)
         } else {
             retainedGameplayView
-                .persistentSystemOverlays(
+                .ios15PersistentSystemOverlays(
                     settings.appearance.hideGameplayStatusBar ? .hidden : .automatic
                 )
                 .onAppear(perform: preparePresentation)

@@ -107,7 +107,7 @@ struct PerGameCategoryList: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .allowsHitTesting(false)
         }
-        .scrollContentBackground(.hidden)
+        .ios15ScrollContentBackground(.hidden)
     }
 }
 

@@ -76,7 +76,7 @@ struct CheatsPatchesManagerView: View {
                     gameSection
                     sections
                 }
-                .scrollContentBackground(.hidden)
+                .ios15ScrollContentBackground(.hidden)
                 .background(Color.clear)
                 .cheatsScrollMemory(session, instance: instance)
                 .onChangeCompat(of: controllerTarget) { _, target in

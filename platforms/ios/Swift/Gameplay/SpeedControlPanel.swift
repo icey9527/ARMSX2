@@ -62,7 +62,7 @@ struct SpeedControlPanel: View {
                     }
                 }
             }
-            .scrollContentBackground(onClose == nil ? .automatic : .hidden)
+            .ios15ScrollContentBackground(onClose == nil ? .automatic : .hidden)
             .navigationTitle(settings.localized("Speed / Fast Forward"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
