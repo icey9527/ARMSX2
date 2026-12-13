@@ -31,9 +31,15 @@ struct PadPiecePanel: View {
 
     var body: some View {
         PadEditorHeightCap(cap: maxHeight) {
-            ViewThatFits(in: .vertical) {
-                stack
-                ScrollView { stack }
+            Group {
+                if #available(iOS 16.0, *) {
+                    ViewThatFits(in: .vertical) {
+                        stack
+                        ScrollView { stack }
+                    }
+                } else {
+                    ScrollView { stack }
+                }
             }
         }
         .buttonStyle(.plain)
@@ -71,7 +77,9 @@ struct PadPiecePanel: View {
             .padding(.leading, 4)
             // Two stepper columns, or at the larger text sizes one, with the tiles under it in a row or a column.
             // The tiles stay out of the one-column grid: a ViewThatFits in a grid cell is measured short.
-            ViewThatFits(in: .horizontal) {
+            Group {
+    if #available(iOS 16.0, *) {
+        ViewThatFits(in: .horizontal) {
                 grid(p, hidden: hidden, wide: true)
                 VStack(alignment: .leading, spacing: 4) {
                     grid(p, hidden: hidden, wide: false)
@@ -81,6 +89,13 @@ struct PadPiecePanel: View {
                     }
                 }
             }
+    } else {
+        VStack(alignment: .leading, spacing: 4) {
+    gridIOS15(p, hidden: hidden)
+    tilesIOS15(hidden: hidden)
+}
+    }
+}
             if let first = others.first {
                 note(others.count == 1
                     ? String(format: settings.localized("Its touch area overlaps %@."), padPieceName(first))
@@ -98,6 +113,128 @@ struct PadPiecePanel: View {
         .padding(12)
     }
 
+
+    // MARK: - Shared pad actions
+
+    @ViewBuilder
+    private func tileItems(hidden: Bool) -> some View {
+
+            if isStick(id) {
+                let floating = editor.effectiveFloating(id)
+                tile("Floating", spoken: "Floating stick", id == "lstick" ? "l.joystick" : "r.joystick", on: floating) {
+                    editor.setFloating(id, !floating)
+                }
+                .accessibilityValue(Text(settings.localized(floating ? "On" : "Off")))
+            }
+            if hidden {
+                tile("Show", spoken: "Show", "eye.slash", on: true) { editor.toggleHidden(id) }
+                    .accessibilityValue(Text(settings.localized("Off")))
+            } else {
+                tile("Hide", spoken: "Hide", "eye") { editor.toggleHidden(id) }
+            }
+            tile("Reset Piece", spoken: "Reset this piece", "arrow.counterclockwise") { editor.resetPiece(id) }
+                .disabled(editor.isDefault(id))
+            if PadLayoutStore.clusterMembers[id] != nil {
+                tile("Split", spoken: "Split into separate buttons", "square.split.2x2") { editor.split(id) }
+            } else if PadLayoutStore.groupID(for: id) != id {
+                tile("Join", spoken: "Join the buttons into one", "arrow.down.forward.and.arrow.up.backward") {
+                    editor.join(PadLayoutStore.groupID(for: id))
+                }
+            }
+
+    }
+
+    // MARK: - iOS 15 layout
+
+    private func tilesIOS15(hidden: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            tileItems(hidden: hidden)
+        }
+    }
+
+    @ViewBuilder
+    private func gridIOS15(
+        _ p: PadGroupPosition,
+        hidden: Bool
+    ) -> some View {
+
+        VStack(alignment: .leading, spacing: 4) {
+
+            if isStick(id) {
+
+                sizeStepper(
+                    "Size",
+                    spoken: "Size",
+                    p.scaleX,
+                    .visible,
+                    .x
+                )
+
+                opacityStepper(p.opacity)
+
+                if editor.usesZone(id) {
+                    let zone = editor.zone(of: id)
+
+                    caption("Zone")
+
+                    zoneStepper(
+                        "Width",
+                        spoken: "Zone width",
+                        zone.width,
+                        .x
+                    )
+
+                    zoneStepper(
+                        "Height",
+                        spoken: "Zone height",
+                        zone.height,
+                        .y
+                    )
+                }
+
+            } else {
+
+                caption("Size")
+
+                sizeStepper(
+                    "Width",
+                    spoken: "Size width",
+                    p.scaleX,
+                    .visible,
+                    .x
+                )
+
+                sizeStepper(
+                    "Height",
+                    spoken: "Size height",
+                    p.scaleY,
+                    .visible,
+                    .y
+                )
+
+                caption("Touch Area")
+
+                sizeStepper(
+                    "Width",
+                    spoken: "Touch area width",
+                    p.hitScaleX,
+                    .hit,
+                    .x
+                )
+
+                sizeStepper(
+                    "Height",
+                    spoken: "Touch area height",
+                    p.hitScaleY,
+                    .hit,
+                    .y
+                )
+
+                opacityStepper(p.opacity)
+            }
+        }
+    }
+    @available(iOS 16.0, *)
     private func grid(_ p: PadGroupPosition, hidden: Bool, wide: Bool) -> some View {
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 4) {
             // A stick touches over the circle it draws from one scale, so it has one Size and no Touch Area.
@@ -129,6 +266,7 @@ struct PadPiecePanel: View {
         }
     }
 
+    @available(iOS 16.0, *)
     @ViewBuilder private func pair(_ wide: Bool, _ a: some View, _ b: some View) -> some View {
         if wide {
             GridRow { a; b }
@@ -215,31 +353,11 @@ struct PadPiecePanel: View {
         .disabled(!enabled)
     }
 
+    @available(iOS 16.0, *)
     private func tiles(hidden: Bool, _ layout: AnyLayout = AnyLayout(HStackLayout(spacing: 4))) -> some View {
         layout {
-            if isStick(id) {
-                let floating = editor.effectiveFloating(id)
-                tile("Floating", spoken: "Floating stick", id == "lstick" ? "l.joystick" : "r.joystick", on: floating) {
-                    editor.setFloating(id, !floating)
-                }
-                .accessibilityValue(Text(settings.localized(floating ? "On" : "Off")))
-            }
-            if hidden {
-                tile("Show", spoken: "Show", "eye.slash", on: true) { editor.toggleHidden(id) }
-                    .accessibilityValue(Text(settings.localized("Off")))
-            } else {
-                tile("Hide", spoken: "Hide", "eye") { editor.toggleHidden(id) }
-            }
-            tile("Reset Piece", spoken: "Reset this piece", "arrow.counterclockwise") { editor.resetPiece(id) }
-                .disabled(editor.isDefault(id))
-            if PadLayoutStore.clusterMembers[id] != nil {
-                tile("Split", spoken: "Split into separate buttons", "square.split.2x2") { editor.split(id) }
-            } else if PadLayoutStore.groupID(for: id) != id {
-                tile("Join", spoken: "Join the buttons into one", "arrow.down.forward.and.arrow.up.backward") {
-                    editor.join(PadLayoutStore.groupID(for: id))
-                }
-            }
-        }
+    tileItems(hidden: hidden)
+}
     }
 
     /// An icon over a short word; `on` gives the accent look of a lit toggle.

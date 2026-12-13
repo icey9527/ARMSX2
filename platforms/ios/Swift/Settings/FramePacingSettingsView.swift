@@ -77,7 +77,7 @@ struct FramePacingSettingsView: View {
     private func rowID(_ preset: FramePacingPreset) -> String { "settings.frame-pacing.preset.\(preset.label)" }
 
     private func baseRate(_ title: String, _ rate: Float) -> some View {
-        LabeledContent(settings.localized(title), value: String(format: "%.2f FPS", rate))
+        IOS15LabeledContent(settings.localized(title), value: String(format: "%.2f FPS", rate))
     }
 
     private func presetRow(_ preset: FramePacingPreset) -> some View {

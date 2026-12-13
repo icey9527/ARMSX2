@@ -49,10 +49,10 @@ struct TexturePackPage: View {
 
             SettingsGroup {
                 if let type = pack.type {
-                    LabeledContent(settings.localized("Texture Type"), value: typeName(type))
+                    IOS15LabeledContent(settings.localized("Texture Type"), value: typeName(type))
                 }
                 if let status = pack.completeness {
-                    LabeledContent {
+                    IOS15LabeledContent {
                         HStack(spacing: 6) {
                             Circle().fill(statusColour(status)).frame(width: 8, height: 8)
                             Text(statusName(status))
@@ -61,7 +61,7 @@ struct TexturePackPage: View {
                         Text(settings.localized("Status"))
                     }
                 }
-                LabeledContent(settings.localized("Size"), value: sizeLine)
+                IOS15LabeledContent(settings.localized("Size"), value: sizeLine)
             }
 
             Section {

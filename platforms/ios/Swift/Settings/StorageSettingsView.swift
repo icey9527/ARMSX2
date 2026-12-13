@@ -295,11 +295,11 @@ struct StorageSettingsView: View {
         ZStack {
             SettingsForm(order: controllerTargetOrder) {
                 SettingsGroup("Usage") {
-                    LabeledContent(settings.localized("App Cache"), value: formatBytes(report.appCacheBytes))
-                    LabeledContent(settings.localized("Texture Dumps"), value: formatBytes(report.textureDumpBytes))
-                    LabeledContent(settings.localized("Diagnostic Logs"), value: formatBytes(report.diagnosticLogBytes))
-                    LabeledContent(settings.localized("State Safety Backups"), value: formatBytes(report.stateSafetyBackupBytes))
-                    LabeledContent(settings.localized("Generated Total"), value: formatBytes(report.totalGeneratedBytes))
+                    IOS15LabeledContent(settings.localized("App Cache"), value: formatBytes(report.appCacheBytes))
+                    IOS15LabeledContent(settings.localized("Texture Dumps"), value: formatBytes(report.textureDumpBytes))
+                    IOS15LabeledContent(settings.localized("Diagnostic Logs"), value: formatBytes(report.diagnosticLogBytes))
+                    IOS15LabeledContent(settings.localized("State Safety Backups"), value: formatBytes(report.stateSafetyBackupBytes))
+                    IOS15LabeledContent(settings.localized("Generated Total"), value: formatBytes(report.totalGeneratedBytes))
 
                     SettingsButton("Refresh Storage Usage", id: "settings.storage.refresh", icon: "arrow.clockwise") {
                         Task { @MainActor in await refreshReport() }

@@ -97,7 +97,7 @@ struct MenuSoundsSettingsView: View {
             .disabled(audioPack.isWorking)
 
             if let installedPackName = audioPack.installedPackName {
-                LabeledContent(settings.localized("Installed")) {
+                IOS15LabeledContent(settings.localized("Installed")) {
                     Text(installedPackName)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)

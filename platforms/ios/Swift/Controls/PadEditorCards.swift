@@ -48,9 +48,15 @@ struct PadEditorDropCard<Content: View>: View {
 
     var body: some View {
         PadEditorHeightCap(cap: maxHeight) {
-            ViewThatFits(in: .vertical) {
-                stack
-                ScrollView { stack }
+            Group {
+                if #available(iOS 16.0, *) {
+                    ViewThatFits(in: .vertical) {
+                        stack
+                        ScrollView { stack }
+                    }
+                } else {
+                    ScrollView { stack }
+                }
             }
         }
         .modifier(PadEditorSurface())
@@ -79,11 +85,20 @@ struct PadEditorControllerHint: View {
 
     var body: some View {
         let half = (parts.count + 1) / 2
-        ViewThatFits(in: .horizontal) {
-            ControllerHintLine(parts: parts)
-            VStack(spacing: 4) {
-                ControllerHintLine(parts: Array(parts.prefix(half)))
-                ControllerHintLine(parts: Array(parts.dropFirst(half)))
+        Group {
+            if #available(iOS 16.0, *) {
+                ViewThatFits(in: .horizontal) {
+                    ControllerHintLine(parts: parts)
+                    VStack(spacing: 4) {
+                        ControllerHintLine(parts: Array(parts.prefix(half)))
+                        ControllerHintLine(parts: Array(parts.dropFirst(half)))
+                    }
+                }
+            } else {
+                VStack(spacing: 4) {
+                    ControllerHintLine(parts: Array(parts.prefix(half)))
+                    ControllerHintLine(parts: Array(parts.dropFirst(half)))
+                }
             }
         }
         .font(.subheadline)
@@ -392,6 +407,8 @@ struct PadEditorBar: View {
     @Environment(\.uiAccentColour) private var accent
 
     var body: some View {
+        Group {
+    if #available(iOS 16.0, *) {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 4) {
                 cancel
@@ -419,6 +436,28 @@ struct PadEditorBar: View {
             }
             .frame(maxWidth: 420)
         }
+    } else {
+        VStack(spacing: 4) {
+    heading.frame(maxWidth: .infinity).frame(height: 44)
+
+    Rectangle()
+        .fill(OverlayTheme.separator)
+        .frame(height: 0.5)
+
+    HStack(spacing: 4) {
+        undoRedo
+        more
+    }
+
+    HStack(spacing: 4) {
+        cancel
+        Spacer(minLength: 0)
+        done
+    }
+}
+.frame(maxWidth: 420)
+    }
+}
         .padding(4)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(OverlayFrostBackground().clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)))

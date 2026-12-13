@@ -53,7 +53,9 @@ struct PerGamePicker<Value: Hashable>: View {
                     .layoutPriority(1)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                 HStack(spacing: 4) {
-                    ViewThatFits(in: .horizontal) {
+                    Group {
+    if #available(iOS 16.0, *) {
+        ViewThatFits(in: .horizontal) {
                         if let allGames {
                             HStack(spacing: 8) {
                                 Text(allGames)
@@ -68,6 +70,13 @@ struct PerGamePicker<Value: Hashable>: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                     }
+    } else {
+        Text(value)
+    .foregroundStyle(accentColour)
+    .lineLimit(1)
+    .minimumScaleFactor(0.75)
+    }
+}
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.footnote)
                         .foregroundStyle(accentColour)

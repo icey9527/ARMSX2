@@ -131,21 +131,21 @@ struct GameInfoPanel: View {
                 }
 
                 Section(settings.localized("Disc")) {
-                    LabeledContent(settings.localized("Region")) {
+                    IOS15LabeledContent(settings.localized("Region")) {
                         Text(regionDisplay)
                     }
-                    LabeledContent(settings.localized("Serial")) {
+                    IOS15LabeledContent(settings.localized("Serial")) {
                         Text(metadataValue(.serial))
                             .textSelection(.enabled)
                     }
-                    LabeledContent(settings.localized("CRC")) {
+                    IOS15LabeledContent(settings.localized("CRC")) {
                         Text(metadataValue(.crc))
                             .textSelection(.enabled)
                     }
-                    LabeledContent(settings.localized("Format")) {
+                    IOS15LabeledContent(settings.localized("Format")) {
                         Text(game.name.pathExtensionLabel)
                     }
-                    LabeledContent(settings.localized("Size")) {
+                    IOS15LabeledContent(settings.localized("Size")) {
                         Text(game.sizeLabel)
                     }
                 }

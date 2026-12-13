@@ -106,7 +106,7 @@ struct ShaderCatalogBrowserView: View {
                             row(entry)
                         }
                     } label: {
-                        LabeledContent(group.id, value: "\(group.entries.count)")
+                        IOS15LabeledContent(group.id, value: "\(group.entries.count)")
                             .controllerAccessibilityActionTarget(
                                 label: group.id
                             ) {

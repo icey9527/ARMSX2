@@ -33,7 +33,7 @@ struct TexturePacksView<Options: View>: View {
         page {
             if serial == nil && !running.isEmpty {
                 card {
-                    LabeledContent(settings.localized("Now Running"), value: running)
+                    IOS15LabeledContent(settings.localized("Now Running"), value: running)
                 }
             }
 
