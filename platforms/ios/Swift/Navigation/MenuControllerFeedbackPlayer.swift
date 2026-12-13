@@ -177,19 +177,19 @@ final class MenuControllerFeedbackPlayer {
             notification().prepare()
         case .contextMenu:
             impact(.medium, intensity: 0.62)
-            scheduleDeviceImpact(.soft, intensity: 0.42, after: .milliseconds(58))
+            scheduleDeviceImpact(.soft, intensity: 0.42, after: 58)
         case .submenu:
             impact(.light, intensity: 0.46)
-            scheduleDeviceImpact(.rigid, intensity: 0.36, after: .milliseconds(48))
+            scheduleDeviceImpact(.rigid, intensity: 0.36, after: 48)
         case .destination:
             impact(.rigid, intensity: 0.66)
-            scheduleDeviceImpact(.soft, intensity: 0.48, after: .milliseconds(62))
+            scheduleDeviceImpact(.soft, intensity: 0.48, after: 62)
         case .previousTab:
             impact(.medium, intensity: 0.50)
-            scheduleDeviceImpact(.light, intensity: 0.30, after: .milliseconds(52))
+            scheduleDeviceImpact(.light, intensity: 0.30, after: 52)
         case .nextTab:
             impact(.light, intensity: 0.30)
-            scheduleDeviceImpact(.medium, intensity: 0.50, after: .milliseconds(52))
+            scheduleDeviceImpact(.medium, intensity: 0.50, after: 52)
         }
     }
 
@@ -343,10 +343,10 @@ final class MenuControllerFeedbackPlayer {
     private func scheduleDeviceImpact(
         _ style: DeviceImpactStyle,
         intensity: CGFloat,
-        after delay: Duration
+        after delay: Int
     ) {
         delayedDeviceFeedbackTask = Task { @MainActor [weak self] in
-            try? await IOS15Sleep.duration(delay)
+            try? await IOS15Sleep.milliseconds(delay)
             guard let self, !Task.isCancelled else { return }
             self.impact(style, intensity: intensity)
             self.delayedDeviceFeedbackTask = nil

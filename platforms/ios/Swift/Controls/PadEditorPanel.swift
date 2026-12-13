@@ -30,7 +30,7 @@ struct PadPiecePanel: View {
     @Environment(\.uiCriticalTextColour) private var critical
 
     var body: some View {
-        PadEditorHeightCap(cap: maxHeight) {
+        IOS15CompatibleHeightCap(cap: maxHeight) {
             Group {
                 if #available(iOS 16.0, *) {
                     ViewThatFits(in: .vertical) {

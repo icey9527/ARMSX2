@@ -7,13 +7,13 @@ extension SessionStore {
     // Its own file: finalize rewrites session.json at every launch and would lose a key.
     static let offeredMarkerName = "offered"
 
-    static func isOffered(_ id: String, documents: URL = .documentsDirectory) -> Bool {
+    static func isOffered(_ id: String, documents: URL = URL.ios15DocumentsDirectory) -> Bool {
         guard let folder = url(for: id, documents: documents) else { return false }
         return FileManager.default.fileExists(atPath: folder.appendingPathComponent(offeredMarkerName).path)
     }
 
     // The target and every older session, so only the newest bad launch ever asks.
-    static func markHandled(target: String, current: String?, documents: URL = .documentsDirectory) {
+    static func markHandled(target: String, current: String?, documents: URL = URL.ios15DocumentsDirectory) {
         for id in list(documents: documents) where id <= target && id != current && !isOffered(id, documents: documents) {
             guard let folder = url(for: id, documents: documents) else { continue }
             FileManager.default.createFile(atPath: folder.appendingPathComponent(offeredMarkerName).path, contents: nil)
@@ -28,7 +28,7 @@ struct OfferTarget {
 }
 
 enum LaunchOffer {
-    static func pick(documents: URL = .documentsDirectory, current: String?) -> OfferTarget? {
+    static func pick(documents: URL = URL.ios15DocumentsDirectory, current: String?) -> OfferTarget? {
         for id in SessionStore.list(documents: documents).sorted(by: >)
         where id != current && !SessionStore.isOffered(id, documents: documents) {
             let row = DiagnosticsRows.load(id: id, isNow: false, documents: documents)

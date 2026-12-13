@@ -64,29 +64,3 @@ enum IOS15Sleep {
         )
     }
 }
-
-extension IOS15Sleep {
-
-    static func duration(_ value: Duration) async throws {
-
-        let components = value.components
-
-        let seconds = Double(components.seconds)
-        let fractionalSeconds =
-            Double(components.attoseconds) / 1_000_000_000_000_000_000
-
-        let totalSeconds = seconds + fractionalSeconds
-
-        guard totalSeconds.isFinite,
-              totalSeconds >= 0,
-              totalSeconds < Double(UInt64.max) / 1_000_000_000 else {
-            throw SleepError.invalidDuration
-        }
-
-        let nanoseconds = UInt64(
-            (totalSeconds * 1_000_000_000).rounded(.up)
-        )
-
-        try await Task.sleep(nanoseconds: nanoseconds)
-    }
-}

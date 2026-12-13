@@ -174,6 +174,7 @@ struct GameLibraryCardLongPressObserver: UIViewRepresentable {
         context.coordinator.installIfNeeded(from: uiView)
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(
         _ proposal: ProposedViewSize,
         uiView: MarkerView,

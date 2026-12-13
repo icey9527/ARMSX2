@@ -403,12 +403,12 @@ struct BIOSListView: View {
         }
         .onAppear {
             if menuTabIsActive {
-                scheduleBIOSRefresh(after: .milliseconds(0))
+                scheduleBIOSRefresh(after: 0)
             }
         }
         .onChangeCompat(of: menuTabIsActive) { _, isActive in
             if isActive {
-                scheduleBIOSRefresh(after: .milliseconds(0))
+                scheduleBIOSRefresh(after: 0)
             }
         }
         .onChangeCompat(of: activePrompt) { previous, prompt in
@@ -420,7 +420,7 @@ struct BIOSListView: View {
         .onReceive(NotificationCenter.default.publisher(for: InitialContentBootstrap.didChangeNotification)) { _ in
             library.markNeedsRefresh()
             if menuTabIsActive {
-                scheduleBIOSRefresh(after: .milliseconds(120))
+                scheduleBIOSRefresh(after: 120)
             }
         }
         .onDisappear {
@@ -753,10 +753,10 @@ struct BIOSListView: View {
 
     /// Coalesces bootstrap notifications and avoids opening every BIOS file
     /// while the retained BIOS page is hidden behind another tab.
-    private func scheduleBIOSRefresh(after delay: Duration) {
+    private func scheduleBIOSRefresh(after delay: Int) {
         BIOSRefreshTask?.cancel()
         BIOSRefreshTask = Task { @MainActor in
-            try? await IOS15Sleep.duration(delay)
+            try? await IOS15Sleep.milliseconds(delay)
             guard !Task.isCancelled, menuTabIsActive else {
                 library.markNeedsRefresh()
                 return

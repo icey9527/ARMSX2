@@ -89,6 +89,7 @@ struct GameplayLaunchCardRegistrationView: UIViewRepresentable {
         context.coordinator.registry.register(uiView, for: gameID)
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(
         _ proposal: ProposedViewSize,
         uiView: UIView,

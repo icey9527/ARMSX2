@@ -16,12 +16,12 @@ final class GameLibraryActivityState {
     private var cachedRunningIdentifiers: Set<String> = []
 
     func scheduleReload(
-        after delay: Duration,
+        after delay: Int,
         operation: @escaping @MainActor () -> Void
     ) {
         scheduledReloadTask?.cancel()
         scheduledReloadTask = Task { @MainActor [weak self] in
-            try? await IOS15Sleep.duration(delay)
+            try? await IOS15Sleep.milliseconds(delay)
             guard !Task.isCancelled else { return }
             while self?.isScrolling == true {
                 try? await IOS15Sleep.milliseconds(50)
@@ -94,7 +94,7 @@ final class GameLibraryModel: ObservableObject {
     func handleExternalLibraryDidChange() {
         GameLibrarySnapshot.shared.markLibraryRefreshNeeded()
         scheduleLibraryReload(
-            after: .milliseconds(120),
+            after: 120,
             autoDownloadExternalCovers: true
         )
     }
@@ -102,7 +102,7 @@ final class GameLibraryModel: ObservableObject {
     func handleInitialContentDidChange() {
         GameLibrarySnapshot.shared.markLibraryRefreshNeeded()
         scheduleLibraryReload(
-            after: .milliseconds(120),
+            after: 120,
             autoDownloadExternalCovers: false
         )
     }
@@ -233,7 +233,7 @@ final class GameLibraryModel: ObservableObject {
     /// covers are imported. Refresh once, after scrolling settles, so a disk
     /// scan cannot interrupt an active gesture or deceleration.
     func scheduleLibraryReload(
-        after delay: Duration,
+        after delay: Int,
         autoDownloadExternalCovers: Bool
     ) {
         gameLibraryActivity.scheduleReload(after: delay) { [self] in

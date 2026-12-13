@@ -24,6 +24,7 @@ struct PadEditorSurface: ViewModifier {
 }
 
 /// Proposes at most `cap` and takes its content's height; `.frame(maxHeight:)` grows to the cap whatever the content.
+@available(iOS 16.0, *)
 struct PadEditorHeightCap: Layout {
     let cap: CGFloat
 
@@ -41,13 +42,51 @@ struct PadEditorHeightCap: Layout {
 }
 
 /// A card under the bar, so a controller can reach every row; it scrolls when taller than `maxHeight`.
+struct IOS15PadEditorHeightCap<Content: View>: View {
+    let cap: CGFloat
+    let content: Content
+
+    init(cap: CGFloat, @ViewBuilder content: () -> Content) {
+        self.cap = cap
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .frame(maxHeight: cap.isFinite ? max(0, cap) : .infinity)
+    }
+}
+
+
+struct IOS15CompatibleHeightCap<Content: View>: View {
+    let cap: CGFloat
+    let content: Content
+
+    init(cap: CGFloat, @ViewBuilder content: () -> Content) {
+        self.cap = cap
+        self.content = content()
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            PadEditorHeightCap(cap: cap) {
+                content
+            }
+        } else {
+            IOS15PadEditorHeightCap(cap: cap) {
+                content
+            }
+        }
+    }
+}
 struct PadEditorDropCard<Content: View>: View {
     var maxHeight: CGFloat = .infinity
     @ViewBuilder let content: Content
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        PadEditorHeightCap(cap: maxHeight) {
+        IOS15CompatibleHeightCap(cap: maxHeight) {
             Group {
                 if #available(iOS 16.0, *) {
                     ViewThatFits(in: .vertical) {

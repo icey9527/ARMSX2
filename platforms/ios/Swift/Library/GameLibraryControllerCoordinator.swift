@@ -300,7 +300,7 @@ final class GameLibraryControllerCoordinator: ObservableObject {
         }
         if GameLibrarySnapshot.shared.shouldRefreshLibrary() {
             library.scheduleLibraryReload(
-                after: .milliseconds(80),
+                after: 80,
                 autoDownloadExternalCovers: true
             )
         }
@@ -317,7 +317,7 @@ final class GameLibraryControllerCoordinator: ObservableObject {
         GameLibrarySnapshot.shared.markLibraryRefreshNeeded()
         _ = focusRunningControllerGameIfAvailable()
         library.scheduleLibraryReload(
-            after: .milliseconds(80),
+            after: 80,
             autoDownloadExternalCovers: false
         )
     }
