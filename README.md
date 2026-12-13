@@ -15,9 +15,6 @@
 - JIT detection accepts a working `MAP_JIT` mapping without `CS_DEBUGGED` (TrollStore).
 - Deployment target 16.0 and TrollStore entitlements (`platforms/ios/Entitlements-TrollStore.plist`).
 
-### Building
-GitHub Actions -> **ARMSX2 iOS 16 (TrollStore)** -> *Run workflow*.
-Tick *publish_release* to create a release with the `.ipa`, `.tipa` and full source archive.
 
 ---
 # ARMSX2 — Native ARM64 JIT Fork of PCSX2
