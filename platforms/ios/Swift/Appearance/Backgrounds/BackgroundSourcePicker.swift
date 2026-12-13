@@ -21,7 +21,7 @@ struct BackgroundSourcePicker: ViewModifier {
     @State private var showFilePicker = false
     @State private var showLargeFileWarning = false
     @State private var showLoadError = false
-    @State private var selectedPhotoItem: PhotosPickerItem?
+
     @State private var pendingFileURL: URL?
 
     private var settings: SettingsStore { SettingsStore.shared }
@@ -30,19 +30,35 @@ struct BackgroundSourcePicker: ViewModifier {
     func body(content: Content) -> some View {
         content
             .controllerPrompt(dialogTitle, isPresented: $isPresented, actions: sourceActions)
-            .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItem, matching: .any(of: [.images, .videos]))
-            .onChangeCompat(of: selectedPhotoItem) { _, item in
-                guard let item else { return }
-                selectedPhotoItem = nil
-                Task { @MainActor in await importPhotoItem(item) }
+            .modifier(
+    IOS15BackgroundPickerModifier(isPresented: $showPhotoPicker) { url in
+        guard let url else { return }
+        handleFileImport(.success([url]))
+    }
+)
+.modifier(
+    IOS16BackgroundPhotoPicker(isPresented: $showPhotoPicker) { data, ext in
+        guard let data else { showLoadError = true; return }
+        Task { @MainActor in
+            do {
+                let replacing = currentAsset
+                let asset = try await Task.detached(priority: .userInitiated) {
+                    try BackgroundStorage.importData(data, fileExtension: ext, replacing: replacing)
+                }.value
+                onImport(asset)
+            } catch {
+                showLoadError = true
             }
-            .fileImporter(isPresented: $showFilePicker, allowedContentTypes: [.image, .audiovisualContent], allowsMultipleSelection: false) { handleFileImport($0) }
+        }
+    }
+)
+.fileImporter(isPresented: $showFilePicker, allowedContentTypes: [.image, .audiovisualContent], allowsMultipleSelection: false) { handleFileImport($0) }
             .controllerPrompt(
                 settings.localized("Large Background File"),
                 isPresented: $showLargeFileWarning,
                 message: settings.localized("This background file is very large and may affect performance or battery life."),
                 actions: [
-                    .init(title: settings.localized("Cancel"), isCancel: true) { pendingFileURL = nil },
+                    .init(title: settings.localized("Cancel"), isCancel: true) { cleanupPendingFile() },
                     .init(title: settings.localized("Import Anyway")) { importPendingFileURL() },
                 ]
             )
@@ -72,24 +88,6 @@ struct BackgroundSourcePicker: ViewModifier {
         }
     }
 
-    private func importPhotoItem(_ item: PhotosPickerItem) async {
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                showLoadError = true
-                return
-            }
-            let ext = item.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg"
-            let replacing = currentAsset
-            let asset = try await Task.detached(priority: .userInitiated) {
-                try BackgroundStorage.importData(data, fileExtension: ext, replacing: replacing)
-            }.value
-            onImport(asset)
-        } catch {
-            showLoadError = true
-            NSLog("[ARMSX2 Background] photo import failed: %@", error.localizedDescription)
-        }
-    }
-
     private func handleFileImport(_ result: Result<[URL], Error>) {
         switch result {
         case .success(let urls):
@@ -100,6 +98,26 @@ struct BackgroundSourcePicker: ViewModifier {
         }
     }
 
+
+    private func isIOS15TemporaryBackground(_ url: URL) -> Bool {
+        let temporaryDirectory =
+            FileManager.default.temporaryDirectory.standardizedFileURL
+
+        let parentDirectory =
+            url.deletingLastPathComponent().standardizedFileURL
+
+        return parentDirectory == temporaryDirectory
+            && url.lastPathComponent.hasPrefix("armsx2-ios15-background-")
+    }
+
+    private func cleanupPendingFile() {
+        if let url = pendingFileURL,
+           isIOS15TemporaryBackground(url) {
+            try? FileManager.default.removeItem(at: url)
+        }
+
+        pendingFileURL = nil
+    }
     private func importPendingFileURL() {
         guard let url = pendingFileURL else { return }
         importFile(url)
@@ -111,6 +129,17 @@ struct BackgroundSourcePicker: ViewModifier {
             do {
                 let replacing = currentAsset
                 let asset = try await Task.detached(priority: .userInitiated) {
+                    let isPickerTemporary =
+                        url.deletingLastPathComponent().standardizedFileURL
+                        == FileManager.default.temporaryDirectory.standardizedFileURL
+                        && url.lastPathComponent.hasPrefix("armsx2-ios15-background-")
+
+                    defer {
+                        if isPickerTemporary {
+                            try? FileManager.default.removeItem(at: url)
+                        }
+                    }
+
                     let accessing = url.startAccessingSecurityScopedResource()
                     defer { if accessing { url.stopAccessingSecurityScopedResource() } }
                     return try BackgroundStorage.importFile(from: url, replacing: replacing)

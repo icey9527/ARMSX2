@@ -145,9 +145,30 @@ struct BackgroundContainerView: View {
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         do {
-            let (cgImage, _) = try await generator.image(at: .zero)
+            let cgImage = try await withCheckedThrowingContinuation {
+                (continuation: CheckedContinuation<CGImage, Error>) in
+
+                DispatchQueue.global(qos: .userInitiated).async {
+                    do {
+                        var actualTime = CMTime.zero
+
+                        let image = try generator.copyCGImage(
+                            at: .zero,
+                            actualTime: &actualTime
+                        )
+
+                        continuation.resume(returning: image)
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
+                }
+            }
+
+            guard !Task.isCancelled else { return }
             videoPoster = UIImage(cgImage: cgImage)
+
         } catch {
+            guard !Task.isCancelled else { return }
             videoPoster = nil
         }
     }

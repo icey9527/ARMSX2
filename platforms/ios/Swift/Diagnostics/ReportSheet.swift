@@ -33,7 +33,6 @@ struct ReportSheet: View {
     @State var showImporter = false
     @State var photoChoice = false
     @State var showPhotoPicker = false
-    @State var photoItem: PhotosPickerItem?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.menuControllerInputRouter) private var controllerInput
 

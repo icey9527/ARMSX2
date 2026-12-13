@@ -16,7 +16,7 @@ struct LaunchReportOffer: ViewModifier {
     @State private var fileImporter = FileImportHandler.shared
     @State private var reportRequest: ReportSheetRequest?
 
-    private static let scanned = OSAllocatedUnfairLock(initialState: false)
+    private static let scanned = IOS15StateLock<Bool>(initialState: false)
 
     // The sources RootView.activeControllerAlertKind reads: ControllerPrompt has one slot and shows over gameplay too.
     private var gateOpen: Bool {

@@ -8,7 +8,7 @@ import SwiftUI
 final class TextureCoverCache {
     static let shared = TextureCoverCache()
     private var loads: [String: Task<URL?, Never>] = [:]
-    private let folder = URL.cachesDirectory.appendingPathComponent("texture-covers", isDirectory: true)
+    private let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("texture-covers", isDirectory: true)
 
     func cover(serial: String, title: String) async -> URL? {
         let file = folder.appendingPathComponent("\(serial).jpg")

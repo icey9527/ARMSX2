@@ -64,6 +64,7 @@ final class CoverStore: ObservableObject {
     private init() {}
 
     /// True when the photo became the game's cover, so the caller reloads the library.
+    @available(iOS 16.0, *)
     func importCoverPhoto(_ photoItem: PhotosPickerItem, forGameNamed gameName: String) async -> Bool {
         do {
             guard let data = try await photoItem.loadTransferable(type: Data.self) else {

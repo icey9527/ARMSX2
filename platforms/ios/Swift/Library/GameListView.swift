@@ -437,17 +437,28 @@ struct GameListView: View {
                     }
                 }
             }
-            .photosPicker(
-                isPresented: $controller.showCoverPhotoPicker,
-                selection: $controller.selectedCoverPhotoItem,
-                matching: .images
+            .modifier(
+                IOS15CoverPhotoPicker(
+                    isPresented: $controller.showCoverPhotoPicker
+                ) { data in
+
+                    let gameName = controller.pendingCoverPhotoGameName
+                    controller.pendingCoverPhotoGameName = nil
+
+                    guard let gameName else { return }
+
+                    guard let data else {
+                        return
+                    }
+
+                    coverStore.importCoverData(
+                        data,
+                        forGameNamed: gameName
+                    )
+
+                    library.loadGames()
+                }
             )
-            .onChangeCompat(of: controller.selectedCoverPhotoItem) { _, photoItem in
-                guard let photoItem, let gameName = controller.pendingCoverPhotoGameName else { return }
-                controller.selectedCoverPhotoItem = nil
-                controller.pendingCoverPhotoGameName = nil
-                controller.importCoverPhoto(photoItem, forGameNamed: gameName)
-            }
             .fullScreenCover(item: $controller.gameInfoTarget) { game in
                 GameLibraryForegroundPanel(
                     maximumWidth: 620,

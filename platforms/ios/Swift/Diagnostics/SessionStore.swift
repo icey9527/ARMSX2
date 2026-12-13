@@ -7,7 +7,7 @@ import os
 enum SessionStore {
     static let buildingMarkerName = "building"
     private static let idPattern = #"^\d{8}T\d{6}Z(-\d+)?$"#
-    private static let running = OSAllocatedUnfairLock<String?>(initialState: nil)
+    private static let running = IOS15StateLock<String?>(initialState: nil)
 
     // Stop and clear code runs detached, and fixture folders can carry future names,
     // so the running id is held here instead of being read as the newest folder.

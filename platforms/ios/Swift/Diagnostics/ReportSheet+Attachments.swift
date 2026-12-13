@@ -135,13 +135,13 @@ extension ReportSheet {
                 .init(title: settings.localized("Choose from Photos")) { showPhotoPicker = true },
                 .init(title: settings.localized("Choose from Files")) { pick(.photo) },
             ])
-            .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
-            .onChangeCompat(of: photoItem) { _, item in
-                guard let item else { return }
-                photoItem = nil
-                setPhoto { try? await item.loadTransferable(type: Data.self) }
-            }
-            .fileImporter(
+            .modifier(
+    IOS15CoverPhotoPicker(isPresented: $showPhotoPicker) { data in
+        guard let data else { return }
+        setPhoto { data }
+    }
+)
+.fileImporter(
                 isPresented: $showImporter,
                 allowedContentTypes: pickMode == .crash ? [UTType(filenameExtension: "ips") ?? .json, .json, .plainText] : [.image],
                 allowsMultipleSelection: false
