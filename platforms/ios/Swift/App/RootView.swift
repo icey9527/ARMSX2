@@ -162,7 +162,7 @@ struct RootView: View {
 
             // Do not construct the library or its renderer for direct startup.
             // The same host still survives ordinary tab changes.
-            if menuPresentationActive || session.gameplayLaunchTransition != nil {
+            if #available(iOS 17.0, *), menuPresentationActive || session.gameplayLaunchTransition != nil {
                 PersistentMenuBackgroundLayer(host: backgroundHost)
                     .opacity(
                         menuPresentationActive ||
