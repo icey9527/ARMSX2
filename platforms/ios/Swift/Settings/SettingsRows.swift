@@ -84,10 +84,7 @@ struct SettingsPicker<Value: Hashable>: View {
         let settings = SettingsStore.shared
         let changed = defaultValue.map { $0 != selection } ?? false
         let localizedOptions = options.map { (id: $0.id, title: settings.localized($0.title)) }
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 10))
-        layout {
+        IOS15AdaptiveStack(vertical: dynamicTypeSize.isAccessibilitySize) {
             HStack(spacing: 10) {
                 SettingsRowText(title: title, line: line, changed: changed)
                     .accessibilityHidden(true)

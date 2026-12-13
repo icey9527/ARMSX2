@@ -15,9 +15,11 @@ struct GameLibraryToolbar: ToolbarContent {
     let accentColour: Color
     let controllerInput: MenuControllerInputRouter?
     let menuTabIsActive: Bool
+    let isVisible: Bool
 
     var body: some ToolbarContent {
-        ToolbarItem(id: "menu.gamesBrand", placement: .navigationBarLeading) {
+        ToolbarItem(placement: .navigationBarLeading) {
+            if isVisible {
             if useGamesLogo, let image = logoStore.image {
                 Button(action: coordinator.performBootBIOSAction) {
                     Image(uiImage: image)
@@ -56,8 +58,10 @@ struct GameLibraryToolbar: ToolbarContent {
                 .accessibilityLabel(settings.localized("Boot BIOS"))
                 .fixedSize()
             }
+            }
         }
-        ToolbarItem(id: "menu.import", placement: .navigationBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            if isVisible {
             Button {
                 coordinator.openGameImporter()
             } label: {
@@ -70,9 +74,11 @@ struct GameLibraryToolbar: ToolbarContent {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(settings.localized("Import Games"))
+            }
         }
         .prefersVerticalBar()
-        ToolbarItem(id: "menu.layout", placement: .navigationBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            if isVisible {
             Menu {
                 Button {
                     coordinator.selectAlternateLibraryLayout()
@@ -112,8 +118,10 @@ struct GameLibraryToolbar: ToolbarContent {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(settings.localized("Library Layout"))
+            }
         }
-        ToolbarItem(id: "menu.more", placement: .navigationBarTrailing) {
+        ToolbarItem(placement: .navigationBarTrailing) {
+            if isVisible {
             Menu {
                 Button {
                     coordinator.presentMenuPanel {
@@ -163,6 +171,7 @@ struct GameLibraryToolbar: ToolbarContent {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(settings.localized("More"))
+            }
         }
     }
 }

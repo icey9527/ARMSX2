@@ -399,9 +399,9 @@ struct MenuTabView: View {
                                     : biosBackgroundActive) ? .hidden : .automatic,
                                 for: .navigationBar
                             )
-                            .toolbar(
-                                gameRenamePresented ? .hidden : .automatic,
-                                for: .navigationBar
+                            .ios15ToolbarVisibility(
+                                gameRenamePresented ? .hidden : .automatic
+
                             )
                             .navigationBarTitleDisplayMode(
                                 usesPageOwnedLibraryLargeTitle
@@ -410,12 +410,9 @@ struct MenuTabView: View {
                                     ? .inline : .large
                             )
                             .toolbar {
-                                if verticalSizeClass == .compact,
-                                   !(selectedTab == 0 && hideGamesScreenTitle) {
-                                    ToolbarItem(
-                                        id: "menu.collapsedTitle",
-                                        placement: .principal
-                                    ) {
+                                    ToolbarItem(placement: .principal) {
+                                        if verticalSizeClass == .compact,
+                                           !(selectedTab == 0 && hideGamesScreenTitle) {
                                         EmbeddedMenuCompactTitle(
                                             title: settings.localized(
                                                 selectedTab == 1

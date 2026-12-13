@@ -44,11 +44,8 @@ struct PerGamePicker<Value: Hashable>: View {
         let choices = localizedChoices
         let value = choices.first { $0.id == selection }?.title ?? ""
         let allGames = selection == same ? nil : PerGameText.allGames(globalName)
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 10))
         HStack(spacing: 4) {
-            layout {
+            IOS15AdaptiveStack(vertical: dynamicTypeSize.isAccessibilitySize) {
                 Text(settings.localized(title))
                     .layoutPriority(1)
                 if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }

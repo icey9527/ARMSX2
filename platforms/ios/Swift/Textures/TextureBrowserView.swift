@@ -61,7 +61,7 @@ struct TextureBrowserView: View {
             }
             // A scroll view is as wide as its content, so without minWidth 0 the grid never shrinks after a rotation.
             .frame(minWidth: 0, maxWidth: .infinity)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width - 32 } action: { width = $0 }
+            .ios15OnGeometryChange(for: CGFloat.self) { $0.size.width - 32 } action: { width = $0 }
             // Automatic in controller mode, where the Search Packs row stands in for it.
             .searchable(
                 text: $query,

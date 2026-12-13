@@ -367,7 +367,6 @@ struct GameListView: View {
                 embedded: embeddedInMenuNavigation
             )
             .toolbar {
-                if !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar {
                     GameLibraryToolbar(
                         coordinator: controller,
                         library: library,
@@ -379,9 +378,9 @@ struct GameListView: View {
                         libraryIsEmpty: library.games.isEmpty,
                         accentColour: accentColour,
                         controllerInput: controllerInput,
-                        menuTabIsActive: menuTabIsActive
+                        menuTabIsActive: menuTabIsActive,
+                    isVisible: !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar
                     )
-                }
             }
             // Tints UIKit's compact overflow ellipsis like the drawn toolbar symbols.
             .tint(accentColour)

@@ -142,3 +142,22 @@ extension View {
         }
     }
 }
+
+extension View {
+
+    @ViewBuilder
+    func ios15ToolbarVisibility(
+        _ visibility: IOS15BarVisibility
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            switch visibility {
+            case .hidden:
+                self.toolbar(.hidden, for: .navigationBar)
+            case .automatic:
+                self.toolbar(.automatic, for: .navigationBar)
+            }
+        } else {
+            self
+        }
+    }
+}

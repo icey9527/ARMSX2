@@ -279,9 +279,7 @@ struct OrbitKeysKeyboardView: View {
                 maximumHeight: 390
             )
 
-            let upperLayout = bookFold == nil
-                ? AnyLayout(HStackLayout(spacing: usesTabletLayout ? 18 : 12))
-                : AnyLayout(ZStackLayout())
+
 
             ZStack(alignment: .bottom) {
                 fullQwertyDeck(
@@ -292,7 +290,7 @@ struct OrbitKeysKeyboardView: View {
                 )
                 .offset(x: bookFold.map { $0.midX - availableSize.width / 2 } ?? 0)
 
-                upperLayout {
+                IOS15OrbitLayout(horizontal: bookFold == nil, spacing: usesTabletLayout ? 18 : 12) {
                     if let game, previewHeight > 0 {
                         gamePreview(game, height: previewHeight)
                             .offset(x: trailingPaneShift)
@@ -340,11 +338,9 @@ struct OrbitKeysKeyboardView: View {
                 maximumHeight: 390
             )
 
-            let layout = bookFold == nil
-                ? AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-                : AnyLayout(ZStackLayout())
 
-            layout {
+
+            IOS15OrbitLayout(horizontal: bookFold == nil, spacing: 16) {
                 VStack(spacing: 8) {
                     if let game, previewHeight > 0 {
                         gamePreview(game, height: previewHeight)

@@ -28,8 +28,6 @@ final class GameLibraryControllerCoordinator: ObservableObject {
     @Tracked var existingGameImportFileNames: [String] = []
     @Tracked var pendingCoverGameName: String? = nil
     @Tracked var pendingCoverPhotoGameName: String? = nil
-    @available(iOS 16.0, *)
-    @Tracked var selectedCoverPhotoItem: PhotosPickerItem? = nil
     @Tracked var gameInfoTarget: ISOEntry? = nil
     @Tracked var gameSettingsTarget: ISOEntry? = nil
     @Tracked var padLayoutEditorTarget: ISOEntry? = nil

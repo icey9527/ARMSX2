@@ -590,7 +590,7 @@ extension View {
         materializeTransition: Bool = false,
         isEnabled: Bool = true,
         cornerRadius: CGFloat,
-        cornerRadii: RectangleCornerRadii? = nil
+        cornerRadii: IOS15CornerRadii? = nil
     ) -> some View {
         modifier(
             DynamicBackgroundGlassSurfaceModifier(
@@ -617,12 +617,12 @@ private struct DynamicBackgroundGlassSurfaceModifier: ViewModifier {
     let materializeTransition: Bool
     let isEnabled: Bool
     let cornerRadius: CGFloat
-    let cornerRadii: RectangleCornerRadii?
+    let cornerRadii: IOS15CornerRadii?
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if let cornerRadii {
-            surface(content, in: UnevenRoundedRectangle(cornerRadii: cornerRadii, style: .continuous))
+            surface(content, in: IOS15UnevenRoundedRectangle(cornerRadii: cornerRadii))
         } else {
             surface(content, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         }

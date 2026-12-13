@@ -327,7 +327,7 @@ struct PadEditorView: View {
 
     /// Outside any scale effect, so the frame is the one on screen.
     private func measured(_ pad: some View) -> some View {
-        pad.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.rootSpace)) } action: { padFrame = $0 }
+        pad.ios15OnGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.rootSpace)) } action: { padFrame = $0 }
     }
 
     /// `side` and `bottom` are the safe area insets the pad reaches into.
@@ -379,7 +379,7 @@ struct PadEditorView: View {
                     editor: editor, id: id, controllerInput: controllerInput, focused: panelFocused, maxHeight: room
                 ) { panelFocused = false }
                     .frame(width: width)
-                    .onGeometryChange(for: CGSize.self) { $0.size } action: { panelSize = $0 }
+                    .ios15OnGeometryChange(for: CGSize.self) { $0.size } action: { panelSize = $0 }
                     .position(dock(id, geo, size: CGSize(width: width, height: min(panelSize == .zero ? 300 : panelSize.height, room))))
                     .transition(.opacity)
             }
@@ -442,7 +442,7 @@ struct PadEditorView: View {
                 onStopTrying: endTrying
             )
             .frame(maxWidth: barRoom(width: size.width))
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.rootSpace)) } action: { barFrame = $0 }
+            .ios15OnGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.rootSpace)) } action: { barFrame = $0 }
             // Reduce Motion fades the bar to its new corner instead of sliding it there.
             .id(reduceMotion ? side : 0)
             .transition(.opacity)
@@ -525,7 +525,7 @@ struct PadEditorView: View {
             .padding(.vertical, 8)
             .background(OverlayFrostBackground().clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)))
             .frame(maxWidth: 360)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hintHeight = $0 }
+            .ios15OnGeometryChange(for: CGFloat.self) { $0.size.height } action: { hintHeight = $0 }
             // Kept below the bar when the top pieces leave no room above them.
             .position(x: padFrame.midX, y: max(top - 32 - hintHeight / 2, barFrame.maxY + 8 + hintHeight / 2))
             .allowsHitTesting(false)

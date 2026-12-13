@@ -261,8 +261,8 @@ struct BIOSListView: View {
                 embedded: embeddedInMenuNavigation
             )
             .toolbar {
-                if !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar {
-                ToolbarItem(id: "menu.bootBIOS", placement: .navigationBarLeading) {
+                ToolbarItem(placement: .navigationBarLeading) {
+    if !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar {
                     Button(action: performBootBIOSAction) {
                         Text(settings.localized("Boot BIOS"))
                             .font(.callout.weight(.semibold))
@@ -286,8 +286,10 @@ struct BIOSListView: View {
                         action: performBootBIOSAction
                     )
                     .fixedSize()
+    }
                 }
-                ToolbarItem(id: "menu.import", placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
+    if !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar {
                     Menu {
                         Button {
                             presentMenuPanel {
@@ -326,8 +328,10 @@ struct BIOSListView: View {
                         label: BIOSControllerTarget.importBIOS,
                         action: openBIOSImporter
                     )
+    }
                 }
-                ToolbarItem(id: "menu.refresh", placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
+    if !embeddedInMenuNavigation || ownsEmbeddedMenuToolbar {
                     Button { loadBIOSes() } label: {
                         Image(systemName: "arrow.clockwise")
                             .menuToolbarMorphElement("refresh")
@@ -346,9 +350,9 @@ struct BIOSListView: View {
                         id: BIOSControllerTarget.refresh,
                         label: BIOSControllerTarget.refresh
                     ) { loadBIOSes() }
+    }
                 }
                 .prefersVerticalBar()
-                }
             }
             .tint(settings.appearance.controllerToolbarColor)
             .sheet(isPresented: $showBIOSImporter) {

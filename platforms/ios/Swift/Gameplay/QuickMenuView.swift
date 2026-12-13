@@ -467,7 +467,7 @@ struct QuickMenuView: View {
         @ViewBuilder content: () -> Leaf
     ) -> some View {
         func radius(_ a: Edge, _ b: Edge) -> CGFloat { foldEdge == a || foldEdge == b ? 8 : 26 }
-        let radii = RectangleCornerRadii(
+        let radii = IOS15CornerRadii(
             topLeading: radius(.top, .leading),
             bottomLeading: radius(.bottom, .leading),
             bottomTrailing: radius(.bottom, .trailing),
@@ -479,7 +479,7 @@ struct QuickMenuView: View {
         }
         .frame(width: width, height: height)
         .accessibilityElement(children: .contain)
-        .clipShape(UnevenRoundedRectangle(cornerRadii: radii, style: .continuous))
+        .clipShape(IOS15UnevenRoundedRectangle(cornerRadii: radii))
         .shadow(color: .black.opacity(0.28), radius: 22, x: 0, y: 12)
         .modifier(LeafShadowMask(foldEdge: foldEdge))
     }
