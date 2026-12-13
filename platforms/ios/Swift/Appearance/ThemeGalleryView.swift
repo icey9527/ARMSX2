@@ -99,7 +99,7 @@ struct ThemeGalleryView: View {
         }
         .preferredColorScheme(.dark)
         .presentationBackgroundCompat(.clear)
-        .presentationDragIndicator(isPreviewing ? .hidden : .visible)
+        .ios15PresentationDragIndicator(isPreviewing ? .hidden : .visible)
         .onAppear {
             guard original == nil else { return }
             originalSelection = gallery.currentSelection(for: settings.appearance)

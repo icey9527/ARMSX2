@@ -104,7 +104,7 @@ struct CheatsSourceURLsSection: View {
         onRemove: @escaping () -> Void
     ) -> some View {
         HStack(spacing: 8) {
-            TextField(placeholder, text: text, axis: .vertical)
+            IOS15MultilineTextField(placeholder, text: text)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .font(.caption.monospaced())

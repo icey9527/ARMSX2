@@ -76,7 +76,7 @@ struct ThemePaletteEditorHeader: View {
                 .help(Text("Redo"))
 
                 Button("Apply", action: apply)
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.semibold))
                     .padding(.horizontal, 7)
             }
             .font(.subheadline.weight(.medium))
@@ -186,7 +186,7 @@ struct ThemePaletteEditor: View {
         editorSurface
             .preferredColorScheme(.dark)
             .presentationBackgroundCompat(.clear)
-            .presentationDragIndicator(isShowingBackgroundOnly ? .hidden : .visible)
+            .ios15PresentationDragIndicator(isShowingBackgroundOnly ? .hidden : .visible)
             .onAppear(perform: prepareEditor)
             .onChangeCompat(of: currentEditorSnapshot) { oldSnapshot, newSnapshot in
                 handleEditorSnapshotChange(from: oldSnapshot, to: newSnapshot)

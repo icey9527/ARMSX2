@@ -351,7 +351,7 @@ private struct OrbitKeysCellView: View {
             .scaleEffect(isPressed ? 1.17 : 1)
             .zIndex(isPressed ? 1 : 0)
             .animation(.springCompat(duration: 0.24, bounce: 0.62), value: isPressed)
-            .contentTransition(.numericText())
+            .ios15NumericContentTransition()
         }
         .buttonStyle(.plain)
         .buttonRepeatBehaviorCompat(isSelected ? .enabled : .disabled)

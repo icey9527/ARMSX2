@@ -49,7 +49,7 @@ private struct ControllerAccessibilityOptionsPickerModifier<Selection: Hashable>
                     controllerInput: controllerInput
                 )
                 .ios15PresentationDetents([.large])
-                .presentationDragIndicator(.visible)
+                .ios15PresentationDragIndicator(.visible)
             }
     }
 

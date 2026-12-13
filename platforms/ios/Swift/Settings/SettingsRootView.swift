@@ -155,7 +155,7 @@ struct SettingsRootView: View {
         .contentMarginsCompat(.bottom, 0, for: .scrollContent)
         .ios15ScrollDisabled(false)
         .scrollBounceBehaviorCompat(.always)
-        .scrollDismissesKeyboard(.immediately)
+        .ios15ScrollDismissesKeyboard()
         .onChangeCompat(of: searchQuery) { _, query in
             searchResults = SettingsSearch.results(for: query)
         }

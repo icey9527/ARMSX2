@@ -161,3 +161,59 @@ extension View {
         }
     }
 }
+
+// MARK: - iOS 15 content transitions
+
+enum IOS15DragIndicatorVisibility {
+    case hidden
+    case visible
+}
+
+extension View {
+    @ViewBuilder
+    func ios15InterpolateContentTransition() -> some View {
+        if #available(iOS 16.0, *) {
+            self.contentTransition(.interpolate)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func ios15NumericContentTransition(
+        countsDown: Bool = false
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            self.contentTransition(.numericText(countsDown: countsDown))
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func ios15PresentationDragIndicator(
+        _ visibility: IOS15DragIndicatorVisibility
+    ) -> some View {
+        if #available(iOS 16.0, *) {
+            switch visibility {
+            case .hidden:
+                self.presentationDragIndicator(.hidden)
+            case .visible:
+                self.presentationDragIndicator(.visible)
+            }
+        } else {
+            self
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func ios15ScrollDismissesKeyboard() -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollDismissesKeyboard(.immediately)
+        } else {
+            self
+        }
+    }
+}

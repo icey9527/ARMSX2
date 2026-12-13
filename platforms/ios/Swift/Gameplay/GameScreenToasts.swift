@@ -51,10 +51,8 @@ struct GameScreenStatusToastOverlay: View {
                 .foregroundStyle(.white)
                 // The same Text remains mounted while its number rolls in the direction of the
                 // adjustment. This avoids repeatedly transitioning an entire toast in and out.
-                .contentTransition(
-                    .numericText(
-                        countsDown: livePreview?.status?.countsDown ?? false
-                    )
+                .ios15NumericContentTransition(
+                    countsDown: livePreview?.status?.countsDown ?? false
                 )
                 .animation(.easeOut(duration: 0.14), value: message)
                 .padding(.horizontal, 14)

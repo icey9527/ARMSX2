@@ -200,37 +200,89 @@ struct SaveStateSlot: Identifiable {
 
 @MainActor
 enum SaveStateFormat {
-    /// The app language with the system region, so a language picked in the app keeps the
-    /// user's 24-hour clock and date order.
+
     static func locale(_ settings: SettingsStore) -> Locale {
-        guard settings.appLanguage != .system else { return .autoupdatingCurrent }
-        var components = Locale.Components(identifier: settings.appLanguage.bcp47Code)
-        if components.region == nil {
-            components.region = Locale.current.region
+        guard settings.appLanguage != .system else {
+            return .autoupdatingCurrent
         }
-        return Locale(components: components)
+
+        let language = settings.appLanguage.bcp47Code
+        let selected = Locale(identifier: language)
+
+        if selected.regionCode != nil {
+            return selected
+        }
+
+        guard let region = Locale.current.regionCode else {
+            return selected
+        }
+
+        return Locale(identifier: language + "_" + region)
     }
 
-    /// "Today 18:13", "Yesterday 21:40" or "26 Sep 14:02".
-    static func savedAt(_ date: Date, settings: SettingsStore) -> String {
-        let locale = locale(settings)
-        let time = date.formatted(.dateTime.hour().minute().locale(locale))
+    static func savedAt(
+        _ date: Date,
+        settings: SettingsStore
+    ) -> String {
+
+        let selectedLocale = locale(settings)
+
+        let formatter = DateFormatter()
+        formatter.locale = selectedLocale
+        formatter.calendar = Calendar.current
+        formatter.timeZone = .current
+
         if Calendar.current.isDateInToday(date) {
-            return String(format: settings.localized("Today %@"), time)
+            formatter.setLocalizedDateFormatFromTemplate("jmm")
+
+            return String(
+                format: settings.localized("Today %@"),
+                formatter.string(from: date)
+            )
         }
+
         if Calendar.current.isDateInYesterday(date) {
-            return String(format: settings.localized("Yesterday %@"), time)
+            formatter.setLocalizedDateFormatFromTemplate("jmm")
+
+            return String(
+                format: settings.localized("Yesterday %@"),
+                formatter.string(from: date)
+            )
         }
-        return date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(locale))
+
+        formatter.setLocalizedDateFormatFromTemplate("dMMMjmm")
+
+        return formatter.string(from: date)
     }
 
-    /// "4 h 12 min played".
-    static func played(_ seconds: Double, settings: SettingsStore) -> String {
-        let duration = Duration.seconds(Int64(seconds.rounded()))
-        let text = duration.formatted(
-            .units(allowed: [.hours, .minutes], width: .abbreviated).locale(locale(settings))
+    static func played(
+        _ seconds: Double,
+        settings: SettingsStore
+    ) -> String {
+
+        let safeSeconds = seconds.isFinite
+            ? max(0, seconds.rounded())
+            : 0
+
+        let formatter = DateComponentsFormatter()
+        formatter.allowedUnits = [.hour, .minute]
+        formatter.unitsStyle = .abbreviated
+        formatter.maximumUnitCount = 2
+        formatter.zeroFormattingBehavior = .dropAll
+
+        var calendar = Calendar.current
+        calendar.locale = locale(settings)
+
+        formatter.calendar = calendar
+
+        let text = formatter.string(from: safeSeconds)
+            ?? formatter.string(from: 0)
+            ?? "0 min"
+
+        return String(
+            format: settings.localized("%@ played"),
+            text
         )
-        return String(format: settings.localized("%@ played"), text)
     }
 }
 

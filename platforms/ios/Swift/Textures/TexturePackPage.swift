@@ -284,7 +284,7 @@ struct TexturePackPage: View {
     }
 
     private func host(_ url: URL) -> String {
-        let host = url.host() ?? ""
+        let host = url.host ?? ""
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 

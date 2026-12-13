@@ -162,8 +162,12 @@ struct ReportSheet: View {
     }
 
     private func textRow(_ key: String, text: Binding<String>, field: ReportTextField, id: String) -> some View {
-        TextField(settings.localized(key), text: text, axis: .vertical)
-            .lineLimit(field == .what ? 3...8 : 1...3)
+        IOS15MultilineTextField(
+            settings.localized(key),
+            text: text,
+            minLines: field == .what ? 3 : 1,
+            maxLines: field == .what ? 8 : 3
+        )
             .controllerAccessibilityActionTarget(id: id, label: settings.localized(key)) { keyboardField = field }
     }
 

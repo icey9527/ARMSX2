@@ -218,7 +218,7 @@ private struct ControllerCustomColourEditor: View {
                         onSave(colour)
                         dismiss()
                     }
-                    .fontWeight(.semibold)
+                    .font(.body.weight(.semibold))
                 }
             }
         }
