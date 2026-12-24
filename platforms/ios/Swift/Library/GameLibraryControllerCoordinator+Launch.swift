@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0+
 
 import SwiftUI
-import PhotosUI
 import UIKit
 
 extension GameLibraryControllerCoordinator {
@@ -420,15 +419,6 @@ extension GameLibraryControllerCoordinator {
     func clearPendingGameImport() {
         pendingGameImportURLs = []
         existingGameImportFileNames = []
-    }
-
-    @available(iOS 16.0, *)
-    func importCoverPhoto(_ photoItem: PhotosPickerItem, forGameNamed gameName: String) {
-        Task { @MainActor in
-            if await coverStore.importCoverPhoto(photoItem, forGameNamed: gameName) {
-                library.loadGames()
-            }
-        }
     }
 
     func releaseLibraryResourcesForGameplay() {
