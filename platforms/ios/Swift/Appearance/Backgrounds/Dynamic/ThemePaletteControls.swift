@@ -214,7 +214,7 @@ struct ThemePaletteControls: View {
                                 Label("Delete", systemImage: "trash")
                             }
                         }
-                        .accessibilityLabel("Saved colour \(savedColor.hex)")
+                        .accessibilityLabel(String(format: SettingsStore.shared.localized("Saved colour %@"), savedColor.hex))
                         .controllerAccessibilityActionTarget(
                             id: "palette.saved." + savedColor.id, label: "Saved colour \(savedColor.hex)"
                         ) { apply(savedColor) }
@@ -296,7 +296,7 @@ struct ThemePaletteControls: View {
                                 Label("Delete", systemImage: "trash")
                             }
                         }
-                        .accessibilityLabel("Saved custom palette")
+                        .accessibilityLabel(SettingsStore.shared.localized("Saved custom palette"))
                         .controllerAccessibilityActionTarget(
                             id: "palette.saved." + palette.id, label: "Saved Custom Palette"
                         ) { apply(palette) }

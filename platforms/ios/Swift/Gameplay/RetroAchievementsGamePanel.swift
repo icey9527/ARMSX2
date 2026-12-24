@@ -260,7 +260,7 @@ private struct RetroAchievementRow: View {
                         .foregroundStyle(entry.isUnlocked ? .primary : .secondary)
                         .lineLimit(2)
                     Spacer(minLength: 8)
-                    Text("\(entry.points) pts")
+                    Text(String(format: SettingsStore.shared.localized("%d pts"), entry.points))
                         .font(.caption.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.yellow)
                 }

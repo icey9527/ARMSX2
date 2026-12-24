@@ -57,7 +57,7 @@ private struct BIOSLoadingView: View {
     var body: some View {
         ProgressView()
             .controlSize(.large)
-            .accessibilityLabel("Loading BIOS")
+            .accessibilityLabel(SettingsStore.shared.localized("Loading BIOS"))
     }
 }
 

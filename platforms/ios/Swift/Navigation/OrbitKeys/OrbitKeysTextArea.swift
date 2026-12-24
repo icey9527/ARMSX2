@@ -110,7 +110,7 @@ struct OrbitKeysEditorPanel: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(title), \(subtitle) mode")
+        .accessibilityLabel(String(format: SettingsStore.shared.localized("%@, %@ mode"), title, subtitle))
         .accessibilityValue(isActive ? "On" : "Off")
     }
 
@@ -132,7 +132,7 @@ struct OrbitKeysEditorPanel: View {
                 }
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("L1, Delete")
+        .accessibilityLabel(SettingsStore.shared.localized("L1, Delete"))
         .accessibilityHint("Press and hold to repeatedly delete")
     }
 
@@ -154,7 +154,7 @@ struct OrbitKeysEditorPanel: View {
                 }
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("R1, Space")
+        .accessibilityLabel(SettingsStore.shared.localized("R1, Space"))
     }
 
     private func controlLabel(
@@ -233,7 +233,7 @@ struct OrbitKeysEditorPanel: View {
                     )
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close keyboard")
+            .accessibilityLabel(SettingsStore.shared.localized("Close keyboard"))
             .accessibilityHint("Closes the keyboard without changing the saved text")
         }
         .fixedSize()
@@ -270,7 +270,7 @@ struct OrbitKeysEditorPanel: View {
                 )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Keyboard settings")
+        .accessibilityLabel(SettingsStore.shared.localized("Keyboard settings"))
         .accessibilityHint("Configure L3 layout, R3 icons, and orbit effects")
     }
 }

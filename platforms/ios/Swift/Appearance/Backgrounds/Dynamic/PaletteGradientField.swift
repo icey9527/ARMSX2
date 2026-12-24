@@ -228,7 +228,7 @@ struct PaletteGradientEditor: View {
                     Image(systemName: "minus")
                 }
                 .disabled(colors.count <= minimumStopCount)
-                .accessibilityLabel("Remove \(title) gradient stop")
+                .accessibilityLabel(String(format: SettingsStore.shared.localized("Remove %@ gradient stop"), title))
 
                 Button {
                     resampleColors(to: colors.count + 1)
@@ -236,7 +236,7 @@ struct PaletteGradientEditor: View {
                     Image(systemName: "plus")
                 }
                 .disabled(colors.count >= maximumStopCount)
-                .accessibilityLabel("Add \(title) gradient stop")
+                .accessibilityLabel(String(format: SettingsStore.shared.localized("Add %@ gradient stop"), title))
             }
             .buttonStyle(.borderless)
 

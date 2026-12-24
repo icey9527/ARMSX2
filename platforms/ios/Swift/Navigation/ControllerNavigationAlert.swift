@@ -60,7 +60,7 @@ private struct ControllerNavigationAlertDetailRow: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(detail.onPrevious == nil)
-                .accessibilityLabel("Previous \(detail.label)")
+                .accessibilityLabel(String(format: SettingsStore.shared.localized("Previous %@"), detail.label))
 
                 Text(detail.value)
                     .foregroundStyle(valueColour)
@@ -83,7 +83,7 @@ private struct ControllerNavigationAlertDetailRow: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(detail.onNext == nil)
-                .accessibilityLabel("Next \(detail.label)")
+                .accessibilityLabel(String(format: SettingsStore.shared.localized("Next %@"), detail.label))
             } else if let isOn = detail.isOn {
                 Button {
                     let nextValue = !isOn

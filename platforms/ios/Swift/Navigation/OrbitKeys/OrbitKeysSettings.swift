@@ -27,7 +27,7 @@ struct OrbitKeysSettingsPanel: View {
                             .keyboardGlassStyle(clearGlassLevel: model.clearGlassLevel, cornerRadius: 14)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Close settings")
+                    .accessibilityLabel(SettingsStore.shared.localized("Close settings"))
                 }
 
                 Divider().opacity(0.34)
@@ -73,7 +73,7 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.usesFullQwerty, set: model.setFullQwertyEnabled)
                 ) {
-                    Label("Normal keyboard", systemImage: "keyboard")
+                    Label(SettingsStore.shared.localized("Normal keyboard"), systemImage: "keyboard")
                 }
             }
 
@@ -84,7 +84,7 @@ private struct OrbitKeysSettingsControls: View {
                         set: model.setFullQwertyRowLoopEnabled
                     )
                 ) {
-                    Label("Loop full keyboard rows", systemImage: "arrow.left.arrow.right")
+                    Label(SettingsStore.shared.localized("Loop full keyboard rows"), systemImage: "arrow.left.arrow.right")
                 }
             }
 
@@ -92,7 +92,7 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.usesLegacyTheme, set: model.setLegacyThemeEnabled)
                 ) {
-                    Label("Legacy Theme", systemImage: "circle.lefthalf.filled")
+                    Label(SettingsStore.shared.localized("Legacy Theme"), systemImage: "circle.lefthalf.filled")
                 }
             }
 
@@ -111,7 +111,7 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.showsFaceIcons, set: model.setFaceIconsVisible)
                 ) {
-                    Label("R3 Face icons", systemImage: "button.programmable")
+                    Label(SettingsStore.shared.localized("R3 Face icons"), systemImage: "button.programmable")
                 }
             }
 
@@ -122,7 +122,7 @@ private struct OrbitKeysSettingsControls: View {
                         set: model.setFaceIconsOnAllButtons
                     )
                 ) {
-                    Label("Icons on all keys", systemImage: "square.grid.3x3")
+                    Label(SettingsStore.shared.localized("Icons on all keys"), systemImage: "square.grid.3x3")
                 }
             }
 
@@ -130,7 +130,7 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.showsColorsOnAllBoxes, set: model.setColorsOnAllBoxes)
                 ) {
-                    Label("Colors on all boxes", systemImage: "paintpalette")
+                    Label(SettingsStore.shared.localized("Colors on all boxes"), systemImage: "paintpalette")
                 }
             }
 
@@ -138,7 +138,7 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.showsOrbs, set: model.setOrbsVisible)
                 ) {
-                    Label("Orbit field", systemImage: "circle.hexagongrid")
+                    Label(SettingsStore.shared.localized("Orbit field"), systemImage: "circle.hexagongrid")
                 }
             }
 
@@ -146,7 +146,7 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.orbsInForeground, set: model.setOrbsInForeground)
                 ) {
-                    Label("Orbs in foreground", systemImage: "square.3.layers.3d.top.filled")
+                    Label(SettingsStore.shared.localized("Orbs in foreground"), systemImage: "square.3.layers.3d.top.filled")
                 }
             }
 
@@ -154,14 +154,14 @@ private struct OrbitKeysSettingsControls: View {
                 Toggle(
                     isOn: settingBinding(\.usesClearGlass, set: model.setClearGlassEnabled)
                 ) {
-                    Label("Clear Glass transparency", systemImage: "circle.lefthalf.filled")
+                    Label(SettingsStore.shared.localized("Clear Glass transparency"), systemImage: "circle.lefthalf.filled")
                 }
             }
 
             settingsRow(.transparency) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Label("Transparency", systemImage: "slider.horizontal.3")
+                        Label(SettingsStore.shared.localized("Transparency"), systemImage: "slider.horizontal.3")
                         Spacer()
                         Text("\(Int((model.clearGlassLevel * 100).rounded()))%")
                             .font(.caption.monospacedDigit().weight(.bold))

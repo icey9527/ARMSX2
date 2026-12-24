@@ -292,7 +292,7 @@ private struct OrbitKeysCellView: View {
             )
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(position.spokenName) symbol group")
+        .accessibilityLabel(String(format: SettingsStore.shared.localized("%@ symbol group"), position.spokenName))
         .accessibilityValue(isSelected ? "Selected" : "Not selected")
     }
 

@@ -398,7 +398,7 @@ struct GameListView: View {
                     }
                 }
             } message: {
-                Text("Use ${serial}, ${title}, or ${filetitle}. Default: \(CoverStore.defaultCoverURLTemplate)")
+                Text(String(format: SettingsStore.shared.localized("Use ${serial}, ${title}, or ${filetitle}. Default: %@"), CoverStore.defaultCoverURLTemplate))
             }
                 .sheet(isPresented: $controller.showGameImporter) {
                     ImportDocumentPicker(
