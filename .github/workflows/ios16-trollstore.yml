@@ -1,35 +1,39 @@
-name: ARMSX2 iOS 16 (TrollStore)
+name: ARMSX2 iOS 15 (TrollStore)
 
 on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Pubblica una release con IPA, TIPA e sorgenti"
+        description: "发布 Release（IPA、TIPA、源码）"
         type: boolean
         default: false
       version:
-        description: "Tag della release (es. v1.0-ios16). Vuoto = ios16-build-N"
+        description: "Release 标签（如 v2.6.1-ios15-compat）。留空 = ios15-build-N"
         required: false
         default: ""
       runner:
-        description: "Runner macOS"
+        description: "macOS runner"
         required: false
-        default: "macos-latest"
+        default: "macos-26-intel"
       xcode:
-        description: "Percorso Xcode (vuoto = il piu recente)"
+        description: "Xcode 路径（留空 = 最新）"
         required: false
         default: ""
   push:
     tags:
-      - "v*-ios16"
-      - "ios16-*"
+      - "v*-ios15*"
+      - "ios15-*"
 
 permissions:
   contents: write
 
+concurrency:
+  group: armsx2-ios15-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +48,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"; PUBLISH=true
           else
             TAG="${{ inputs.version }}"
-            [ -z "$TAG" ] && TAG="ios16-build-${{ github.run_number }}"
+            [ -z "$TAG" ] && TAG="ios15-build-${{ github.run_number }}"
             PUBLISH="${{ inputs.publish_release }}"
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -55,7 +59,7 @@ jobs:
         run: |
           tar --exclude=./.git -czf "$RUNNER_TEMP/src.tar.gz" .
           mkdir -p dist
-          mv "$RUNNER_TEMP/src.tar.gz" "dist/ARMSX2-iOS16-${{ steps.rel.outputs.tag }}-source.tar.gz"
+          mv "$RUNNER_TEMP/src.tar.gz" "dist/ARMSX2-iOS15-${{ steps.rel.outputs.tag }}-source.tar.gz"
 
       - name: Select Xcode
         run: |
@@ -65,9 +69,24 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos || xcodebuild -downloadPlatform iOS
 
+      - name: Cache build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            platforms/ios/build
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/Library/Caches/Homebrew
+          key: ios15-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('platforms/ios/CMakeLists.txt', '.gitmodules') }}
+          restore-keys: |
+            ios15-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Tools
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
-          brew install ldid ninja || true
+          command -v ninja >/dev/null || brew install ninja || true
+          command -v ldid >/dev/null || brew install ldid || true
           rustup target add aarch64-apple-ios || true
 
       - name: Build IPA
@@ -107,14 +126,14 @@ jobs:
           ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
           ldid -e "$APP/$EXE"
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist" || true
-          zip -qry "../dist/ARMSX2-iOS16-$TAG.ipa" Payload
+          zip -qry "../dist/ARMSX2-iOS15-$TAG.ipa" Payload
           cd ..
-          cp "dist/ARMSX2-iOS16-$TAG.ipa" "dist/ARMSX2-iOS16-$TAG.tipa"
+          cp "dist/ARMSX2-iOS15-$TAG.ipa" "dist/ARMSX2-iOS15-$TAG.tipa"
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ARMSX2-iOS16-${{ steps.rel.outputs.tag }}
+          name: ARMSX2-iOS15-${{ steps.rel.outputs.tag }}
           path: dist/*
 
       - name: Publish release
@@ -122,14 +141,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.rel.outputs.tag }}
-          name: ARMSX2 for iOS 16 (${{ steps.rel.outputs.tag }})
+          name: ARMSX2 for iOS 15 (${{ steps.rel.outputs.tag }})
           target_commitish: ${{ github.sha }}
           files: dist/*
           body: |
-            Unofficial ARMSX2 build for **iOS / iPadOS 16** (A9/A9X and newer), with TrollStore entitlements.
+            ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。
 
-            - `.tipa` - install with TrollStore (JIT via `dynamic-codesigning`, no debugger needed)
-            - `.ipa` - same package; other sideloading tools re-sign it and drop the JIT entitlements
-            - `-source.tar.gz` - full source of this build, including submodules (GPL-3.0)
-
-            Tested on iPad Pro 12.9" (1st gen, A9X) with TrollStore.
+            - `.tipa` - 用 TrollStore 安装（JIT 走 `dynamic-codesigning`，不需要调试器）
+            - `.ipa` - 同一个包；其他侧载工具重签名会丢掉 JIT 权限
+            - `-source.tar.gz` - 本次构建的完整源码，含子模块（GPL-3.0）
