@@ -62,28 +62,30 @@ jobs:
           mv "$RUNNER_TEMP/src.tar.gz" "dist/ARMSX2-iOS15-${{ steps.rel.outputs.tag }}-source.tar.gz"
 
       - name: Select Xcode
+        id: xcode
         run: |
           if [ -n "${{ inputs.xcode }}" ]; then XC="${{ inputs.xcode }}"; else XC=$(ls -d /Applications/Xcode*.app | sort -V | tail -1); fi
           echo "Using $XC"
           sudo xcode-select -s "$XC/Contents/Developer"
           xcodebuild -version
+          echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
           xcodebuild -showsdks | grep -i iphoneos || xcodebuild -downloadPlatform iOS
 
-      - name: Cache ccache
-        uses: actions/cache@v4
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
         with:
-          path: ~/.cache/ccache
-          key: ccache-ios15-${{ runner.arch }}-${{ hashFiles('platforms/ios/CMakeLists.txt', 'platforms/ios/scripts/build-ios-core.sh') }}
+          path: ${{ runner.temp }}/ccache
+          key: ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
           restore-keys: |
-            ccache-ios15-${{ runner.arch }}-
+            ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
 
-      - name: Cache cargo registry
-        uses: actions/cache@v4
+      - name: Restore cargo registry
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-          key: cargo-ios15-${{ runner.arch }}-${{ hashFiles('**/Cargo.lock') }}
+          key: cargo-ios15-${{ runner.arch }}-${{ hashFiles('**/Cargo.lock') }}-${{ github.sha }}
           restore-keys: |
             cargo-ios15-${{ runner.arch }}-
 
@@ -102,14 +104,34 @@ jobs:
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CMAKE_OBJC_COMPILER_LAUNCHER: ccache
+          CMAKE_OBJCXX_COMPILER_LAUNCHER: ccache
+          CCACHE_DIR: ${{ runner.temp }}/ccache
           CCACHE_COMPILERCHECK: content
           CCACHE_BASEDIR: ${{ github.workspace }}
           CCACHE_NOHASHDIR: "true"
           CCACHE_MAXSIZE: 2G
         run: |
           set -o pipefail
+          ccache -z || true
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
-          ccache -s || true
+          ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+
+      - name: Save cargo registry
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-ios15-${{ runner.arch }}-${{ hashFiles('**/Cargo.lock') }}-${{ github.sha }}
 
       - name: Collect compiler errors
         if: failure()
