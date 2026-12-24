@@ -69,30 +69,47 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos || xcodebuild -downloadPlatform iOS
 
-      - name: Cache build outputs
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-ios15-${{ runner.arch }}-${{ hashFiles('platforms/ios/CMakeLists.txt', 'platforms/ios/scripts/build-ios-core.sh') }}
+          restore-keys: |
+            ccache-ios15-${{ runner.arch }}-
+
+      - name: Cache cargo registry
         uses: actions/cache@v4
         with:
           path: |
-            platforms/ios/build
             ~/.cargo/registry
             ~/.cargo/git
-            ~/Library/Caches/Homebrew
-          key: ios15-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('platforms/ios/CMakeLists.txt', '.gitmodules') }}
+          key: cargo-ios15-${{ runner.arch }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ios15-${{ runner.os }}-${{ runner.arch }}-
+            cargo-ios15-${{ runner.arch }}-
 
       - name: Tools
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
         run: |
           command -v ninja >/dev/null || brew install ninja || true
           command -v ldid >/dev/null || brew install ldid || true
+          command -v ccache >/dev/null || brew install ccache || true
           rustup target add aarch64-apple-ios || true
 
       - name: Build IPA
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CCACHE_COMPILERCHECK: content
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_NOHASHDIR: "true"
+          CCACHE_MAXSIZE: 2G
         run: |
           set -o pipefail
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
+          ccache -s || true
 
       - name: Collect compiler errors
         if: failure()
