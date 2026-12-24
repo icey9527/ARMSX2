@@ -1,3 +1,7 @@
+> **三次移植（Tertiary port）**：本仓库是 [icey9527](https://github.com/icey9527) 在 [kryswade 的二次移植](https://github.com/kryswade/ARMSX2)（iOS 16 / TrollStore，含其 `ios15-compat` 分支）基础上的三次移植，目标 iPadOS 15.5/15.6（部署目标 15.2）。以下为 kryswade 原 README，未作改动。
+
+---
+
 # ARMSX2 for iOS / iPadOS 16 (unofficial port)
 
 > **This fork targets iOS / iPadOS 16.** It is an unofficial port of ARMSX2; the official app requires a newer iOS.
