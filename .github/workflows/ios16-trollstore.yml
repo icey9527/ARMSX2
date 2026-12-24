@@ -90,22 +90,21 @@ jobs:
             cargo-ios15-${{ runner.arch }}-
 
       - name: Tools
+        timeout-minutes: 20
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
           HOMEBREW_NO_ANALYTICS: "1"
         run: |
-          command -v ninja >/dev/null || brew install ninja || true
-          command -v ldid >/dev/null || brew install ldid || true
-          command -v ccache >/dev/null || brew install ccache || true
-          rustup target add aarch64-apple-ios || true
+          set -x
+          for tool in ninja ldid ccache; do
+            command -v $tool >/dev/null || timeout 600 brew install $tool || true
+            command -v $tool || echo "WARNING: $tool unavailable"
+          done
+          timeout 300 rustup target add aarch64-apple-ios || true
 
       - name: Build IPA
         env:
-          CMAKE_C_COMPILER_LAUNCHER: ccache
-          CMAKE_CXX_COMPILER_LAUNCHER: ccache
-          CMAKE_OBJC_COMPILER_LAUNCHER: ccache
-          CMAKE_OBJCXX_COMPILER_LAUNCHER: ccache
           CCACHE_DIR: ${{ runner.temp }}/ccache
           CCACHE_COMPILERCHECK: content
           CCACHE_BASEDIR: ${{ github.workspace }}
@@ -113,7 +112,15 @@ jobs:
           CCACHE_MAXSIZE: 2G
         run: |
           set -o pipefail
-          ccache -z || true
+          if command -v ccache >/dev/null; then
+            export CMAKE_C_COMPILER_LAUNCHER=ccache
+            export CMAKE_CXX_COMPILER_LAUNCHER=ccache
+            export CMAKE_OBJC_COMPILER_LAUNCHER=ccache
+            export CMAKE_OBJCXX_COMPILER_LAUNCHER=ccache
+            ccache -z || true
+          else
+            echo "ccache unavailable; building without compiler cache"
+          fi
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
           ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
 
