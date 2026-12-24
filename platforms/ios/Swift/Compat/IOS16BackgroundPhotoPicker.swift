@@ -1,59 +1,17 @@
 import SwiftUI
-import PhotosUI
 
-
+// No-op: background photo picking is handled on every OS version by
+// IOS15BackgroundPickerModifier (PHPickerViewController). The former
+// SwiftUI PhotosPicker/loadTransferable implementation referenced
+// CoreTransferable/_PhotosUI_SwiftUI (iOS 16+ only) and made dyld abort
+// at launch on iOS 15.6 despite #available guards and weak linking.
+// Kept as a stub so existing call sites stay unchanged.
 struct IOS16BackgroundPhotoPicker: ViewModifier {
 
     @Binding var isPresented: Bool
     let onResult: (Data?, String) -> Void
 
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(iOS 16.0, *) {
-            content.modifier(
-                ModernBackgroundPhotoPicker(
-                    isPresented: $isPresented,
-                    onResult: onResult
-                )
-            )
-        } else {
-            content
-        }
-    }
-}
-@available(iOS 16.0, *)
-private struct ModernBackgroundPhotoPicker: ViewModifier {
-
-    @Binding var isPresented: Bool
-
-    let onResult: (Data?, String) -> Void
-
-    @State private var selectedItem: PhotosPickerItem?
-
     func body(content: Content) -> some View {
         content
-            .photosPicker(
-                isPresented: $isPresented,
-                selection: $selectedItem,
-                matching: .any(of: [.images, .videos])
-            )
-            .onChange(of: selectedItem) { item in
-                guard let item else { return }
-
-                selectedItem = nil
-
-                Task {
-                    let ext = item.supportedContentTypes.first?
-                        .preferredFilenameExtension ?? "jpg"
-
-                    let data = try? await item.loadTransferable(
-                        type: Data.self
-                    )
-
-                    await MainActor.run {
-                        onResult(data, ext)
-                    }
-                }
-            }
     }
 }
