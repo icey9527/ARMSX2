@@ -266,19 +266,15 @@ extension View {
         }
     }
 
-    @ViewBuilder
+    // Symbol effects link the Symbols framework (iOS 17+); its conformance
+    // descriptors carry the same launch-abort risk on iOS 15 as
+    // CoreTransferable did, so these degrade to no-ops on this branch.
     func symbolReplaceTransitionCompat() -> some View {
-        if #available(iOS 17.0, *) { contentTransition(.symbolEffect(.replace)) } else { self }
+        self
     }
 
-    @ViewBuilder
     func symbolBounceCompat<V: Equatable>(value: V) -> some View {
-        if #available(iOS 17.0, *) {
-            contentTransition(.symbolEffect)
-                .symbolEffect(.bounce, value: value)
-        } else {
-            self
-        }
+        self
     }
 }
 
