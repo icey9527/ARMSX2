@@ -4,7 +4,6 @@
 import Combine
 import Foundation
 import ImageIO
-import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -63,23 +62,10 @@ final class CoverStore: ObservableObject {
 
     private init() {}
 
-    /// True when the photo became the game's cover, so the caller reloads the library.
-    @available(iOS 16.0, *)
-    func importCoverPhoto(_ photoItem: PhotosPickerItem, forGameNamed gameName: String) async -> Bool {
-        do {
-            guard let data = try await photoItem.loadTransferable(type: Data.self) else {
-                lastCoverMessage = "The selected photo could not be loaded."
-                showCoverAlert = true
-                return false
-            }
-            importCoverData(data, forGameNamed: gameName)
-            return true
-        } catch {
-            lastCoverMessage = "Cover import failed: \(error.localizedDescription)"
-            showCoverAlert = true
-            return false
-        }
-    }
+    // Cover photo import goes through importCoverData(_:forGameNamed:)
+    // with data from the PHPicker-based IOS15CoverPhotoPicker. The former
+    // PhotosPickerItem/loadTransferable entry point was removed: it linked
+    // CoreTransferable (iOS 16+) and dyld aborted at launch on iOS 15.6.
 
     /// True when the library has games whose missing covers should download now.
     func saveCoverURLTemplate(_ draft: String, libraryIsEmpty: Bool) -> Bool {
