@@ -97,11 +97,13 @@ jobs:
           HOMEBREW_NO_ANALYTICS: "1"
         run: |
           set -x
+          # macOS has no GNU timeout; the step timeout-minutes bounds this.
           for tool in ninja ldid ccache; do
-            command -v $tool >/dev/null || timeout 600 brew install $tool || true
+            command -v $tool >/dev/null || brew install $tool || true
             command -v $tool || echo "WARNING: $tool unavailable"
           done
-          timeout 300 rustup target add aarch64-apple-ios || true
+          rustup target add aarch64-apple-ios || true
+          command -v ldid >/dev/null || { echo "ldid is required for packaging"; exit 1; }
 
       - name: Build IPA
         env:
