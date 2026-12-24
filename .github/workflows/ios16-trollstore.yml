@@ -164,7 +164,20 @@ jobs:
           fi
           ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
           ldid -e "$APP/$EXE"
-          /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist" || true
+          MINOS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
+          echo "MinimumOSVersion: $MINOS"
+          test "$MINOS" = "15.2" || { echo "MinimumOSVersion is not 15.2"; exit 1; }
+          echo "== Linked libraries =="
+          otool -L "$APP/$EXE"
+          # iOS 16+/17+ Swift frameworks whose conformance descriptors made
+          # dyld abort at launch on iOS 15.6 even weak-linked. Fail the
+          # build if any of them creep back in. (MetalFX stays: ObjC weak
+          # class reference, upstream weak-links it for older OS versions.)
+          if otool -L "$APP/$EXE" | grep -E 'CoreTransferable|_PhotosUI_SwiftUI|Symbols\.framework'; then
+            echo "Forbidden iOS16+ Swift framework linked; would crash on iOS 15"
+            exit 1
+          fi
+          echo "No forbidden iOS16+ Swift frameworks linked."
           zip -qry "../dist/ARMSX2-iOS15-$TAG.ipa" Payload
           cd ..
           cp "dist/ARMSX2-iOS15-$TAG.ipa" "dist/ARMSX2-iOS15-$TAG.tipa"
@@ -184,8 +197,10 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: dist/*
           body: |
-            ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。
+            ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。含完整简体中文。
 
-            - `.tipa` - 用 TrollStore 安装（JIT 走 `dynamic-codesigning`，不需要调试器）
-            - `.ipa` - 同一个包；其他侧载工具重签名会丢掉 JIT 权限
+            闪退修复：上一版在 iPadOS 15.6 启动即闪退（dyld: Library not loaded: CoreTransferable.framework）。原因是 SwiftUI PhotosPicker/loadTransferable 拉入了 iOS 16+ 的 CoreTransferable/_PhotosUI_SwiftUI，#available 守卫和弱链接都挡不住协议一致性描述符。本版封面/背景/附件选图全部改走 PHPicker，并移除了 iOS 17+ Symbols 符号动画引用；构建时自动检查二进制不再链接这些框架。未实机验证，请覆盖安装后反馈。
+
+            - `.ipa` - 主包，用 TrollStore 安装（JIT 走 `dynamic-codesigning`，不需要调试器）；其他侧载工具重签名会丢掉 JIT 权限
+            - `.tipa` - 同一个包的副本
             - `-source.tar.gz` - 本次构建的完整源码，含子模块（GPL-3.0）
