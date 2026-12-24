@@ -1,60 +1,22 @@
 import SwiftUI
-import PhotosUI
 
+// Always use PHPickerViewController (iOS 14+). The SwiftUI PhotosPicker /
+// loadTransferable path pulls in CoreTransferable and _PhotosUI_SwiftUI
+// (iOS 16+ only); even behind #available and weak-linked, the Data:
+// Transferable conformance descriptor made dyld abort at launch on iOS 15.6
+// ("Library not loaded: CoreTransferable.framework"). Do not reintroduce
+// PhotosPickerItem/loadTransferable on this branch.
 struct IOS15CoverPhotoPicker: ViewModifier {
 
     @Binding var isPresented: Bool
     let onData: (Data?) -> Void
 
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if #available(iOS 16.0, *) {
-            content.modifier(
-                ModernCoverPhotoPicker(
-                    isPresented: $isPresented,
-                    onData: onData
-                )
-            )
-        } else {
-            content.sheet(isPresented: $isPresented) {
-                IOS15PhotoPicker { data in
-                    isPresented = false
-                    onData(data)
-                }
+        content.sheet(isPresented: $isPresented) {
+            IOS15PhotoPicker { data in
+                isPresented = false
+                onData(data)
             }
         }
-    }
-}
-
-@available(iOS 16.0, *)
-private struct ModernCoverPhotoPicker: ViewModifier {
-
-    @Binding var isPresented: Bool
-    let onData: (Data?) -> Void
-
-    @State private var selectedItem: PhotosPickerItem?
-
-    func body(content: Content) -> some View {
-        content
-            .photosPicker(
-                isPresented: $isPresented,
-                selection: $selectedItem,
-                matching: .images
-            )
-            .onChange(of: selectedItem) { item in
-                guard let item else { return }
-
-                selectedItem = nil
-
-                Task {
-                    let data = try? await item.loadTransferable(
-                        type: Data.self
-                    )
-
-                    await MainActor.run {
-                        onData(data)
-                    }
-                }
-            }
     }
 }
