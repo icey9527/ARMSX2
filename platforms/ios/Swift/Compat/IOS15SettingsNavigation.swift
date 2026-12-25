@@ -1,6 +1,17 @@
 import SwiftUI
 
 // Navigation compatibility for iOS 15.2+
+//
+// iOS 15 has no NavigationStack. The previous shim emulated it with a
+// recursive chain of hidden NavigationLinks (level -> level + 1). iOS 15
+// eagerly evaluates a NavigationLink's destination, so pushing one
+// settings page constructed the whole chain plus the destination Form
+// up front, which dropped frames on every settings transition (the same
+// eager-evaluation behaviour that made ARMSX3's wizard recurse).
+//
+// Instead, iOS 15 renders only the current level -- the root list, or
+// path.last -- and provides a custom back button that truncates the
+// path. No hidden links, no eager destination construction.
 
 struct IOS15SettingsNavigation<Root: View, Detail: View>: View {
 
@@ -30,62 +41,34 @@ struct IOS15SettingsNavigation<Root: View, Detail: View>: View {
             }
         } else {
             NavigationView {
-                IOS15SettingsNavigationLevel(
-                    path: $path,
-                    level: 0,
-                    root: root,
-                    detail: detail
-                )
+                currentLevel
             }
             .navigationViewStyle(.stack)
         }
     }
-}
 
-private struct IOS15SettingsNavigationLevel<
-    Root: View,
-    Detail: View
->: View {
-
-    @Binding var path: [SettingsPane]
-
-    let level: Int
-    let root: () -> Root
-    let detail: (SettingsPane) -> Detail
-
-    private var isNextLevelActive: Binding<Bool> {
-        Binding(
-            get: {
-                path.count > level
-            },
-            set: { active in
-                if !active && path.count > level {
-                    path.removeSubrange(level...)
+    @ViewBuilder
+    private var currentLevel: some View {
+        if let pane = path.last {
+            detail(pane)
+                .navigationBarBackButtonHidden(true)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button {
+                            if !path.isEmpty {
+                                path.removeLast()
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "chevron.left")
+                                    .font(.body.weight(.semibold))
+                                Text(SettingsStore.shared.localized("Back"))
+                            }
+                        }
+                    }
                 }
-            }
-        )
-    }
-
-    var body: some View {
-        ZStack {
-            if level == 0 {
-                root()
-            } else if path.indices.contains(level - 1) {
-                detail(path[level - 1])
-            }
-
-            NavigationLink(
-                destination: IOS15SettingsNavigationLevel(
-                    path: $path,
-                    level: level + 1,
-                    root: root,
-                    detail: detail
-                ),
-                isActive: isNextLevelActive
-            ) {
-                EmptyView()
-            }
-            .hidden()
+        } else {
+            root()
         }
     }
 }

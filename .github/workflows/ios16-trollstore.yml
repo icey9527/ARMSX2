@@ -264,6 +264,12 @@ jobs:
           body: |
             dev 滚动预发布：每次 dev 分支构建覆盖更新本 Release，下载链接固定。构建提交 ${{ github.sha }}。
 
+            新增功能：
+            - 支持 iOS / iPadOS 15.2+（含 15.5 / 15.6），TrollStore 安装，Open with JIT 启动
+            - 完整简体中文界面
+            - 游戏封面自动下载：游戏库扫描时自动拉取缺失封面，多镜像源（raw.githubusercontent、jsDelivr、gh-proxy）逐个尝试
+            - 设置界面 iOS 15 导航优化：只渲染当前一级，转场不再卡顿
+
             ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。含完整简体中文。
 
             compat.7：修游戏内菜单卡死。根因是内置皮肤描述符每次访问都新建、日期为当前时间，Equatable 永假，onChange 每帧触发刷屏淹没主线程。修复：描述符等值排除时间戳、内置描述符固定日期、onChange 改观察皮肤 id、onChange 垫片加等值守卫和 initial 延迟（同 ARMSX3）。另恢复 ccache/CAS 缓存和预构建工具（compat.6 无缓存构建 57.9 分钟）。DS 已扫同类问题，ARMSX3 垫片已有守卫。

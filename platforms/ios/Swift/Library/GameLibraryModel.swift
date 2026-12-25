@@ -223,9 +223,12 @@ final class GameLibraryModel: ObservableObject {
             GameLibrarySnapshot.shared.update(loadedGames)
             GameLibrarySnapshot.shared.markLibraryRefreshCompleted()
             GameLibrarySnapshot.shared.persistMetadataCache()
-            if autoDownloadExternalCovers {
-                autoDownloadExternalCoversIfNeeded()
-            }
+            // Every library scan auto-downloads missing covers (local and
+            // external games alike); attempted IDs are remembered for the
+            // session so a cover that cannot be fetched is not retried on
+            // every scan. Manual download remains available in the UI.
+            _ = autoDownloadExternalCovers
+            autoDownloadMissingCoversIfNeeded()
         }
     }
 
@@ -297,11 +300,10 @@ final class GameLibraryModel: ObservableObject {
         }
     }
 
-    private func autoDownloadExternalCoversIfNeeded() {
+    private func autoDownloadMissingCoversIfNeeded() {
         guard session.runningGameName == nil else { return }
 
         let targets = games.filter { game in
-            game.isExternal &&
             game.coverURL == nil &&
             !externalCoverAutoDownloadAttemptedIDs.contains(game.id)
         }
