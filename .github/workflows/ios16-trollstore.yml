@@ -147,7 +147,7 @@ jobs:
           else
             echo "ccache unavailable; building without compiler cache"
           fi
-          export ARMSX2_XCODE_SETTINGS="COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES CAS_PATH=$GITHUB_WORKSPACE/.build-cache/xcode-cas"
+          export ARMSX2_XCODE_SETTINGS="COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES COMPILATION_CACHE_CAS_PATH=$GITHUB_WORKSPACE/.build-cache/xcode-cas"
           mkdir -p "$GITHUB_WORKSPACE/.build-cache/xcode-cas"
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
           ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
@@ -205,10 +205,36 @@ jobs:
           APP=$(ls -d Payload/*.app | head -1)
           EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           if [ -d "$APP/Frameworks" ]; then
-            find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -S {} \; || true
+            find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -Hsha1 -Hsha256 -S {} \; || true
           fi
-          ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
-          ldid -e "$APP/$EXE"
+          # Procursus ldid drops SHA1 CD when minos>=11; iOS 15 AMFI rejects
+          # SHA256-only signature with EBADARCH at spawn. Force dual hash.
+          ldid -Hsha1 -Hsha256 -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
+          ldid -e "$APP/$EXE" | tee /tmp/ent.xml
+          grep -q dynamic-codesigning /tmp/ent.xml || { echo "dynamic-codesigning missing"; exit 1; }
+          python3 - "$APP/$EXE" <<'PYEOF'
+          import struct,sys
+          d=open(sys.argv[1],'rb').read()
+          ncmds,=struct.unpack('<I',d[16:20]); off=32; sig=None
+          for _ in range(ncmds):
+              cmd,sz=struct.unpack('<II',d[off:off+8])
+              if cmd==0x1d: sig=struct.unpack('<II',d[off+8:off+16])
+              off+=sz
+          assert sig, "no LC_CODE_SIGNATURE"
+          doff,dsize=sig
+          magic,length,count=struct.unpack('>III',d[doff:doff+12])
+          assert magic==0xfade0cc0, "bad superblob"
+          types=[]
+          for j in range(count):
+              typ,boff=struct.unpack('>II',d[doff+12+j*8:doff+20+j*8])
+              if typ==0 or typ>=4096:
+                  hs,ht=d[doff+boff+36],d[doff+boff+37]
+                  types.append((typ,hs,ht))
+          print("CodeDirectories (type,hashSize,hashType):",types)
+          assert any(t==0 and ht==1 for t,hs,ht in types), "SHA1 primary CD missing - iOS15 EBADARCH"
+          assert any(t>=4096 and ht==2 for t,hs,ht in types), "SHA256 alternate CD missing"
+          print("dual-hash signature OK")
+          PYEOF
           MINOS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")
           echo "MinimumOSVersion: $MINOS"
           test "$MINOS" = "15.2" || { echo "MinimumOSVersion is not 15.2"; exit 1; }
@@ -244,7 +270,7 @@ jobs:
           body: |
             ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。含完整简体中文。
 
-            闪退修复 compat.3：compat.2 在 iPadOS 15.6 仍闪退且无新日志。本版把 iOS 16+ 的 MetalFX 也编译期关掉（二进制不再链接 MetalFX/CoreTransferable/_PhotosUI_SwiftUI/Symbols，CI 自动检查），CFBundleVersion 升到 263 确保覆盖安装真正替换旧包。未实机验证，请覆盖安装后反馈；若仍闪退请提供最新 .ips 崩溃日志。
+            启动修复 compat.4：compat.2/3 在 iPadOS 15.6 点开即退，syslog 实锤进程 spawn 失败 EBADARCH——打包换 Procursus ldid 后签名只剩 SHA256 CodeDirectory，iOS 15 内核拒绝（基准包双哈希 SHA1+SHA256 能进 dyld）。本版 ldid 强制 -Hsha1 -Hsha256 双哈希，CI 自动验证双 CodeDirectory 与 dynamic-codesigning 权限。未实机验证，请卸载重装后反馈。
 
             - `.ipa` - 主包，用 TrollStore 安装（JIT 走 `dynamic-codesigning`，不需要调试器）；其他侧载工具重签名会丢掉 JIT 权限
             - `.tipa` - 同一个包的副本
