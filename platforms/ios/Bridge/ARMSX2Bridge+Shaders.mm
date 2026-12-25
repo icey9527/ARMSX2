@@ -7,7 +7,7 @@
 // no MetalFX framework, so the import is gated off there and isMetalFXSupported
 // returns NO without referencing MTLFXSpatialScalerDescriptor.
 #import <Metal/Metal.h>
-#if !TARGET_OS_SIMULATOR
+#if !TARGET_OS_SIMULATOR && __IPHONE_OS_VERSION_MIN_REQUIRED >= 160000
     #import <MetalFX/MetalFX.h>
     #define ARMSX2_HAS_METALFX 1
 #else
