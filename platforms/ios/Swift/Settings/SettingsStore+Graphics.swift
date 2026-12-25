@@ -70,7 +70,7 @@ extension SettingsStore {
         suppressible: false,
         codec: .float)
     static let _vsyncQueueSizeConfig = Setting<Int>(
-        section: "EmuCore/GS", key: "VsyncQueueSize", default: 8,
+        section: "EmuCore/GS", key: "VsyncQueueSize", default: SettingsStore.optimalFramePacing.vsyncQueueSize,
         suppressible: false,
         codec: .int(in: SettingsStore.vsyncQueueRange))
     static let _textureFilteringConfig = Setting<Int>(

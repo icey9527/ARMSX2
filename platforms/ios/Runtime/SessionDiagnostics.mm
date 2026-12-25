@@ -1,5 +1,6 @@
 // SessionDiagnostics.mm — the marker lines the session log carries besides the engine's own output.
 
+#include <algorithm>
 #include <atomic>
 #include <csignal>
 #include <cstdint>
@@ -74,8 +75,44 @@ namespace
         // The counter restarts at 0 on every new game.
         const uint64_t delta = frames >= s_prevFrames ? frames - s_prevFrames : frames;
         const double dt = static_cast<double>(ns - s_prevNs) / 1e9;
-        fprintf(stderr, "@@DIAG_PERF@@ t=%.1f fps=%.1f state=%d bg=%d headroom_mib=%lld mem_mib=%u thermal=%s\n",
-            static_cast<double>(ns - s_startNs) / 1e9, dt > 0 ? static_cast<double>(delta) / dt : 0.0,
+        // Observation only (no behaviour change): long-frame counts from the
+        // frame-time ring since the last tick, so a 1 s average fps can no
+        // longer hide loading stalls. History holds unskipped presents only,
+        // so the sample count is capped by both the ring size and the frame
+        // delta; on a game restart (counter reset) start from the cursor.
+        const PerformanceMetrics::FrameTimeHistory& history = PerformanceMetrics::GetFrameTimeHistory();
+        const uint32_t histPos = PerformanceMetrics::GetFrameTimeHistoryPos();
+        uint32_t samples = 0;
+        if (frames >= s_prevFrames)
+            samples = static_cast<uint32_t>(std::min<uint64_t>(delta, PerformanceMetrics::NUM_FRAME_TIME_SAMPLES));
+        unsigned long50 = 0, long100 = 0;
+        float histMax = 0.0f;
+        for (uint32_t i = 0; i < samples; i++) {
+            const float ft = history[(histPos + PerformanceMetrics::NUM_FRAME_TIME_SAMPLES - 1 - i) %
+                                     PerformanceMetrics::NUM_FRAME_TIME_SAMPLES];
+            if (ft > 50.0f) long50++;
+            if (ft > 100.0f) long100++;
+            if (ft > histMax) histMax = ft;
+        }
+        // Thermal stays the last field: EndingParser treats it as the torn-line guard.
+        fprintf(stderr, "@@DIAG_PERF@@ t=%.1f wall=%.3f fps=%.1f vps=%.1f ifps=%.1f speed=%.1f "
+                        "ft_avg=%.2f ft_min=%.2f ft_max=%.2f hist_max=%.1f long50=%u long100=%u samples=%u "
+                        "ee=%.0f gs=%.0f vu=%.0f iop=%.0f gpu=%.0f state=%d bg=%d headroom_mib=%lld mem_mib=%u thermal=%s\n",
+            static_cast<double>(ns - s_startNs) / 1e9,
+            [[NSDate date] timeIntervalSince1970],
+            dt > 0 ? static_cast<double>(delta) / dt : 0.0,
+            static_cast<double>(PerformanceMetrics::GetAvgVPS()),
+            static_cast<double>(PerformanceMetrics::GetInternalFPS()),
+            static_cast<double>(PerformanceMetrics::GetSpeed()),
+            static_cast<double>(PerformanceMetrics::GetAverageFrameTime()),
+            static_cast<double>(PerformanceMetrics::GetMinimumFrameTime()),
+            static_cast<double>(PerformanceMetrics::GetMaximumFrameTime()),
+            static_cast<double>(histMax), long50, long100, samples,
+            PerformanceMetrics::GetCPUThreadUsage(),
+            static_cast<double>(PerformanceMetrics::GetGSThreadUsage()),
+            static_cast<double>(PerformanceMetrics::GetVUThreadUsage()),
+            static_cast<double>(PerformanceMetrics::GetIOPThreadUsage()),
+            static_cast<double>(PerformanceMetrics::GetGPUUsage()),
             static_cast<int>(VMManager::GetState()), s_background.load() ? 1 : 0,
             HeadroomMiB(), FootprintMiB(), ThermalName());
         s_prevFrames = frames;
