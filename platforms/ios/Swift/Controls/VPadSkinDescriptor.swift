@@ -50,6 +50,21 @@ struct VPadSkinDescriptor: Codable, Equatable, Identifiable {
         self.updatedAt = updatedAt
     }
 
+    // Timestamps are excluded: built-in descriptors are rebuilt on every
+    // access with fresh dates, so synthesized equality was always false
+    // and onChange(of:) fired every frame (menu-open hang, compat.6).
+    static func == (lhs: VPadSkinDescriptor, rhs: VPadSkinDescriptor) -> Bool {
+        lhs.id == rhs.id
+            && lhs.displayName == rhs.displayName
+            && lhs.source == rhs.source
+            && lhs.storageFolderName == rhs.storageFolderName
+            && lhs.linkedLayoutPresetID == rhs.linkedLayoutPresetID
+            && lhs.manifestVersion == rhs.manifestVersion
+            && lhs.originalImportName == rhs.originalImportName
+            && lhs.builtInSkinRawValue == rhs.builtInSkinRawValue
+            && lhs.catalogID == rhs.catalogID
+    }
+
     var virtualPadSkin: VirtualPadSkin {
         if source == .builtIn,
            let raw = builtInSkinRawValue,

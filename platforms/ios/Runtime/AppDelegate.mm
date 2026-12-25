@@ -130,7 +130,10 @@ static void SetupIOSDirectories(const std::string& dataRoot)
         ARMSX2_VERSION_STR, ARMSX2_GIT_HASH, __DATE__, __TIME__);
     ARMSX2SessionDiagnosticsStart();
     ARMSX2ConfigureImGuiFonts("app-launch");
+    NSLog(@"[ARMSX2] breadcrumb=start pid=%d", getpid());
     DarwinMisc::TryJailbreakJITCheckin();
+    NSLog(@"[ARMSX2] breadcrumb=checkin-done jit_available=%d",
+          DarwinMisc::IsJITAvailable() ? 1 : 0);
 
     fflush(stderr);
 

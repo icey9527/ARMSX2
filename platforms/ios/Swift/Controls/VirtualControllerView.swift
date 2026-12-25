@@ -113,7 +113,7 @@ struct VirtualControllerView: View {
         .onChangeCompat(of: skinLibrary.selectedSkinID) { _, _ in
             ARMSX2VirtualPadMaskImageCache.prewarm(descriptor: effectiveSkinDescriptor)
         }
-        .onChangeCompat(of: skinDescriptor) { _, _ in
+        .onChangeCompat(of: skinDescriptor?.id) { _, _ in
             ARMSX2VirtualPadMaskImageCache.prewarm(descriptor: effectiveSkinDescriptor)
         }
         .onChangeCompat(of: dynamicSettings.swipeCamera) { _, _ in
