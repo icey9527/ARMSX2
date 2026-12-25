@@ -128,6 +128,10 @@ private struct IOS15SettingsStack<Root: View, Detail: View>: View {
         nextID += 1
         // Prepare phase: inserted at start offset, no animation.
         progress = 0
+        // Start on the next runloop tick directly from the driver.
+        // Waiting for onAppear added another frame of dead time after
+        // the tap, which read as heavy/unresponsive.
+        scheduleAnimate(token: token)
     }
 
     private func isPush(to route: SettingsRoute) -> Bool {
@@ -160,7 +164,7 @@ private struct IOS15SettingsStack<Root: View, Detail: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemGroupedBackground))
         .offset(x: offset)
-        .shadow(color: .black.opacity(isCurrent && outgoing != nil ? 0.18 : 0), radius: 12, x: -4)
+        .shadow(color: .black.opacity(isCurrent && outgoing != nil ? 0.12 : 0), radius: 6, x: -2)
         .disabled(!isCurrent)
         .allowsHitTesting(isCurrent)
         .accessibilityHidden(!isCurrent)
@@ -209,14 +213,20 @@ private struct IOS15SettingsStack<Root: View, Detail: View>: View {
     // Animate phase, triggered by the incoming layer's onAppear so the
     // first-frame construction happens before the animation starts.
     private func animateIn() {
-        guard outgoing != nil, progress == 0 else { return }
-        let myToken = token
+        // Fallback only; drive() schedules the animation itself.
+        scheduleAnimate(token: token)
+    }
+
+    private func scheduleAnimate(token myToken: Int) {
         DispatchQueue.main.async {
-            guard myToken == token, outgoing != nil else { return }
-            withAnimation(.easeInOut(duration: 0.28)) {
+            guard myToken == token, outgoing != nil, progress == 0 else { return }
+            // Fast-out curve (system-push-like): movement starts on the
+            // first frame instead of easeInOut's slow ramp, and the
+            // longer tail reads as smooth rather than rushed.
+            withAnimation(.timingCurve(0.32, 0.72, 0.2, 1, duration: 0.32)) {
                 progress = 1
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.34) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) {
                 guard myToken == token else { return }
                 outgoing = nil
             }
