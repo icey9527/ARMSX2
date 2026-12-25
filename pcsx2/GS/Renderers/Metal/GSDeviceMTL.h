@@ -31,7 +31,7 @@ using GSMTLView = NSView;
 // simulator nor the tvOS SDK ships MetalFX headers, so PCSX2_HAS_METALFX is 0
 // there and every MetalFX reference is compiled out; m_features.metalfx_spatial
 // stays false.
-#if TARGET_OS_SIMULATOR || TARGET_OS_TV
+#if TARGET_OS_SIMULATOR || TARGET_OS_TV || (TARGET_OS_IPHONE && __IPHONE_OS_VERSION_MIN_REQUIRED < 160000)
 	#define PCSX2_HAS_METALFX 0
 #else
 	#define PCSX2_HAS_METALFX 1
