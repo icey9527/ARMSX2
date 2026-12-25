@@ -114,6 +114,17 @@ if ! grep -q "ARMSX2_HAS_LIBRASHADER" "$PROJECT/project.pbxproj"; then
 	exit 1
 fi
 
+# Extra build settings from CI (e.g. Xcode Compilation Caching CAS).
+EXTRA_SETTINGS=()
+if [[ -n "${ARMSX2_XCODE_SETTINGS:-}" ]]; then
+	# shellcheck disable=SC2206
+	EXTRA_SETTINGS=($ARMSX2_XCODE_SETTINGS)
+	echo "Extra Xcode settings: ${EXTRA_SETTINGS[*]}"
+	xcodebuild -project "$PROJECT" -scheme ARMSX2iOS -configuration Release \
+		-sdk iphoneos "${EXTRA_SETTINGS[@]}" -showBuildSettings 2>/dev/null \
+		| grep -E 'COMPILATION_CACHE|CAS_PATH|DIAGNOSTIC_REMARKS' || true
+fi
+
 set +e
 xcodebuild \
 	-project "$PROJECT" \
@@ -124,6 +135,8 @@ xcodebuild \
 	CODE_SIGNING_REQUIRED=NO \
 	CODE_SIGN_IDENTITY="" \
 	${FAST_SETTINGS[@]+"${FAST_SETTINGS[@]}"} \
+	${EXTRA_SETTINGS[@]+"${EXTRA_SETTINGS[@]}"} \
+	-showBuildTimingSummary \
 	build 2>&1 | tee "$BUILD_LOG"
 XCODEBUILD_STATUS=${PIPESTATUS[0]}
 set -e
