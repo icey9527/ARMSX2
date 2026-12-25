@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
       version:
-        description: "Release 标签（如 v2.6.1-ios15-compat）。留空 = ios15-build-N"
+        description: "Release 标签（如 v2.6.1-ios15）。留空 = ios15-build-N"
         required: false
         default: ""
       runner:
