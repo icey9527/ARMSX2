@@ -14,7 +14,7 @@ on:
       runner:
         description: "macOS runner"
         required: false
-        default: "macos-26-intel"
+        default: "macos-latest"
       xcode:
         description: "Xcode 路径（留空 = 最新）"
         required: false
@@ -33,7 +33,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -71,31 +71,8 @@ jobs:
           echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
           xcodebuild -showsdks | grep -i iphoneos || xcodebuild -downloadPlatform iOS
 
-      - name: Restore ccache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/ccache
-          key: ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
-          restore-keys: |
-            ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
 
-      - name: Restore Xcode CAS
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ github.workspace }}/.build-cache/xcode-cas
-          key: swiftcas-v1-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
-          restore-keys: |
-            swiftcas-v1-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
 
-      - name: Restore cargo registry
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: cargo-ios15-${{ runner.arch }}-${{ hashFiles('**/Cargo.lock') }}-${{ github.sha }}
-          restore-keys: |
-            cargo-ios15-${{ runner.arch }}-
 
       - name: Tools
         timeout-minutes: 45
@@ -107,44 +84,15 @@ jobs:
           brew install ldid ninja || true
           ldid 2>&1 | head -2 || true
           command -v ldid >/dev/null || { echo "ldid is required for packaging"; exit 1; }
+          { echo "## Diagnostics"; echo "- uname -m: $(uname -m)"; echo "- ldid: $(command -v ldid)"; ldid 2>&1 | head -2; xcodebuild -version; } >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Build IPA
-        env:
-          CCACHE_DIR: ${{ runner.temp }}/ccache
-          CCACHE_COMPILERCHECK: content
-          CCACHE_BASEDIR: ${{ github.workspace }}
-          CCACHE_NOHASHDIR: "true"
-          CCACHE_MAXSIZE: 2G
         run: |
           set -o pipefail
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
-          ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
-          echo "CAS size (apparent/du):" >> "$GITHUB_STEP_SUMMARY"
-          du -sh "$GITHUB_WORKSPACE/.build-cache/xcode-cas" >> "$GITHUB_STEP_SUMMARY" || true
-          grep -iE 'compilation cache|cache hit|cache miss' build.log | tail -20 >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/ccache
-          key: ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
 
-      - name: Save Xcode CAS
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ github.workspace }}/.build-cache/xcode-cas
-          key: swiftcas-v1-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
 
-      - name: Save cargo registry
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: cargo-ios15-${{ runner.arch }}-${{ hashFiles('**/Cargo.lock') }}-${{ github.sha }}
 
       - name: Collect compiler errors
         if: failure()
@@ -173,11 +121,12 @@ jobs:
           APP=$(ls -d Payload/*.app | head -1)
           EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
           if [ -d "$APP/Frameworks" ]; then
-            find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -Hsha1 -Hsha256 -S {} \; || true
+            find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -S {} \; || true
           fi
-          # Procursus ldid drops SHA1 CD when minos>=11; iOS 15 AMFI rejects
-          # SHA256-only signature with EBADARCH at spawn. Force dual hash.
-          ldid -Hsha1 -Hsha256 -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
+          # compat.6 discriminator: pure ldid -S exactly as baseline 692f6d9
+          # (ARM runner + brew ldid + no ccache/CAS). Dual-hash assert below
+          # verifies brew ldid still emits SHA1+SHA256 CDs.
+          ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
           ldid -e "$APP/$EXE" | tee /tmp/ent.xml
           grep -q dynamic-codesigning /tmp/ent.xml || { echo "dynamic-codesigning missing"; exit 1; }
           python3 - "$APP/$EXE" <<'PYEOF'
@@ -217,9 +166,19 @@ jobs:
             exit 1
           fi
           echo "No forbidden iOS16+ Swift frameworks linked."
+          { echo "## otool -L"; echo '```'; otool -L "$APP/$EXE"; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
           zip -qry "../dist/ARMSX2-iOS15-$TAG.ipa" Payload
           cd ..
           cp "dist/ARMSX2-iOS15-$TAG.ipa" "dist/ARMSX2-iOS15-$TAG.tipa"
+          # -nodyn discriminator: same binary, only dynamic-codesigning removed.
+          rm -rf pkg-nodyn && cp -R pkg pkg-nodyn && cd pkg-nodyn
+          APP2=$(ls -d Payload/*.app | head -1)
+          ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore-NoDyn.plist" "$APP2/$EXE"
+          ldid -e "$APP2/$EXE" | tee /tmp/ent-nodyn.xml
+          if grep -q dynamic-codesigning /tmp/ent-nodyn.xml; then echo "nodyn variant still has dynamic-codesigning"; exit 1; fi
+          grep -q get-task-allow /tmp/ent-nodyn.xml || { echo "nodyn get-task-allow missing"; exit 1; }
+          zip -qry "../dist/ARMSX2-iOS15-$TAG-nodyn.ipa" Payload
+          cd ..
           ls -la dist
 
       - uses: actions/upload-artifact@v4
@@ -238,8 +197,9 @@ jobs:
           body: |
             ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。含完整简体中文。
 
-            启动修复 compat.5：compat.4 仍 EBADARCH spawn 失败。逐字节对比基准包签名结构一致，嫌疑转构建环境（Procursus ldid/ccache/CAS）。本版回退基准环境：brew ldid、无 ccache、无 CAS，保留中文与 iOS16 框架修复。未实机验证，请卸载重装后反馈。
+            Code85 判别版 compat.6（单轮构建两个包）：主包 = macos-latest ARM runner + brew ldid 纯 -S 签名 + 无 ccache/CAS，完整回退基准包 692f6d9 构建环境（compat.2-5 为 Intel runner + ldid -Hsha1 -Hsha256）；-nodyn 对照包 = 同一二进制仅去掉 dynamic-codesigning（iOS 15 A12+/M1 上该权限受 PPL/trustcache 限制，纯 TrollStore 态可能被 AMFI 拒绝 spawn）。判别：主包能开 = runner/签名参数问题；主包打不开、-nodyn 能开 = dynamic-codesigning 被拒（JIT 需 Dopamine/trustcache 放行或调试器路线）；两个都打不开且基准包也打不开 = 设备侧状态。未实机验证，请卸载重装后反馈装的是哪个包。
 
             - `.ipa` - 主包，用 TrollStore 安装（JIT 走 `dynamic-codesigning`，不需要调试器）；其他侧载工具重签名会丢掉 JIT 权限
             - `.tipa` - 同一个包的副本
+            - `-nodyn.ipa` - 对照包：同二进制去掉 dynamic-codesigning，仅作判别测试（无直接 JIT）
             - `-source.tar.gz` - 本次构建的完整源码，含子模块（GPL-3.0）
