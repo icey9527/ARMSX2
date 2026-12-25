@@ -77,10 +77,20 @@ jobs:
       # Prebuilt tools only (compat.6 brew ldid/ninja took 16.9 min on
       # Intel). Same route as ARMSX3: Procursus ldid, ccache darwin,
       # ninja-mac, cmake universal.
+      - name: Restore tools cache
+        id: tools-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tools
+          key: tools-armsx2-${{ runner.arch }}-v1
+          restore-keys: tools-armsx2-${{ runner.arch }}-
+
       - name: Tools
         timeout-minutes: 15
         run: |
           mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          export PATH="$RUNNER_TEMP/tools:$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin:$PATH"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"; echo "$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"
           if ! command -v cmake >/dev/null; then curl -fsSL -o cmake.tar.gz "https://github.com/Kitware/CMake/releases/download/v3.30.5/cmake-3.30.5-macos-universal.tar.gz" && tar xzf cmake.tar.gz && echo "$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"; fi
           if ! command -v ninja >/dev/null; then curl -fsSL -o ninja.zip "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-mac.zip" && unzip -oq ninja.zip && echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"; fi
           if ! command -v ccache >/dev/null; then curl -fsSL -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2-darwin.tar.gz" && tar xzf ccache.tar.gz && cp ccache-4.10.2-darwin/ccache . && echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"; fi
@@ -96,6 +106,14 @@ jobs:
           export PATH="$RUNNER_TEMP/tools:$PATH"
           command -v ldid >/dev/null || { echo "ldid is required for packaging"; exit 1; }
           { echo "## Diagnostics"; echo "- uname -m: $(uname -m)"; echo "- ldid: $(command -v ldid)"; ldid 2>&1 | head -2; xcodebuild -version; } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save tools cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tools
+          key: ${{ steps.tools-cache.outputs.cache-primary-key }}
 
       # Cache restored compat.7 (dropped in compat.5 rollback; compat.6
       # built 57.9 min with zero hits). ccache for C/C++/ObjC via CC/CXX
@@ -137,6 +155,7 @@ jobs:
 
       - name: Save ccache
         if: always()
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/.ccache
@@ -144,6 +163,7 @@ jobs:
 
       - name: Save Xcode compilation cache (CAS)
         if: always()
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/.build-cache/xcode-cas
