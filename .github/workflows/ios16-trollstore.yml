@@ -79,7 +79,7 @@ jobs:
           restore-keys: |
             ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
 
-- name: Restore Xcode CAS
+      - name: Restore Xcode CAS
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/.build-cache/xcode-cas
@@ -162,7 +162,7 @@ jobs:
           path: ${{ runner.temp }}/ccache
           key: ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
 
-- name: Save Xcode CAS
+      - name: Save Xcode CAS
         if: always()
         uses: actions/cache/save@v4
         with:
