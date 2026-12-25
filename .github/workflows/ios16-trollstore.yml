@@ -79,6 +79,14 @@ jobs:
           restore-keys: |
             ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
 
+- name: Restore Xcode CAS
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.build-cache/xcode-cas
+          key: swiftcas-v1-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+          restore-keys: |
+            swiftcas-v1-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
+
       - name: Restore cargo registry
         uses: actions/cache/restore@v4
         with:
@@ -139,8 +147,13 @@ jobs:
           else
             echo "ccache unavailable; building without compiler cache"
           fi
+          export ARMSX2_XCODE_SETTINGS="COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES CAS_PATH=$GITHUB_WORKSPACE/.build-cache/xcode-cas"
+          mkdir -p "$GITHUB_WORKSPACE/.build-cache/xcode-cas"
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
           ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
+          echo "CAS size (apparent/du):" >> "$GITHUB_STEP_SUMMARY"
+          du -sh "$GITHUB_WORKSPACE/.build-cache/xcode-cas" >> "$GITHUB_STEP_SUMMARY" || true
+          grep -iE 'compilation cache|cache hit|cache miss' build.log | tail -20 >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Save ccache
         if: always()
@@ -148,6 +161,13 @@ jobs:
         with:
           path: ${{ runner.temp }}/ccache
           key: ccache-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+
+- name: Save Xcode CAS
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.build-cache/xcode-cas
+          key: swiftcas-v1-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
 
       - name: Save cargo registry
         if: always()
