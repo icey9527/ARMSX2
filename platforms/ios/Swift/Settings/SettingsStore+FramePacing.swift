@@ -85,4 +85,15 @@ extension SettingsStore {
 
         ARMSX2Bridge.setINIBool("ARMSX2iOS/Migrations", key: "FramePacingOptimalDefaultV1", value: true)
     }
+
+    /// One-shot A/B: enable Fast CDVD once so scene-loading waits can be
+    /// measured against the previous build. The Speedhacks toggle stays
+    /// authoritative afterwards; turning it off is never overridden again.
+    static func migrateFastCDVDDefaultV1() {
+        let migrated = ARMSX2Bridge.getINIBool("ARMSX2iOS/Migrations", key: "FastCDVDDefaultV1", defaultValue: false)
+        if migrated { return }
+        ARMSX2Bridge.setINIBool("EmuCore/Speedhacks", key: "fastCDVD", value: true)
+        ARMSX2Bridge.setINIBool("ARMSX2iOS/Migrations", key: "FastCDVDDefaultV1", value: true)
+        NSLog("[ARMSX2 iOS Settings] Fast CDVD migration: enabling for loading A/B")
+    }
 }

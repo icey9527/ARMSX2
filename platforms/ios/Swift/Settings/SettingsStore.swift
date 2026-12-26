@@ -189,7 +189,7 @@ final class SettingsStore: ObservableObject {
     }
     @Tracked var palFramerate: Float = 50.0 { didSet { commit(Self._palFramerateConfig, palFramerate) } }
 
-    @Tracked var fastCDVD: Bool = false { didSet { commit(Self._fastCDVDConfig, fastCDVD) } }
+    @Tracked var fastCDVD: Bool = true { didSet { commit(Self._fastCDVDConfig, fastCDVD) } }
 
     // ── Advanced Speedhacks ──
     @Tracked var eeCycleRate: Int = 0 { didSet { commit(Self._eeCycleRateConfig, eeCycleRate) } }
@@ -497,6 +497,7 @@ final class SettingsStore: ObservableObject {
         // Runs before any stored property is read, and writes the INI directly because
         // init can't touch SettingsStore.shared (swift_once deadlock).
         Self.migrateFramePacingOptimalDefaultV1()
+        Self.migrateFastCDVDDefaultV1()
         // The phone rumble slider changed meaning without changing key.
         Self.migratePhoneRumbleStrengthRescaleV1()
         // These two run on every launch, because every install moves the container.

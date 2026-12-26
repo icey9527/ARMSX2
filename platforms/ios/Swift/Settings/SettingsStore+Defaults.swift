@@ -59,7 +59,7 @@ extension SettingsStore {
         audioSwapChannels = false
         ntscFramerate = 59.94
         palFramerate = 50.0
-        fastCDVD = false
+        fastCDVD = true
         eeCycleRate = 0
         vu1Instant = true
         vu1ThreadChoice = 0     // Auto
