@@ -232,6 +232,8 @@ std::atomic<bool> s_loadLastSaveStateOnBoot{false};
 
             s_settings_interface->SetStringValue("SPU2/Output", "Backend", "SDL");
 
+            // Legacy seed only: the frame-pacing migration recognises this
+            // value and rewrites it to the Optimal queue size (4).
             s_settings_interface->SetIntValue("EmuCore/GS", "VsyncQueueSize", 8);
 
             // Normal console-speed frame limiter. Do not save reduced nominal

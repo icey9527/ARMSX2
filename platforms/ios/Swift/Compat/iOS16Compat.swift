@@ -104,9 +104,19 @@ private struct LegacyOnChangeModifier<V: Equatable>: ViewModifier {
             .onAppear {
                 guard previous == nil else { return }
                 previous = value
-                if initial { action(value, value) }
+                if initial {
+                    // Deferred one runloop: firing synchronously during the
+                    // first view update can publish into observed singletons
+                    // and re-enter the tree (same guard as ARMSX3 compat).
+                    let value = value
+                    let action = action
+                    DispatchQueue.main.async { action(value, value) }
+                }
             }
             .onChange(of: value) { newValue in
+                // Equality guard: a value that rebuilds unequal every frame
+                // must not re-fire the action (compat.6 menu hang).
+                guard newValue != previous else { return }
                 let oldValue = previous ?? newValue
                 previous = newValue
                 action(oldValue, newValue)

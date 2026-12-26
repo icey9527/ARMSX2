@@ -380,9 +380,31 @@ final class CoverStore: ObservableObject {
             }
         }
 
-        return uniqueStrings(rawURLs)
-            .filter { !$0.contains("${") }
-            .compactMap(URL.init(string:))
+        // Try the configured source first, then public mirrors of the
+        // default ps2-covers repository, so a blocked/slow
+        // raw.githubusercontent.com does not leave covers missing.
+        // Mirrors only apply to raw.githubusercontent.com URLs; a custom
+        // template on another host is used as-is.
+        var expanded: [String] = []
+        for raw in uniqueStrings(rawURLs) where !raw.contains("${") {
+            expanded.append(raw)
+            expanded.append(contentsOf: mirrorURLs(forRawGitHubURL: raw))
+        }
+        return uniqueStrings(expanded).compactMap(URL.init(string:))
+    }
+
+    private func mirrorURLs(forRawGitHubURL raw: String) -> [String] {
+        let prefix = "https://raw.githubusercontent.com/"
+        guard raw.hasPrefix(prefix) else { return [] }
+        let rest = String(raw.dropFirst(prefix.count))
+        // rest = owner/repo/branch/path...
+        let parts = rest.split(separator: "/", maxSplits: 3).map(String.init)
+        guard parts.count == 4 else { return [] }
+        let (owner, repo, branch, path) = (parts[0], parts[1], parts[2], parts[3])
+        return [
+            "https://cdn.jsdelivr.net/gh/\(owner)/\(repo)@\(branch)/\(path)",
+            "https://gh-proxy.com/\(raw)",
+        ]
     }
 
     private func managedCoverDirectories() -> [URL] {

@@ -110,6 +110,6 @@ extension SettingsStore {
         section: "EmuCore/CPU", key: "VU1.Roundmode", default: 3,
         codec: .roundMode)
     static let _fastCDVDConfig = Setting<Bool>(
-        section: "EmuCore/Speedhacks", key: "fastCDVD", default: false,
+        section: "EmuCore/Speedhacks", key: "fastCDVD", default: true,
         codec: .bool)
 }

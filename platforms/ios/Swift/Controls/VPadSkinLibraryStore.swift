@@ -99,7 +99,11 @@ final class VPadSkinLibraryStore: ObservableObject {
                 displayName: skin.label,
                 source: .builtIn,
                 storageFolderName: skin.bundledDirectoryName,
-                builtInSkinRawValue: skin.rawValue
+                builtInSkinRawValue: skin.rawValue,
+                // Fixed dates: rebuilt on every access, fresh Date() made
+                // equality always false (compat.6 menu hang).
+                createdAt: Date(timeIntervalSince1970: 0),
+                updatedAt: Date(timeIntervalSince1970: 0)
             )
         }
     }
@@ -109,7 +113,9 @@ final class VPadSkinLibraryStore: ObservableObject {
             id: VirtualPadSkin.armsx2Refresh.descriptorID,
             displayName: VirtualPadSkin.armsx2Refresh.label,
             source: .builtIn,
-            builtInSkinRawValue: VirtualPadSkin.armsx2Refresh.rawValue
+            builtInSkinRawValue: VirtualPadSkin.armsx2Refresh.rawValue,
+            createdAt: Date(timeIntervalSince1970: 0),
+            updatedAt: Date(timeIntervalSince1970: 0)
         )
     }
 

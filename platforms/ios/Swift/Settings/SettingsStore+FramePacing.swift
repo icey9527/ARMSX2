@@ -18,6 +18,11 @@ extension SettingsStore {
     // Read live: the store and the runtime speed paths both write NominalScalar.
     static var storedNominalScalar: Float { ARMSX2Bridge.getINIFloat("Framerate", key: "NominalScalar", defaultValue: 1.0) }
 
+    /// The pre-migration PCSX2 default. Only the migration comparator (and
+    /// the fresh-INI seed in SceneDelegate) may use it; every live default
+    /// must use `optimalFramePacing.vsyncQueueSize`, the effective value.
+    static let legacyDefaultVsyncQueueSize = 8
+
     static let optimalFramePacing = FramePacingPresetValues(
         vsyncQueueSize: 4, audioOutputLatencyMs: 15, audioBufferMs: 50,
         targetFPS: 60, syncToHostRefresh: false, frameLimiterEnabled: true)
@@ -41,7 +46,7 @@ extension SettingsStore {
         if migrated { return }
 
         // The v1.0 defaults double as the smart-detect comparator.
-        let vsyncQueueSize = Int(ARMSX2Bridge.getINIInt("EmuCore/GS", key: "VsyncQueueSize", defaultValue: 8))
+        let vsyncQueueSize = Int(ARMSX2Bridge.getINIInt("EmuCore/GS", key: "VsyncQueueSize", defaultValue: Int32(legacyDefaultVsyncQueueSize)))
         let outputLatencyMs = Int(ARMSX2Bridge.getINIInt("SPU2/Output", key: "OutputLatencyMS", defaultValue: 20))
         let bufferMs = Int(ARMSX2Bridge.getINIInt("SPU2/Output", key: "BufferMS", defaultValue: 50))
         let nominalScalar = ARMSX2Bridge.getINIFloat("Framerate", key: "NominalScalar", defaultValue: 1.0)
@@ -54,7 +59,7 @@ extension SettingsStore {
         let targetFPS = Int((nominalScalar * 59.94).rounded())
 
         let allDefaults =
-            vsyncQueueSize == 8 &&
+            vsyncQueueSize == legacyDefaultVsyncQueueSize &&
             outputLatencyMs == 20 &&
             bufferMs == 50 &&
             syncToHostRefresh == false &&
@@ -68,7 +73,7 @@ extension SettingsStore {
             // reads these keys back next, so they become authoritative. This
             // mirrors applyFramePacingPreset(.optimal) but cannot call it —
             // that would go through SettingsStore.shared (see above).
-            ARMSX2Bridge.setINIInt("EmuCore/GS", key: "VsyncQueueSize", value: 4)
+            ARMSX2Bridge.setINIInt("EmuCore/GS", key: "VsyncQueueSize", value: Int32(optimalFramePacing.vsyncQueueSize))
             ARMSX2Bridge.setINIInt("SPU2/Output", key: "OutputLatencyMS", value: 15)
             ARMSX2Bridge.setINIInt("SPU2/Output", key: "BufferMS", value: 50)
             ARMSX2Bridge.setINIBool("EmuCore/GS", key: "SyncToHostRefreshRate", value: false)
@@ -79,5 +84,16 @@ extension SettingsStore {
         }
 
         ARMSX2Bridge.setINIBool("ARMSX2iOS/Migrations", key: "FramePacingOptimalDefaultV1", value: true)
+    }
+
+    /// One-shot A/B: enable Fast CDVD once so scene-loading waits can be
+    /// measured against the previous build. The Speedhacks toggle stays
+    /// authoritative afterwards; turning it off is never overridden again.
+    static func migrateFastCDVDDefaultV1() {
+        let migrated = ARMSX2Bridge.getINIBool("ARMSX2iOS/Migrations", key: "FastCDVDDefaultV1", defaultValue: false)
+        if migrated { return }
+        ARMSX2Bridge.setINIBool("EmuCore/Speedhacks", key: "fastCDVD", value: true)
+        ARMSX2Bridge.setINIBool("ARMSX2iOS/Migrations", key: "FastCDVDDefaultV1", value: true)
+        NSLog("[ARMSX2 iOS Settings] Fast CDVD migration: enabling for loading A/B")
     }
 }
