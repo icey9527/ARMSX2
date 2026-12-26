@@ -4,22 +4,24 @@ on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "发布 Release（IPA、TIPA、源码）"
+        description: "发布 Release（IPA、TIPA）"
         type: boolean
-        default: false
+        default: true
       version:
-        description: "Release 标签（如 v2.6.1-ios15）。留空 = ios15-build-N"
+        description: "Release 标签。默认 dev = 滚动预发布（固定链接）"
         required: false
-        default: ""
+        default: "dev"
       runner:
         description: "macOS runner"
         required: false
-        default: "macos-latest"
+        default: "macos-26-intel"
       xcode:
         description: "Xcode 路径（留空 = 最新）"
         required: false
         default: ""
   push:
+    branches:
+      - dev
     tags:
       - "v*-ios15*"
       - "ios15-*"
@@ -33,7 +35,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +46,9 @@ jobs:
       - name: Release info
         id: rel
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
+            TAG="dev"; PUBLISH=true
+          elif [ "${{ github.event_name }}" = "push" ]; then
             TAG="${GITHUB_REF_NAME}"; PUBLISH=true
           else
             TAG="${{ inputs.version }}"
@@ -55,12 +59,8 @@ jobs:
           echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           echo "Tag: $TAG  Publish: $PUBLISH"
 
-      - name: Source archive (before build)
-        run: |
-          tar --exclude=./.git -czf "$RUNNER_TEMP/src.tar.gz" .
-          mkdir -p dist
-          mv "$RUNNER_TEMP/src.tar.gz" "dist/ARMSX2-iOS15-${{ steps.rel.outputs.tag }}-source.tar.gz"
-
+      - name: Prepare dist
+        run: mkdir -p dist
       - name: Select Xcode
         id: xcode
         run: |
@@ -74,22 +74,100 @@ jobs:
 
 
 
+      # Prebuilt tools only (compat.6 brew ldid/ninja took 16.9 min on
+      # Intel). Same route as ARMSX3: Procursus ldid, ccache darwin,
+      # ninja-mac, cmake universal.
+      - name: Restore tools cache
+        id: tools-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tools
+          key: tools-armsx2-${{ runner.arch }}-v1
+          restore-keys: tools-armsx2-${{ runner.arch }}-
+
       - name: Tools
-        timeout-minutes: 45
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: "1"
-          HOMEBREW_NO_INSTALL_CLEANUP: "1"
-          HOMEBREW_NO_ANALYTICS: "1"
+        timeout-minutes: 15
         run: |
-          brew install ldid ninja || true
-          ldid 2>&1 | head -2 || true
+          mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          export PATH="$RUNNER_TEMP/tools:$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin:$PATH"
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"; echo "$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          if ! command -v cmake >/dev/null; then curl -fsSL -o cmake.tar.gz "https://github.com/Kitware/CMake/releases/download/v3.30.5/cmake-3.30.5-macos-universal.tar.gz" && tar xzf cmake.tar.gz && echo "$RUNNER_TEMP/tools/cmake-3.30.5-macos-universal/CMake.app/Contents/bin" >> "$GITHUB_PATH"; fi
+          if ! command -v ninja >/dev/null; then curl -fsSL -o ninja.zip "https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-mac.zip" && unzip -oq ninja.zip && echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"; fi
+          if ! command -v ccache >/dev/null; then curl -fsSL -o ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v4.10.2/ccache-4.10.2-darwin.tar.gz" && tar xzf ccache.tar.gz && cp ccache-4.10.2-darwin/ccache . && echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"; fi
+          if ! command -v ldid >/dev/null; then
+            case "$(uname -m)" in arm64) LDID_ARCH=arm64 ;; *) LDID_ARCH=x86_64 ;; esac
+            curl -fsSL -o "$RUNNER_TEMP/tools/ldid" "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_${LDID_ARCH}" && chmod +x "$RUNNER_TEMP/tools/ldid" && echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+          fi
+          # ccache compiler wrappers for the CMake/Xcode configure step.
+          printf '#!/bin/sh\nexec "%s/tools/ccache" clang "$@"\n' "$RUNNER_TEMP" > ccache-clang
+          printf '#!/bin/sh\nexec "%s/tools/ccache" clang++ "$@"\n' "$RUNNER_TEMP" > ccache-clang++
+          chmod +x ccache-clang ccache-clang++
+          cd "$GITHUB_WORKSPACE"
+          export PATH="$RUNNER_TEMP/tools:$PATH"
           command -v ldid >/dev/null || { echo "ldid is required for packaging"; exit 1; }
           { echo "## Diagnostics"; echo "- uname -m: $(uname -m)"; echo "- ldid: $(command -v ldid)"; ldid 2>&1 | head -2; xcodebuild -version; } >> "$GITHUB_STEP_SUMMARY" || true
 
+      - name: Save tools cache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tools
+          key: ${{ steps.tools-cache.outputs.cache-primary-key }}
+
+      # Cache restored compat.7 (dropped in compat.5 rollback; compat.6
+      # built 57.9 min with zero hits). ccache for C/C++/ObjC via CC/CXX
+      # wrappers, Xcode compilation cache (CAS) for Swift.
+      - name: Restore ccache
+        id: ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-armsx2-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+          restore-keys: ccache-armsx2-ios15-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
+
+      - name: Restore Xcode compilation cache (CAS)
+        id: cas
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/.build-cache/xcode-cas
+          key: swiftcas-armsx2-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+          restore-keys: swiftcas-armsx2-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-
+
       - name: Build IPA
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_MAXSIZE: 2G
+          CCACHE_SLOPPINESS: include_file_mtime,include_file_ctime,time_macros,pch_defines
+          CCACHE_COMPILERCHECK: content
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_NOHASHDIR: "true"
+          CC: ${{ runner.temp }}/tools/ccache-clang
+          CXX: ${{ runner.temp }}/tools/ccache-clang++
+          ARMSX2_XCODE_SETTINGS: "COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=${{ github.workspace }}/.build-cache/xcode-cas COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES"
         run: |
           set -o pipefail
+          ccache -z || true
           bash platforms/ios/scripts/build-ios-ipa.sh 2>&1 | tee build.log
+          ccache -sv >> "$GITHUB_STEP_SUMMARY" || true
+          grep -iE "compilation cache|cache hit|cache miss" build.log | head -20 >> "$GITHUB_STEP_SUMMARY" || true
+          du -sh .ccache .build-cache/xcode-cas 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Save ccache
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ${{ steps.ccache.outputs.cache-primary-key }}
+
+      - name: Save Xcode compilation cache (CAS)
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/.build-cache/xcode-cas
+          key: ${{ steps.cas.outputs.cache-primary-key }}
 
 
 
@@ -123,12 +201,18 @@ jobs:
           if [ -d "$APP/Frameworks" ]; then
             find "$APP/Frameworks" -type f \( -name '*.dylib' -o -perm -111 \) -exec ldid -S {} \; || true
           fi
-          # compat.6 discriminator: pure ldid -S exactly as baseline 692f6d9
-          # (ARM runner + brew ldid + no ccache/CAS). Dual-hash assert below
-          # verifies brew ldid still emits SHA1+SHA256 CDs.
-          ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP/$EXE"
+          # compat.6: main package is nodyn. dynamic-codesigning is refused
+          # at spawn on M1 iPadOS 15.6 (PPL/trustcache, Code 85); Madeira/
+          # Hitode/Hinoki run JIT on 15.6 without it, via debugger attach
+          # (TrollStore "Open with JIT" / helper) setting CS_DEBUGGED.
+          # Entitlements align with Madeira. Intel runner: ARMSX3 Intel
+          # nodyn launched on device, runner arch is not the Code 85 cause;
+          # ARM queue timed out twice. Pure ldid -S, dual-hash assert below.
+          ldid -Hsha1 -Hsha256 -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore-NoDyn.plist" "$APP/$EXE"
           ldid -e "$APP/$EXE" | tee /tmp/ent.xml
-          grep -q dynamic-codesigning /tmp/ent.xml || { echo "dynamic-codesigning missing"; exit 1; }
+          if grep -q dynamic-codesigning /tmp/ent.xml; then echo "main package must not carry dynamic-codesigning"; exit 1; fi
+          grep -q get-task-allow /tmp/ent.xml || { echo "get-task-allow missing"; exit 1; }
+          grep -q allow-jit /tmp/ent.xml || { echo "allow-jit missing"; exit 1; }
           python3 - "$APP/$EXE" <<'PYEOF'
           import struct,sys
           d=open(sys.argv[1],'rb').read()
@@ -170,14 +254,15 @@ jobs:
           zip -qry "../dist/ARMSX2-iOS15-$TAG.ipa" Payload
           cd ..
           cp "dist/ARMSX2-iOS15-$TAG.ipa" "dist/ARMSX2-iOS15-$TAG.tipa"
-          # -nodyn discriminator: same binary, only dynamic-codesigning removed.
-          rm -rf pkg-nodyn && cp -R pkg pkg-nodyn && cd pkg-nodyn
+          # -dyn contrast package: same binary with dynamic-codesigning
+          # added back. WARNING: Code 85 on M1 iPadOS 15.6 current device
+          # state; contrast for other devices/OS versions only.
+          rm -rf pkg-dyn && cp -R pkg pkg-dyn && cd pkg-dyn
           APP2=$(ls -d Payload/*.app | head -1)
-          ldid -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore-NoDyn.plist" "$APP2/$EXE"
-          ldid -e "$APP2/$EXE" | tee /tmp/ent-nodyn.xml
-          if grep -q dynamic-codesigning /tmp/ent-nodyn.xml; then echo "nodyn variant still has dynamic-codesigning"; exit 1; fi
-          grep -q get-task-allow /tmp/ent-nodyn.xml || { echo "nodyn get-task-allow missing"; exit 1; }
-          zip -qry "../dist/ARMSX2-iOS15-$TAG-nodyn.ipa" Payload
+          ldid -Hsha1 -Hsha256 -S"$GITHUB_WORKSPACE/platforms/ios/Entitlements-TrollStore.plist" "$APP2/$EXE"
+          ldid -e "$APP2/$EXE" | tee /tmp/ent-dyn.xml
+          grep -q dynamic-codesigning /tmp/ent-dyn.xml || { echo "dyn variant missing dynamic-codesigning"; exit 1; }
+          zip -qry "../dist/ARMSX2-iOS15-$TAG-dyn.ipa" Payload
           cd ..
           ls -la dist
 
@@ -192,14 +277,25 @@ jobs:
         with:
           tag_name: ${{ steps.rel.outputs.tag }}
           name: ARMSX2 for iOS 15 (${{ steps.rel.outputs.tag }})
+          prerelease: ${{ steps.rel.outputs.tag == 'dev' }}
+          make_latest: ${{ steps.rel.outputs.tag != 'dev' }}
           target_commitish: ${{ github.sha }}
           files: dist/*
           body: |
+            dev 滚动预发布：每次 dev 分支构建覆盖更新本 Release，下载链接固定。构建提交 ${{ github.sha }}。
+
+            新增功能：
+            - 支持 iOS / iPadOS 15.2+（含 15.5 / 15.6），TrollStore 安装，Open with JIT 启动
+            - 完整简体中文界面
+            - 游戏封面自动下载：游戏库扫描时自动拉取缺失封面，多镜像源（raw.githubusercontent、jsDelivr、gh-proxy）逐个尝试
+            - 设置界面 iOS 15 导航优化：只渲染当前一级，转场不再卡顿
+
             ARMSX2 三次移植：kryswade 的 iOS 16 TrollStore 二次移植 -> iOS / iPadOS 15.2+（含 15.5/15.6），带 TrollStore 权限。含完整简体中文。
 
-            Code85 判别版 compat.6（单轮构建两个包）：主包 = macos-latest ARM runner + brew ldid 纯 -S 签名 + 无 ccache/CAS，完整回退基准包 692f6d9 构建环境（compat.2-5 为 Intel runner + ldid -Hsha1 -Hsha256）；-nodyn 对照包 = 同一二进制仅去掉 dynamic-codesigning（iOS 15 A12+/M1 上该权限受 PPL/trustcache 限制，纯 TrollStore 态可能被 AMFI 拒绝 spawn）。判别：主包能开 = runner/签名参数问题；主包打不开、-nodyn 能开 = dynamic-codesigning 被拒（JIT 需 Dopamine/trustcache 放行或调试器路线）；两个都打不开且基准包也打不开 = 设备侧状态。未实机验证，请卸载重装后反馈装的是哪个包。
+            compat.7：修游戏内菜单卡死。根因是内置皮肤描述符每次访问都新建、日期为当前时间，Equatable 永假，onChange 每帧触发刷屏淹没主线程。修复：描述符等值排除时间戳、内置描述符固定日期、onChange 改观察皮肤 id、onChange 垫片加等值守卫和 initial 延迟（同 ARMSX3）。另恢复 ccache/CAS 缓存和预构建工具（compat.6 无缓存构建 57.9 分钟）。DS 已扫同类问题，ARMSX3 垫片已有守卫。
 
-            - `.ipa` - 主包，用 TrollStore 安装（JIT 走 `dynamic-codesigning`，不需要调试器）；其他侧载工具重签名会丢掉 JIT 权限
-            - `.tipa` - 同一个包的副本
-            - `-nodyn.ipa` - 对照包：同二进制去掉 dynamic-codesigning，仅作判别测试（无直接 JIT）
-            - `-source.tar.gz` - 本次构建的完整源码，含子模块（GPL-3.0）
+            compat.6（重要：主包已去掉 dynamic-codesigning）：实机结论（M1 iPadOS 15.6）带 dynamic-codesigning 的包 spawn 阶段被 PPL/trustcache 拒绝（Code 85），进程起不来；不带该权限的包能启动。Madeira/Hitode/Hinoki 在 15.6 跑 JIT 都不带它，靠调试器附加（CS_DEBUGGED）。主包 entitlements 对齐 Madeira（get-task-allow + allow-jit + extended-virtual-addressing + increased-memory-limit）。JIT 开法：在 TrollStore 里长按图标选「Open with JIT」启动，或先用 StikDebug/StikJIT 类 helper 附加；直接点图标 JIT 关闭，可进界面。启动面包屑打 NSLog 进 syslog。
+
+            - `.ipa` - 主包（默认，nodyn），用 TrollStore 安装；其他侧载工具重签名会丢 JIT 权限
+            - `.tipa` - 主包同包副本
+            - `-dyn.ipa` - 对照包：同二进制加回 dynamic-codesigning。警告：当前设备态（M1 iPadOS 15.6）装它会 Code 85 打不开，仅作其他设备/系统判别，不要当主包
